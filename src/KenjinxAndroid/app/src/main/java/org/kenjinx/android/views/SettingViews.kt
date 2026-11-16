@@ -112,6 +112,7 @@ import org.kenjinx.android.ui.theme.getSavedTheme
 import org.kenjinx.android.ui.theme.getSavedThemeMode
 import org.kenjinx.android.ui.theme.saveThemeMode
 import org.kenjinx.android.ui.theme.saveThemePreference
+import org.kenjinx.android.ui.theme.glassPanel
 import org.kenjinx.android.viewmodels.DataImportState
 import org.kenjinx.android.viewmodels.DataResetState
 import org.kenjinx.android.viewmodels.FirmwareInstallState
@@ -332,6 +333,7 @@ class SettingViews {
 
             Scaffold(
                 modifier = Modifier.fillMaxSize(),
+                containerColor = Color.Transparent,
                 topBar = {
                     if (isSearchActive) {
                         TopAppBar(
@@ -1169,15 +1171,11 @@ class SettingViews {
 
         @Composable
         fun SettingsCard(title: String, searchQuery: String = "", content: @Composable ColumnScope.() -> Unit) {
-            Card(
-                shape = RoundedCornerShape(24.dp),
+            Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
-                ),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                    .padding(horizontal = 16.dp, vertical = 8.dp)
+                    .glassPanel(shape = RoundedCornerShape(24.dp))
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     if (searchQuery.isEmpty() || title.contains(searchQuery, true)) {
@@ -1273,13 +1271,11 @@ class SettingViews {
 
             if (showDialog) {
                 Dialog(onDismissRequest = { showDialog = false }) {
-                    Surface(
-                        shape = MaterialTheme.shapes.extraLarge,
-                        tonalElevation = 6.dp,
-                        color = MaterialTheme.colorScheme.surfaceVariant,
+                    Box(
                         modifier = Modifier
                             .fillMaxWidth()
                             .heightIn(max = 600.dp)
+                            .glassPanel(shape = MaterialTheme.shapes.extraLarge)
                     ) {
                         Column(
                             modifier = Modifier.padding(24.dp)
@@ -2109,11 +2105,14 @@ class SettingViews {
             }
 
             if (showAmiiboSlotDialog.value) {
-                AlertDialog(
-                    onDismissRequest = { showAmiiboSlotDialog.value = false },
-                    title = { Text("Import Amiibo") },
-                    text = {
-                        Column {
+                Dialog(onDismissRequest = { showAmiiboSlotDialog.value = false }) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .glassPanel(shape = MaterialTheme.shapes.extraLarge)
+                    ) {
+                        Column(modifier = Modifier.padding(24.dp)) {
+                            Text("Import Amiibo", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(bottom = 12.dp))
                             Text("Choose a slot to save this Amiibo:", modifier = Modifier.padding(bottom = 8.dp))
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 TextButton(onClick = {
@@ -2144,12 +2143,12 @@ class SettingViews {
                                     showAmiiboSlotDialog.value = false
                                 }) { Text("Slot 5") }
                             }
+                            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                                TextButton(onClick = { showAmiiboSlotDialog.value = false }) { Text("Close") }
+                            }
                         }
-                    },
-                    confirmButton = {
-                        TextButton(onClick = { showAmiiboSlotDialog.value = false }) { Text("Close") }
                     }
-                )
+                }
             }
         }
 
