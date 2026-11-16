@@ -1275,7 +1275,7 @@ class SettingViews {
                         modifier = Modifier
                             .fillMaxWidth()
                             .heightIn(max = 600.dp)
-                            .glassPanel(shape = MaterialTheme.shapes.extraLarge)
+                            .glassPanel(shape = MaterialTheme.shapes.extraLarge, isPopup = true)
                     ) {
                         Column(
                             modifier = Modifier.padding(24.dp)
@@ -2109,7 +2109,7 @@ class SettingViews {
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .glassPanel(shape = MaterialTheme.shapes.extraLarge)
+                            .glassPanel(shape = MaterialTheme.shapes.extraLarge, isPopup = true)
                     ) {
                         Column(modifier = Modifier.padding(24.dp)) {
                             Text("Import Amiibo", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(bottom = 12.dp))
