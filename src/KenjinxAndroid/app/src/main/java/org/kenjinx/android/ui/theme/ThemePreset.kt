@@ -71,7 +71,6 @@ data class ThemePreset(
         )
     }
 
-    // The light scheme is derived from the same accent so every preset keeps its identity in light mode.
     fun toLightColorScheme(): ColorScheme {
         val lightBackground = lerp(Color(0xFFF4F4F4), primary, 0.05f)
         val lightSurface = lerp(Color.White, primary, 0.02f)
@@ -159,15 +158,15 @@ object ThemePresets {
         line2 = Color(0xFF382D47),
     )
     val Marcescence = ThemePreset(
-        background = Color(0xFF0A0B0D),
-        surface = Color(0xFF121417),
-        surfaceVariant = Color(0xFF1A1D22),
+        background = Color(0xFF0E1014),
+        surface = Color(0xFF16181D),
+        surfaceVariant = Color(0xFF1E2127),
         primary = Color(0xFF1A9FFF),
         onPrimary = Color(0xFF03111F),
         onBackground = Color(0xFFF2F4F7),
         onSurfaceVariant = Color(0xFF9AA3AF),
-        line = Color(0xFF262A31),
-        line2 = Color(0xFF343A43),
+        line = Color(0xFF2A2F38),
+        line2 = Color(0xFF383F4A),
     )
     val Green = ThemePreset(
         background = Color(0xFF0A140D),
@@ -203,16 +202,16 @@ object ThemePresets {
         line2 = Color(0xFF442B3A),
     )
     val Monochrome = ThemePreset(
-        background = Color(0xFF000000),
-        surface = Color(0xFF0A0A0A),
-        surfaceVariant = Color(0xFF161616),
+        background = Color(0xFF0A0A0A),
+        surface = Color(0xFF141414),
+        surfaceVariant = Color(0xFF1E1E1E),
         primary = Color(0xFFFFFFFF),
         onPrimary = Color(0xFF000000),
         onSurface = Color(0xFFEDEDED),
         onBackground = Color(0xFFFFFFFF),
         onSurfaceVariant = Color(0xFF9A9A9A),
-        line = Color(0xFF242424),
-        line2 = Color(0xFF333333),
+        line = Color(0xFF2C2C2C),
+        line2 = Color(0xFF3D3D3D),
     )
     val Ocean = ThemePreset(
         background = Color(0xFF0A1416),
@@ -226,9 +225,9 @@ object ThemePresets {
         line2 = Color(0xFF2A474C),
     )
     val Halloween = ThemePreset(
-        background = Color(0xFF0B0708),
-        surface = Color(0xFF161011),
-        surfaceVariant = Color(0xFF20171A),
+        background = Color(0xFF100B0D),
+        surface = Color(0xFF1C1517),
+        surfaceVariant = Color(0xFF261C1F),
         primary = Color(0xFFFF7518),
         onPrimary = Color(0xFF1A0B02),
         secondary = Color(0xFF9D4EDD),
@@ -236,8 +235,8 @@ object ThemePresets {
         onSurface = Color(0xFFEADFD6),
         onBackground = Color(0xFFF4EDE7),
         onSurfaceVariant = Color(0xFFB5A498),
-        line = Color(0xFF2C2024),
-        line2 = Color(0xFF3A2A2F),
+        line = Color(0xFF36272C),
+        line2 = Color(0xFF473238),
     )
     val Sunset = ThemePreset(
         background = Color(0xFF130A12),
@@ -253,26 +252,26 @@ object ThemePresets {
         line2 = Color(0xFF452B41),
     )
     val Amber = ThemePreset(
-        background = Color(0xFF120D07),
-        surface = Color(0xFF1C150C),
-        surfaceVariant = Color(0xFF271D11),
+        background = Color(0xFF1C1308),
+        surface = Color(0xFF261A0C),
+        surfaceVariant = Color(0xFF332310),
         primary = Color(0xFFF59E0B),
         onPrimary = Color(0xFF1A1000),
         onBackground = Color(0xFFF8F1E6),
-        onSurfaceVariant = Color(0xFFB5A48C),
-        line = Color(0xFF33261A),
-        line2 = Color(0xFF443423),
+        onSurfaceVariant = Color(0xFFC2B096),
+        line = Color(0xFF4A3820),
+        line2 = Color(0xFF664D2A),
     )
     val Midnight = ThemePreset(
-        background = Color(0xFF000000),
-        surface = Color(0xFF07070C),
-        surfaceVariant = Color(0xFF10101A),
+        background = Color(0xFF050508),
+        surface = Color(0xFF0C0C14),
+        surfaceVariant = Color(0xFF141422),
         primary = Color(0xFF6366F1),
         onPrimary = Color(0xFFFFFFFF),
         onBackground = Color(0xFFF2F2FA),
         onSurfaceVariant = Color(0xFF9A9AB0),
-        line = Color(0xFF1A1A26),
-        line2 = Color(0xFF26263A),
+        line = Color(0xFF1E1E32),
+        line2 = Color(0xFF2C2C4A),
     )
     val Nord = ThemePreset(
         background = Color(0xFF242933),
@@ -301,17 +300,17 @@ object ThemePresets {
         line2 = Color(0xFF44475A),
     )
     val Christmas = ThemePreset(
-        background = Color(0xFF0B0F0C),
-        surface = Color(0xFF121A14),
-        surfaceVariant = Color(0xFF1A261D),
+        background = Color(0xFF0F1410),
+        surface = Color(0xFF181F1A),
+        surfaceVariant = Color(0xFF212B24),
         primary = Color(0xFFE11D48),
         onPrimary = Color(0xFFFFFFFF),
         secondary = Color(0xFF16A34A),
         onSecondary = Color(0xFFFFFFFF),
         onBackground = Color(0xFFF6F3EE),
         onSurfaceVariant = Color(0xFFA3B2A6),
-        line = Color(0xFF223427),
-        line2 = Color(0xFF2F4736),
+        line = Color(0xFF293D2F),
+        line2 = Color(0xFF385240),
     )
     val Solarized = ThemePreset(
         background = Color(0xFF00212B),
@@ -364,17 +363,17 @@ object ThemePresets {
         line2 = Color(0xFF3B4261),
     )
     val Cyberpunk = ThemePreset(
-        background = Color(0xFF08080A),
-        surface = Color(0xFF111114),
-        surfaceVariant = Color(0xFF1B1B20),
+        background = Color(0xFF0D0D11),
+        surface = Color(0xFF16161C),
+        surfaceVariant = Color(0xFF21212A),
         primary = Color(0xFFFCEE0A),
         onPrimary = Color(0xFF141200),
         secondary = Color(0xFF00F0FF),
         onSecondary = Color(0xFF00181A),
         onBackground = Color(0xFFFAFAF0),
         onSurfaceVariant = Color(0xFFA8A89A),
-        line = Color(0xFF2A2A22),
-        line2 = Color(0xFF3A3A2E),
+        line = Color(0xFF2A2A2E),
+        line2 = Color(0xFF3A3A42),
     )
     val RosePine = ThemePreset(
         background = Color(0xFF191724),
@@ -391,15 +390,15 @@ object ThemePresets {
         line2 = Color(0xFF393552),
     )
     val Forest = ThemePreset(
-        background = Color(0xFF0C0F08),
-        surface = Color(0xFF14180D),
-        surfaceVariant = Color(0xFF1D2214),
+        background = Color(0xFF10140B),
+        surface = Color(0xFF181E10),
+        surfaceVariant = Color(0xFF222A17),
         primary = Color(0xFF84CC16),
         onPrimary = Color(0xFF0F1A02),
         onBackground = Color(0xFFF1F5E6),
         onSurfaceVariant = Color(0xFFA3AD8E),
-        line = Color(0xFF2A3220),
-        line2 = Color(0xFF38432B),
+        line = Color(0xFF2E3822),
+        line2 = Color(0xFF3E4A2F),
     )
     val Synthwave = ThemePreset(
         background = Color(0xFF120B22),
