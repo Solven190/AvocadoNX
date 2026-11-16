@@ -1,6 +1,7 @@
 package org.kenjinx.android
 
 import android.annotation.SuppressLint
+import android.app.Activity
 import android.os.Bundle
 import android.os.Environment
 import android.view.KeyEvent
@@ -23,6 +24,8 @@ import androidx.documentfile.provider.DocumentFile
 import com.anggrayudi.storage.SimpleStorageHelper
 import com.sun.jna.JNIEnv
 import org.kenjinx.android.ui.theme.KenjinxAndroidTheme
+import org.kenjinx.android.ui.theme.ThemeMode
+import org.kenjinx.android.ui.theme.getSavedThemeMode
 import org.kenjinx.android.viewmodels.MainViewModel
 import org.kenjinx.android.viewmodels.QuickSettings
 import org.kenjinx.android.viewmodels.GameModel
@@ -59,7 +62,17 @@ class MainActivity : BaseActivity() {
     private val TAG_FG = "FgPresent"
     private val delayedHandleIntent = object : Runnable { override fun run() { handleIntent() } }
     var storedIntent: Intent = Intent()
+    
+    // Custom setter to handle system bars visibility dynamically
     var isGameRunning = false
+        set(value) {
+            val wasRunning = field
+            field = value
+            if (wasRunning != value) {
+                updateSystemBarsVisibility(!value)
+            }
+        }
+        
     var isActive = false
     var storageHelper: SimpleStorageHelper? = null
     lateinit var uiHandler: UiHandler
@@ -79,6 +92,27 @@ class MainActivity : BaseActivity() {
     private fun rotLog(msg: String) {
         val enabled = BuildConfig.DEBUG && QuickSettings(this).enableDebugLogs
         if (enabled) Log.d(TAG_ROT, msg)
+    }
+
+    private fun updateSystemBarsVisibility(visible: Boolean) {
+        val windowInsetsController = WindowCompat.getInsetsController(window, window.decorView)
+        if (visible) {
+            windowInsetsController.show(WindowInsetsCompat.Type.systemBars())
+            
+            // Get current theme state to set icon colors correctly
+            val mode = getSavedThemeMode(this)
+            val isDark = when(mode) {
+                ThemeMode.DARK -> true
+                ThemeMode.LIGHT -> false
+                ThemeMode.SYSTEM -> (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+            }
+            
+            windowInsetsController.isAppearanceLightStatusBars = !isDark
+            windowInsetsController.isAppearanceLightNavigationBars = !isDark
+        } else {
+            windowInsetsController.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            windowInsetsController.hide(WindowInsetsCompat.Type.systemBars())
+        }
     }
 
     private val serviceStopReceiver = object : BroadcastReceiver() {
@@ -297,19 +331,10 @@ class MainActivity : BaseActivity() {
         coldResetIfZombie("onCreate")
         initialize()
 
-        window.attributes.layoutInDisplayCutoutMode =
-            WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
-        WindowCompat.setDecorFitsSystemWindows(window, false)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 
         // Apply alignment
         applyOrientationPreference()
-
-        WindowInsetsControllerCompat(window, window.decorView).let { controller ->
-            controller.hide(WindowInsetsCompat.Type.systemBars())
-            controller.systemBarsBehavior =
-                WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-        }
 
         uiHandler = UiHandler()
         displayManager = getSystemService(DISPLAY_SERVICE) as DisplayManager
@@ -423,6 +448,9 @@ class MainActivity : BaseActivity() {
         coldResetIfZombie("onResume")
 
         applyOrientationPreference()
+        
+        // Ensure system bars are visible/hidden based on current game state
+        updateSystemBarsVisibility(!isGameRunning)
 
         // Enable display listener
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -706,7 +734,7 @@ class MainActivity : BaseActivity() {
 
     private fun hardColdReset(reason: String) {
         Log.d(TAG_FG, "Cold graphics reset ($reason)")
-        isGameRunning = false
+        isGameRunning = false // Triggers custom setter, restores system bars
         mainViewModel?.rendererReady = false
 
         try { setPresentEnabled(false, "cold reset: $reason") } catch (_: Throwable) {}
