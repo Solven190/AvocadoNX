@@ -7,6 +7,15 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -18,46 +27,57 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Menu
-import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Build
+import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FabPosition
-import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -66,15 +86,35 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.vector.PathBuilder
+import androidx.compose.ui.graphics.vector.PathParser
+import androidx.compose.ui.graphics.vector.path
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntRect
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Popup
+import androidx.compose.ui.window.PopupPositionProvider
+import androidx.compose.ui.window.PopupProperties
 import androidx.navigation.NavHostController
 import com.anggrayudi.storage.extension.launchOnUiThread
 import java.util.Base64
@@ -120,16 +160,6 @@ class HomeViews {
         const val ListImageSize = 150
         const val GridImageSize = 300
 
-        // --- small version badge bottom left
-        @Composable
-        private fun VersionBadge(modifier: Modifier = Modifier) {
-            Text(
-                text = "v" + org.kenjinx.android.BuildConfig.VERSION_NAME,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
-                modifier = modifier.padding(8.dp)
-            )
-        }
         // -- Helper for Shortcut Flow
         private fun resolveGameUri(gm: GameModel): Uri? = gm.file.uri
 
@@ -142,6 +172,217 @@ class HomeViews {
                 null
             }
         }
+
+        @Composable
+        private fun HomeBottomBar(
+            userPicture: ByteArray?,
+            onSettingsClick: () -> Unit,
+            onLibraryClick: () -> Unit,
+            onUserClick: () -> Unit
+        ) {
+            val avatar = remember(userPicture) {
+                userPicture?.let { BitmapFactory.decodeByteArray(it, 0, it.size)?.asImageBitmap() }
+            }
+
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 8.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Surface(
+                    shape = RoundedCornerShape(28.dp),
+                    color = elevatedSurfaceColor().copy(alpha = 0.94f),
+                    shadowElevation = 8.dp,
+                    border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f))
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        HomeBottomBarItem(
+                            label = "Settings",
+                            selected = false,
+                            onClick = onSettingsClick
+                        ) { tint ->
+                            Icon(
+                                Icons.Outlined.Settings,
+                                contentDescription = "Settings",
+                                modifier = Modifier.size(24.dp),
+                                tint = tint
+                            )
+                        }
+                        HomeBottomBarItem(
+                            label = "Library",
+                            selected = true,
+                            onClick = onLibraryClick
+                        ) { tint ->
+                            Icon(
+                                LibraryGridIcon,
+                                contentDescription = "Library",
+                                modifier = Modifier.size(24.dp),
+                                tint = tint
+                            )
+                        }
+                        HomeBottomBarItem(
+                            label = "User",
+                            selected = false,
+                            onClick = onUserClick
+                        ) { tint ->
+                            if (avatar != null) {
+                                Image(
+                                    bitmap = avatar,
+                                    contentDescription = "user image",
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier
+                                        .size(24.dp)
+                                        .clip(CircleShape)
+                                )
+                            } else {
+                                Icon(
+                                    Icons.Outlined.Person,
+                                    contentDescription = "User",
+                                    modifier = Modifier.size(24.dp),
+                                    tint = tint
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        @Composable
+        private fun HomeBottomBarItem(
+            label: String,
+            selected: Boolean,
+            onClick: () -> Unit,
+            icon: @Composable (tint: Color) -> Unit
+        ) {
+            val contentColor = if (selected) {
+                MaterialTheme.colorScheme.primary
+            } else {
+                MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f)
+            }
+
+            Column(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(24.dp))
+                    .background(
+                        if (selected) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f)
+                        else Color.Transparent
+                    )
+                    .clickable(onClick = onClick)
+                    .padding(horizontal = 18.dp, vertical = 6.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                icon(contentColor)
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.Medium,
+                    color = contentColor,
+                    modifier = Modifier.padding(top = 2.dp)
+                )
+            }
+        }
+
+        @Composable
+        private fun GameActionMenu(
+            anchor: IntRect,
+            groups: List<List<GameMenuAction>>,
+            onDismissRequest: () -> Unit
+        ) {
+            val margin = with(LocalDensity.current) { 8.dp.roundToPx() }
+            val maxHeight = (LocalConfiguration.current.screenHeightDp * 0.8f).dp
+            val screenHeightPx = with(LocalDensity.current) { LocalConfiguration.current.screenHeightDp.dp.toPx() }
+            val originY = if (anchor.center.y < screenHeightPx / 2) 0f else 1f
+            val visibleState = remember { MutableTransitionState(false).apply { targetState = true } }
+
+            Popup(
+                popupPositionProvider = remember(anchor, margin) {
+                    GameMenuPositionProvider(anchor, margin)
+                },
+                onDismissRequest = onDismissRequest,
+                properties = PopupProperties(focusable = true)
+            ) {
+                AnimatedVisibility(
+                    visibleState = visibleState,
+                    enter = fadeIn(tween(220, easing = FastOutSlowInEasing)) + scaleIn(
+                        initialScale = 0.9f,
+                        transformOrigin = TransformOrigin(0.5f, originY),
+                        animationSpec = tween(260, easing = FastOutSlowInEasing)
+                    ),
+                    exit = fadeOut()
+                ) {
+                    Surface(
+                        modifier = Modifier
+                            .width(250.dp)
+                            .heightIn(max = maxHeight),
+                        shape = RoundedCornerShape(20.dp),
+                        color = elevatedSurfaceColor().copy(alpha = 0.96f),
+                        shadowElevation = 16.dp
+                    ) {
+                        Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                            groups.forEachIndexed { groupIndex, group ->
+                                if (groupIndex > 0) {
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .height(8.dp)
+                                            .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f))
+                                    )
+                                }
+                                group.forEachIndexed { actionIndex, action ->
+                                    if (actionIndex > 0) {
+                                        HorizontalDivider(
+                                            thickness = 0.5.dp,
+                                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)
+                                        )
+                                    }
+                                    GameMenuRow(action)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        @Composable
+        private fun GameMenuRow(action: GameMenuAction) {
+            val colors = MaterialTheme.colorScheme
+            val contentColor = when {
+                action.highlighted -> colors.primary
+                action.destructive -> colors.error
+                else -> colors.onSurface
+            }
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(onClick = action.onClick)
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = action.label,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = contentColor,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
+                )
+                Icon(
+                    action.icon,
+                    contentDescription = null,
+                    modifier = Modifier.size(20.dp),
+                    tint = contentColor
+                )
+            }
+        }
+
         @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
         @Composable
         fun Home(
@@ -159,8 +400,21 @@ class HomeViews {
             val selectedModel = remember { mutableStateOf(viewModel.mainViewModel?.selected) }
             val query = remember { mutableStateOf("") }
             var refreshUser by remember { mutableStateOf(true) }
-            var isFabVisible by remember { mutableStateOf(true) }
+            var areBarsVisible by remember { mutableStateOf(true) }
             val isNavigating = remember { mutableStateOf(false) }
+            val menuAnchor = remember { mutableStateOf<IntRect?>(null) }
+            val gridState = rememberLazyGridState()
+            val listState = rememberLazyListState()
+            val coroutineScope = rememberCoroutineScope()
+            val listFitsScreen by remember {
+                derivedStateOf {
+                    !gridState.canScrollBackward && !gridState.canScrollForward &&
+                        !listState.canScrollBackward && !listState.canScrollForward
+                }
+            }
+            LaunchedEffect(listFitsScreen) {
+                if (listFitsScreen) areBarsVisible = true
+            }
 
             // Amiibo slot picker state
             val showAmiiboSlotDialog = remember { mutableStateOf(false) }
@@ -381,235 +635,170 @@ class HomeViews {
             val nestedScrollConnection = remember {
                 object : NestedScrollConnection {
                     override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
-                        if (available.y < -1) isFabVisible = false
-                        if (available.y > 1) isFabVisible = true
+                        if (available.y < -1) areBarsVisible = false
+                        if (available.y > 1) areBarsVisible = true
                         return Offset.Zero
                     }
                 }
             }
 
-            // --- Box around scaffold so we can overlay the badge
+            val navigateTo: (String) -> Unit = { route ->
+                if (!isNavigating.value) {
+                    isNavigating.value = true
+                    val currentRoute = navController?.currentDestination?.route
+                    if (currentRoute != route) {
+                        navController?.navigate(route) {
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    }
+                    CoroutineScope(Dispatchers.Main).launch {
+                        delay(500)
+                        isNavigating.value = false
+                    }
+                }
+            }
+
+            val dismissAppActions = {
+                showAppActions.value = false
+                selectedModel.value = null
+            }
+
+            val userPicture = if (refreshUser) {
+                viewModel.mainViewModel?.userViewModel?.openedUser?.userPicture?.takeIf { it.isNotEmpty() }
+            } else {
+                null
+            }
+
+            // --- Box around scaffold
             Box(Modifier.fillMaxSize()) {
                 Scaffold(
                     modifier = Modifier.fillMaxSize(),
                     topBar = {
-                        Row(
+                        Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 16.dp, vertical = 8.dp)
-                                .background(MaterialTheme.colorScheme.surface),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically,
+                                .statusBarsPadding()
                         ) {
-                            Row(
-                                horizontalArrangement = Arrangement.Start,
-                                verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.padding(end = 8.dp)
+                            AnimatedVisibility(
+                                visible = areBarsVisible,
+                                enter = expandVertically() + fadeIn(),
+                                exit = shrinkVertically() + fadeOut()
                             ) {
-                                Box(
+                                Column(
                                     modifier = Modifier
-                                        .padding(end = 8.dp)
-                                        .size(56.dp)
-                                        .clip(RoundedCornerShape(8.dp))
-                                        .background(
-                                            if (refreshUser && viewModel.mainViewModel?.userViewModel?.openedUser?.userPicture?.isNotEmpty() == true) {
-                                                Color.Transparent
-                                            } else {
-                                                MaterialTheme.colorScheme.surface
-                                            }
-                                        )
-                                        .border(
-                                            width = 1.dp,
-                                            color = MaterialTheme.colorScheme.outline,
-                                            shape = RoundedCornerShape(8.dp)
-                                        )
-                                        .clickable {
-                                            if (!isNavigating.value) {
-                                                isNavigating.value = true
-                                                val currentRoute = navController?.currentDestination?.route
-                                                if (currentRoute != "user") {
-                                                    navController?.navigate("user") {
-                                                        launchSingleTop = true
-                                                        restoreState = true
-                                                    }
-                                                }
-                                                CoroutineScope(Dispatchers.Main).launch {
-                                                    delay(500)
-                                                    isNavigating.value = false
-                                                }
-                                            }
-                                        },
-                                    contentAlignment = Alignment.Center
+                                        .fillMaxWidth()
+                                        .padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 8.dp)
                                 ) {
-                                    if (refreshUser && viewModel.mainViewModel?.userViewModel?.openedUser?.userPicture?.isNotEmpty() == true) {
-                                        val pic = viewModel.mainViewModel.userViewModel.openedUser.userPicture
-                                        Image(
-                                            bitmap = BitmapFactory.decodeByteArray(
-                                                pic,
-                                                0,
-                                                pic?.size ?: 0
-                                            ).asImageBitmap(),
-                                            contentDescription = "user image",
-                                            contentScale = ContentScale.Crop,
-                                            modifier = Modifier.fillMaxSize()
-                                        )
-                                    } else {
-                                        Icon(
-                                            Icons.Filled.Person,
-                                            contentDescription = "User",
-                                            modifier = Modifier.size(28.dp),
-                                            tint = MaterialTheme.colorScheme.onSurface
-                                        )
-                                    }
-                                }
-
-                                // Settings
-                                IconButton(
-                                    onClick = {
-                                        if (!isNavigating.value) {
-                                            isNavigating.value = true
-                                            val currentRoute = navController?.currentDestination?.route
-                                            if (currentRoute != "settings") {
-                                                navController?.navigate("settings") {
-                                                    launchSingleTop = true
-                                                    restoreState = true
-                                                }
-                                            }
-                                            CoroutineScope(Dispatchers.Main).launch {
-                                                delay(500)
-                                                isNavigating.value = false
-                                            }
-                                        }
-                                    },
-                                    modifier = Modifier
-                                        .size(56.dp)
-                                        .clip(RoundedCornerShape(8.dp))
-                                        .border(
-                                            width = 1.dp,
-                                            color = MaterialTheme.colorScheme.outline,
-                                            shape = RoundedCornerShape(8.dp)
-                                        )
-                                ) {
-                                    Icon(Icons.Filled.Settings, contentDescription = "Settings")
-                                }
-
-                            }
-
-                            OutlinedTextField(
-                                value = query.value,
-                                onValueChange = { query.value = it },
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .height(56.dp),
-                                placeholder = {
-                                    Text("Search...", modifier = Modifier.padding(bottom = 4.dp))
-                                },
-                                leadingIcon = { Icon(Icons.Filled.Search, contentDescription = "Search") },
-                                singleLine = true,
-                                shape = RoundedCornerShape(8.dp),
-                                colors = OutlinedTextFieldDefaults.colors(
-                                    focusedContainerColor = Color.Transparent,
-                                    unfocusedContainerColor = Color.Transparent,
-                                    disabledContainerColor = Color.Transparent,
-                                    errorContainerColor = Color.Transparent,
-                                    focusedBorderColor = MaterialTheme.colorScheme.primary,
-                                    unfocusedBorderColor = MaterialTheme.colorScheme.outline,
-                                )
-                            )
-                        }
-                    },
-                    floatingActionButton = {
-                        AnimatedVisibility(visible = isFabVisible) {
-                            // Two FABs in a row: Refresh + Import Amiibo
-                            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                FloatingActionButton(
-                                    onClick = {
-                                        viewModel.requestReload()
-                                        viewModel.ensureReloadIfNecessary()
-                                    },
-                                    shape = MaterialTheme.shapes.small,
-                                    containerColor = MaterialTheme.colorScheme.tertiary
-                                ) {
-                                    Icon(Icons.Default.Refresh, contentDescription = "refresh")
-                                }
-                                FloatingActionButton(
-                                    onClick = { showAmiiboSlotDialog.value = true },
-                                    shape = MaterialTheme.shapes.small
-                                ) {
-                                    Icon(
-                                        org.kenjinx.android.Icons.folderOpen(MaterialTheme.colorScheme.onSurface),
-                                        contentDescription = "Import Amiibo"
+                                    Text(
+                                        text = "Library",
+                                        style = MaterialTheme.typography.headlineLarge,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                    Spacer(Modifier.height(8.dp))
+                                    LibrarySearchField(
+                                        query = query.value,
+                                        onQueryChange = { query.value = it },
+                                        modifier = Modifier.fillMaxWidth()
                                     )
                                 }
                             }
                         }
                     },
-                    floatingActionButtonPosition = FabPosition.End
+                    bottomBar = {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .navigationBarsPadding()
+                        ) {
+                            AnimatedVisibility(
+                                visible = areBarsVisible,
+                                enter = expandVertically(expandFrom = Alignment.Top) + fadeIn(),
+                                exit = shrinkVertically(shrinkTowards = Alignment.Top) + fadeOut()
+                            ) {
+                                HomeBottomBar(
+                                    userPicture = userPicture,
+                                    onSettingsClick = { navigateTo("settings") },
+                                    onLibraryClick = {
+                                        query.value = ""
+                                        coroutineScope.launch {
+                                            val isGridLayout = viewModel.activity?.let { QuickSettings(it).isGrid } == true
+                                            if (isGridLayout) {
+                                                gridState.animateScrollToItem(0)
+                                            } else {
+                                                listState.animateScrollToItem(0)
+                                            }
+                                        }
+                                    },
+                                    onUserClick = { navigateTo("user") }
+                                )
+                            }
+                        }
+                    }
                 ) { contentPadding ->
                     Column(modifier = Modifier.padding(contentPadding)) {
-                        Box {
-                            val list = remember { viewModel.gameList }
-                            val isLoading = remember { viewModel.isLoading }
+                        val list = remember { viewModel.gameList }
+                        val isLoading = remember { viewModel.isLoading }
 
+                        PullToRefreshBox(
+                            isRefreshing = isLoading.value,
+                            onRefresh = {
+                                viewModel.requestReload()
+                                viewModel.ensureReloadIfNecessary()
+                            },
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .nestedScroll(nestedScrollConnection)
+                        ) {
                             viewModel.filter(query.value)
 
                             if (!isPreview) {
                                 val settings = QuickSettings(viewModel.activity!!)
-                                if (isLoading.value) {
-                                    Box(modifier = Modifier.fillMaxSize()) {
-                                        CircularProgressIndicator(
-                                            modifier = Modifier
-                                                .width(64.dp)
-                                                .align(Alignment.Center),
-                                            color = MaterialTheme.colorScheme.secondary,
-                                            trackColor = MaterialTheme.colorScheme.surfaceVariant
-                                        )
+                                if (settings.isGrid) {
+                                    val size = GridImageSize / Resources.getSystem().displayMetrics.density
+                                    LazyVerticalGrid(
+                                        columns = GridCells.Adaptive(minSize = (size + 4).dp),
+                                        state = gridState,
+                                        modifier = Modifier
+                                            .fillMaxSize()
+                                            .padding(4.dp),
+                                        horizontalArrangement = Arrangement.SpaceEvenly
+                                    ) {
+                                        items(list) {
+                                            it.titleName?.apply {
+                                                if (this.isNotEmpty() && (query.value.trim()
+                                                        .isEmpty() || this.lowercase(Locale.getDefault())
+                                                        .contains(query.value))) {
+                                                    GridGameItem(
+                                                        it,
+                                                        viewModel,
+                                                        showAppActions,
+                                                        showLoading,
+                                                        selectedModel,
+                                                        showError,
+                                                        menuAnchor
+                                                    )
+                                                }
+                                            }
+                                        }
                                     }
                                 } else {
-                                    if (settings.isGrid) {
-                                        val size = GridImageSize / Resources.getSystem().displayMetrics.density
-                                        LazyVerticalGrid(
-                                            columns = GridCells.Adaptive(minSize = (size + 4).dp),
-                                            modifier = Modifier
-                                                .fillMaxSize()
-                                                .padding(4.dp)
-                                                .nestedScroll(nestedScrollConnection),
-                                            horizontalArrangement = Arrangement.SpaceEvenly
-                                        ) {
-                                            items(list) {
-                                                it.titleName?.apply {
-                                                    if (this.isNotEmpty() && (query.value.trim()
-                                                            .isEmpty() || this.lowercase(Locale.getDefault())
-                                                            .contains(query.value))) {
-                                                        GridGameItem(
+                                    LazyColumn(Modifier.fillMaxSize(), state = listState) {
+                                        items(list) {
+                                            it.titleName?.apply {
+                                                if (this.isNotEmpty() && (query.value.trim()
+                                                        .isEmpty() || this.lowercase(Locale.getDefault())
+                                                        .contains(query.value))) {
+                                                    Box(modifier = Modifier.animateItem()) {
+                                                        ListGameItem(
                                                             it,
                                                             viewModel,
                                                             showAppActions,
                                                             showLoading,
                                                             selectedModel,
-                                                            showError
+                                                            showError,
+                                                            menuAnchor
                                                         )
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    } else {
-                                        LazyColumn(Modifier.fillMaxSize()) {
-                                            items(list) {
-                                                it.titleName?.apply {
-                                                    if (this.isNotEmpty() && (query.value.trim()
-                                                            .isEmpty() || this.lowercase(Locale.getDefault())
-                                                            .contains(query.value))) {
-                                                        Box(modifier = Modifier.animateItem()) {
-                                                            ListGameItem(
-                                                                it,
-                                                                viewModel,
-                                                                showAppActions,
-                                                                showLoading,
-                                                                selectedModel,
-                                                                showError
-                                                            )
-                                                        }
                                                     }
                                                 }
                                             }
@@ -720,162 +909,163 @@ class HomeViews {
                         }
                     }
 
-                if (showAppActions.value)
-                    ModalBottomSheet(
-                        content = {
-                            Row(
-                                modifier = Modifier.padding(8.dp),
-                                horizontalArrangement = Arrangement.SpaceEvenly
-                            ) {
-                                if (showAppActions.value) {
-                                    IconButton(onClick = {
-                                        if (viewModel.mainViewModel?.selected != null) {
+                if (showAppActions.value) {
+                    val anchorBounds = menuAnchor.value
+                    if (anchorBounds != null) {
+                        GameActionMenu(
+                            anchor = anchorBounds,
+                            onDismissRequest = dismissAppActions,
+                            groups = listOf(
+                                listOf(
+                                    GameMenuAction(
+                                        label = "Start game",
+                                        icon = Icons.Filled.PlayArrow,
+                                        highlighted = true,
+                                        onClick = {
+                                            dismissAppActions()
+                                            if (viewModel.mainViewModel?.selected != null) {
 
-                                            // Press the cheat buttons before starting (Run button).
-                                            val gmSel = viewModel.mainViewModel.selected!!
-                                            val tId = gmSel.titleId ?: ""
-                                            val act = viewModel.activity
+                                                // Press the cheat buttons before starting (Run button).
+                                                val gmSel = viewModel.mainViewModel.selected!!
+                                                val tId = gmSel.titleId ?: ""
+                                                val act = viewModel.activity
 
-                                            thread {
-                                                showLoading.value = true
-                                                val success = viewModel.mainViewModel.loadGame(
-                                                    gmSel
-                                                )
-                                                if (success == 1) {
-                                                    launchOnUiThread {
-                                                        viewModel.mainViewModel.navigateToGame()
+                                                thread {
+                                                    showLoading.value = true
+                                                    val success = viewModel.mainViewModel.loadGame(
+                                                        gmSel
+                                                    )
+                                                    if (success == 1) {
+                                                        launchOnUiThread {
+                                                            viewModel.mainViewModel.navigateToGame()
+                                                        }
+                                                    } else {
+                                                        if (success == -2)
+                                                            showError.value =
+                                                                "Error loading update. Please re-add update file"
+                                                        viewModel.mainViewModel.selected!!.close()
                                                     }
-                                                } else {
-                                                    if (success == -2)
-                                                        showError.value =
-                                                            "Error loading update. Please re-add update file"
-                                                    viewModel.mainViewModel.selected!!.close()
+                                                    showLoading.value = false
                                                 }
-                                                showLoading.value = false
                                             }
                                         }
-                                    }) {
-                                        Icon(
-                                            org.kenjinx.android.Icons.playArrow(MaterialTheme.colorScheme.onSurface),
-                                            contentDescription = "Run"
-                                        )
-                                    }
-
+                                    )
+                                ),
+                                listOf(
+                                    GameMenuAction(
+                                        label = "Manage Updates",
+                                        icon = Icons.Filled.Refresh,
+                                        onClick = {
+                                            dismissAppActions()
+                                            openTitleUpdateDialog.value = true
+                                        }
+                                    ),
+                                    GameMenuAction(
+                                        label = "Manage DLC",
+                                        icon = DlcIcon,
+                                        onClick = {
+                                            dismissAppActions()
+                                            openDlcDialog.value = true
+                                        }
+                                    ),
+                                    // Manage Cheats
+                                    GameMenuAction(
+                                        label = "Manage Cheats",
+                                        icon = Icons.Filled.Star,
+                                        onClick = {
+                                            dismissAppActions()
+                                            val gm = viewModel.mainViewModel?.selected
+                                            val act = viewModel.activity
+                                            if (gm != null && !gm.titleId.isNullOrEmpty() && act != null) {
+                                                val titleId = gm.titleId!!
+                                                cheatsForSelected.value = loadCheatsFromDisk(act, titleId)
+                                                enabledCheatKeys.value = CheatPrefs(act).getEnabled(titleId)
+                                                openCheatsDialog.value = true
+                                            } else {
+                                                showError.value = "No title selected."
+                                            }
+                                        }
+                                    ),
+                                    // Manage Mods
+                                    GameMenuAction(
+                                        label = "Manage Mods",
+                                        icon = Icons.Filled.Build,
+                                        onClick = {
+                                            dismissAppActions()
+                                            val gm = viewModel.mainViewModel?.selected
+                                            val act = viewModel.activity
+                                            if (gm != null && !gm.titleId.isNullOrEmpty() && act != null) {
+                                                val titleId = gm.titleId!!
+                                                modsForSelected.value = listMods(act, titleId)
+                                                openModsDialog.value = true
+                                            } else {
+                                                showError.value = "No title selected."
+                                            }
+                                        }
+                                    ),
+                                    GameMenuAction(
+                                        label = "Manage Saves",
+                                        icon = SaveIcon,
+                                        onClick = {
+                                            dismissAppActions()
+                                            openSavesDialog.value = true
+                                        }
+                                    )
+                                ),
+                                listOf(
                                     // Create Shortcut
-                                    IconButton(onClick = {
-                                        val gm = viewModel.mainViewModel?.selected
-                                        if (gm != null) {
-                                            shortcutName.value = gm.titleName ?: ""
-                                            showShortcutDialog.value = true
+                                    GameMenuAction(
+                                        label = "Create shortcut",
+                                        icon = Icons.Filled.Add,
+                                        onClick = {
+                                            dismissAppActions()
+                                            val gm = viewModel.mainViewModel?.selected
+                                            if (gm != null) {
+                                                shortcutName.value = gm.titleName ?: ""
+                                                showShortcutDialog.value = true
+                                            }
                                         }
-                                    }) {
-                                        Icon(
-                                            Icons.Filled.Add,
-                                            contentDescription = "Create Shortcut"
-                                        )
-                                    }
-
-                                    val showAppMenu = remember { mutableStateOf(false) }
-                                    Box {
-                                        IconButton(onClick = { showAppMenu.value = true }) {
-                                            Icon(Icons.Filled.Menu, contentDescription = "Menu")
+                                    )
+                                ),
+                                listOf(
+                                    GameMenuAction(
+                                        label = "Clear PPTC Cache",
+                                        icon = Icons.Filled.Clear,
+                                        destructive = true,
+                                        onClick = {
+                                            dismissAppActions()
+                                            viewModel.mainViewModel?.clearPptcCache(
+                                                viewModel.mainViewModel.selected?.titleId ?: ""
+                                            )
                                         }
-                                        DropdownMenu(
-                                            expanded = showAppMenu.value,
-                                            onDismissRequest = { showAppMenu.value = false }
-                                        ) {
-                                            DropdownMenuItem(
-                                                text = { Text(text = "Clear PPTC Cache") },
-                                                onClick = {
-                                                    showAppMenu.value = false
-                                                    viewModel.mainViewModel?.clearPptcCache(
-                                                        viewModel.mainViewModel.selected?.titleId ?: ""
-                                                    )
-                                                }
+                                    ),
+                                    GameMenuAction(
+                                        label = "Purge Shader Cache",
+                                        icon = Icons.Filled.Clear,
+                                        destructive = true,
+                                        onClick = {
+                                            dismissAppActions()
+                                            viewModel.mainViewModel?.purgeShaderCache(
+                                                viewModel.mainViewModel.selected?.titleId ?: ""
                                             )
-                                            DropdownMenuItem(
-                                                text = { Text(text = "Purge Shader Cache") },
-                                                onClick = {
-                                                    showAppMenu.value = false
-                                                    viewModel.mainViewModel?.purgeShaderCache(
-                                                        viewModel.mainViewModel.selected?.titleId ?: ""
-                                                    )
-                                                }
-                                            )
-                                            DropdownMenuItem(
-                                                text = { Text(text = "Delete All Cache") },
-                                                onClick = {
-                                                    showAppMenu.value = false
-                                                    viewModel.mainViewModel?.deleteCache(
-                                                        viewModel.mainViewModel.selected?.titleId ?: ""
-                                                    )
-                                                }
-                                            )
-                                            DropdownMenuItem(
-                                                text = { Text(text = "Manage Updates") },
-                                                onClick = {
-                                                    showAppMenu.value = false
-                                                    openTitleUpdateDialog.value = true
-                                                }
-                                            )
-                                            DropdownMenuItem(
-                                                text = { Text(text = "Manage DLC") },
-                                                onClick = {
-                                                    showAppMenu.value = false
-                                                    openDlcDialog.value = true
-                                                }
-                                            )
-                                            // Manage Cheats
-                                            DropdownMenuItem(
-                                                text = { Text(text = "Manage Cheats") },
-                                                onClick = {
-                                                    showAppMenu.value = false
-                                                    val gm = viewModel.mainViewModel?.selected
-                                                    val act = viewModel.activity
-                                                    if (gm != null && !gm.titleId.isNullOrEmpty() && act != null) {
-                                                        val titleId = gm.titleId!!
-                                                        cheatsForSelected.value = loadCheatsFromDisk(act, titleId)
-                                                        enabledCheatKeys.value = CheatPrefs(act).getEnabled(titleId)
-                                                        openCheatsDialog.value = true
-                                                    } else {
-                                                        showError.value = "No title selected."
-                                                    }
-                                                }
-                                            )
-                                            // Manage Mods
-                                            DropdownMenuItem(
-                                                text = { Text(text = "Manage Mods") },
-                                                onClick = {
-                                                    showAppMenu.value = false
-                                                    val gm = viewModel.mainViewModel?.selected
-                                                    val act = viewModel.activity
-                                                    if (gm != null && !gm.titleId.isNullOrEmpty() && act != null) {
-                                                        val titleId = gm.titleId!!
-                                                        modsForSelected.value = listMods(act, titleId)
-                                                        openModsDialog.value = true
-                                                    } else {
-                                                        showError.value = "No title selected."
-                                                    }
-                                                }
-                                            )
-                                            DropdownMenuItem(
-                                                text = { Text(text = "Manage Saves") },
-                                                onClick = {
-                                                    showAppMenu.value = false
-                                                    openSavesDialog.value = true
-                                                }
-                                            )
-
                                         }
-                                    }
-                                }
-                            }
-                        },
-                        onDismissRequest = {
-                            showAppActions.value = false
-                            selectedModel.value = null
-                        }
-                    )
+                                    ),
+                                    GameMenuAction(
+                                        label = "Delete All Cache",
+                                        icon = Icons.Filled.Delete,
+                                        destructive = true,
+                                        onClick = {
+                                            dismissAppActions()
+                                            viewModel.mainViewModel?.deleteCache(
+                                                viewModel.mainViewModel.selected?.titleId ?: ""
+                                            )
+                                        }
+                                    )
+                                )
+                            )
+                        )
+                    }
+                }
 
                 // --- Cheats Bottom Sheet ---
                 if (openCheatsDialog.value) {
@@ -1198,11 +1388,6 @@ class HomeViews {
                         }
                     )
                 }
-
-                // --- Version badge bottom left above the entire content
-                VersionBadge(
-                    modifier = Modifier.align(Alignment.BottomStart)
-                )
             } // End of box
         }
 
@@ -1214,19 +1399,22 @@ class HomeViews {
             showAppActions: MutableState<Boolean>,
             showLoading: MutableState<Boolean>,
             selectedModel: MutableState<GameModel?>,
-            showError: MutableState<String>
+            showError: MutableState<String>,
+            menuAnchor: MutableState<IntRect?>
         ) {
             remember { selectedModel }
             val color =
-                if (selectedModel.value == gameModel) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface
+                if (selectedModel.value == gameModel) MaterialTheme.colorScheme.primary else elevatedSurfaceColor()
 
             val decoder = Base64.getDecoder()
+            var coordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
             Surface(
                 shape = MaterialTheme.shapes.medium,
                 color = color,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(8.dp)
+                    .onGloballyPositioned { coordinates = it }
                     .combinedClickable(
                         onClick = {
                             if (viewModel.mainViewModel?.selected != null) {
@@ -1258,6 +1446,7 @@ class HomeViews {
                             }
                         },
                         onLongClick = {
+                            menuAnchor.value = coordinates?.takeIf { it.isAttached }?.toWindowIntRect()
                             viewModel.mainViewModel?.selected = gameModel
                             showAppActions.value = true
                             selectedModel.value = gameModel
@@ -1310,19 +1499,22 @@ class HomeViews {
             showAppActions: MutableState<Boolean>,
             showLoading: MutableState<Boolean>,
             selectedModel: MutableState<GameModel?>,
-            showError: MutableState<String>
+            showError: MutableState<String>,
+            menuAnchor: MutableState<IntRect?>
         ) {
             remember { selectedModel }
             val color =
-                if (selectedModel.value == gameModel) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface
+                if (selectedModel.value == gameModel) MaterialTheme.colorScheme.primary else elevatedSurfaceColor()
 
             val decoder = Base64.getDecoder()
+            var coordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
             Surface(
                 shape = MaterialTheme.shapes.medium,
                 color = color,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(8.dp)
+                    .onGloballyPositioned { coordinates = it }
                     .combinedClickable(
                         onClick = {
                             if (viewModel.mainViewModel?.selected != null) {
@@ -1354,6 +1546,7 @@ class HomeViews {
                             }
                         },
                         onLongClick = {
+                            menuAnchor.value = coordinates?.takeIf { it.isAttached }?.toWindowIntRect()
                             viewModel.mainViewModel?.selected = gameModel
                             showAppActions.value = true
                             selectedModel.value = gameModel
@@ -1420,5 +1613,163 @@ class HomeViews {
     @Composable
     fun HomePreview() {
         Home(isPreview = true)
+    }
+}
+
+internal data class GameMenuAction(
+    val label: String,
+    val icon: ImageVector,
+    val onClick: () -> Unit,
+    val highlighted: Boolean = false,
+    val destructive: Boolean = false
+)
+
+@Composable
+private fun LibrarySearchField(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val contentColor = MaterialTheme.colorScheme.onSurface
+    val shape = RoundedCornerShape(24.dp)
+    Row(
+        modifier = modifier
+            .height(48.dp)
+            .clip(shape)
+            .background(contentColor.copy(alpha = 0.10f))
+            .border(0.5.dp, contentColor.copy(alpha = 0.12f), shape)
+            .padding(horizontal = 16.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(
+            Icons.Filled.Search,
+            contentDescription = "Search",
+            modifier = Modifier.size(22.dp),
+            tint = contentColor.copy(alpha = 0.6f)
+        )
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .padding(start = 10.dp),
+            contentAlignment = Alignment.CenterStart
+        ) {
+            if (query.isEmpty()) {
+                Text(
+                    text = "Search",
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = contentColor.copy(alpha = 0.5f)
+                )
+            }
+            BasicTextField(
+                value = query,
+                onValueChange = onQueryChange,
+                singleLine = true,
+                textStyle = MaterialTheme.typography.bodyLarge.copy(color = contentColor),
+                cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+    }
+}
+
+private fun PathBuilder.roundedSquare(x: Float, y: Float, size: Float, radius: Float) {
+    moveTo(x + radius, y)
+    horizontalLineTo(x + size - radius)
+    quadTo(x + size, y, x + size, y + radius)
+    verticalLineTo(y + size - radius)
+    quadTo(x + size, y + size, x + size - radius, y + size)
+    horizontalLineTo(x + radius)
+    quadTo(x, y + size, x, y + size - radius)
+    verticalLineTo(y + radius)
+    quadTo(x, y, x + radius, y)
+    close()
+}
+
+private fun materialVector(name: String, pathData: String): ImageVector =
+    ImageVector.Builder(
+        name = name,
+        defaultWidth = 24.dp,
+        defaultHeight = 24.dp,
+        viewportWidth = 24f,
+        viewportHeight = 24f
+    ).addPath(
+        pathData = PathParser().parsePathString(pathData).toNodes(),
+        fill = SolidColor(Color.Black)
+    ).build()
+
+private val SaveIcon: ImageVector by lazy {
+    materialVector(
+        "Save",
+        "M17,3H5C3.89,3 3,3.9 3,5v14c0,1.1 0.89,2 2,2h14c1.1,0 2,-0.9 2,-2V7l-4,-4zM12,19c-1.66,0 -3,-1.34 -3,-3s1.34,-3 3,-3 3,1.34 3,3 -1.34,3 -3,3zM15,9H5V5h10v4z"
+    )
+}
+
+private val DlcIcon: ImageVector by lazy {
+    materialVector(
+        "Extension",
+        "M20.5,11H19V7c0,-1.1 -0.9,-2 -2,-2h-4V3.5C13,2.12 11.88,1 10.5,1S8,2.12 8,3.5V5H4c-1.1,0 -1.99,0.9 -1.99,2v3.8H3.5c1.49,0 2.7,1.21 2.7,2.7s-1.21,2.7 -2.7,2.7H2V20c0,1.1 0.9,2 2,2h3.8v-1.5c0,-1.49 1.21,-2.7 2.7,-2.7 1.49,0 2.7,1.21 2.7,2.7V22H17c1.1,0 2,-0.9 2,-2v-4h1.5c1.38,0 2.5,-1.12 2.5,-2.5S21.88,11 20.5,11z"
+    )
+}
+
+private val LibraryGridIcon: ImageVector by lazy {
+    ImageVector.Builder(
+        name = "LibraryGrid",
+        defaultWidth = 24.dp,
+        defaultHeight = 24.dp,
+        viewportWidth = 24f,
+        viewportHeight = 24f
+    ).path(fill = SolidColor(Color.Black)) {
+        roundedSquare(3f, 3f, 8f, 2.5f)
+        roundedSquare(13f, 3f, 8f, 2.5f)
+        roundedSquare(3f, 13f, 8f, 2.5f)
+        roundedSquare(13f, 13f, 8f, 2.5f)
+    }.build()
+}
+
+@Composable
+private fun elevatedSurfaceColor(): Color =
+    lerp(MaterialTheme.colorScheme.surface, MaterialTheme.colorScheme.onSurface, 0.08f)
+
+private fun LayoutCoordinates.toWindowIntRect(): IntRect {
+    val bounds = boundsInWindow()
+    return IntRect(
+        bounds.left.roundToInt(),
+        bounds.top.roundToInt(),
+        bounds.right.roundToInt(),
+        bounds.bottom.roundToInt()
+    )
+}
+
+private class GameMenuPositionProvider(
+    private val anchor: IntRect,
+    private val margin: Int
+) : PopupPositionProvider {
+
+    override fun calculatePosition(
+        anchorBounds: IntRect,
+        windowSize: IntSize,
+        layoutDirection: LayoutDirection,
+        popupContentSize: IntSize
+    ): IntOffset {
+        val width = popupContentSize.width
+        val height = popupContentSize.height
+
+        val x = (anchor.center.x - width / 2)
+            .coerceIn(margin, (windowSize.width - width - margin).coerceAtLeast(margin))
+
+        val below = anchor.bottom + margin
+        val above = anchor.top - margin - height
+        val fitsBelow = below + height + margin <= windowSize.height
+        val fitsAbove = above >= margin
+        val preferBelow = anchor.center.y < windowSize.height / 2
+
+        val y = when {
+            preferBelow && fitsBelow -> below
+            !preferBelow && fitsAbove -> above
+            fitsBelow -> below
+            fitsAbove -> above
+            else -> below.coerceIn(margin, (windowSize.height - height - margin).coerceAtLeast(margin))
+        }
+        return IntOffset(x, y)
     }
 }
