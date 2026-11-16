@@ -1402,3 +1402,398 @@ class HomeViews {
                             }
                         },
                         confirmButton = {
+                            TextButton(onClick = { showShortcutDialog.value = false }) {
+                                Text("Close")
+                            }
+                        }
+                    )
+                }
+            } // End of box
+        }
+
+        @OptIn(ExperimentalFoundationApi::class)
+        @Composable
+        fun ListGameItem(
+            gameModel: GameModel,
+            viewModel: HomeViewModel,
+            showAppActions: MutableState<Boolean>,
+            showLoading: MutableState<Boolean>,
+            selectedModel: MutableState<GameModel?>,
+            showError: MutableState<String>,
+            menuAnchor: MutableState<IntRect?>
+        ) {
+            remember { selectedModel }
+            val selectionColor =
+                if (selectedModel.value == gameModel) MaterialTheme.colorScheme.primary.copy(alpha = 0.3f) else Color.Transparent
+
+            val decoder = Base64.getDecoder()
+            var coordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(8.dp)
+                    .glassPanel(shape = MaterialTheme.shapes.medium)
+                    .onGloballyPositioned { coordinates = it }
+                    .combinedClickable(
+                        onClick = {
+                            if (viewModel.mainViewModel?.selected != null) {
+                                showAppActions.value = false
+                                viewModel.mainViewModel.apply { selected = null }
+                                selectedModel.value = null
+                            } else if (gameModel.titleId.isNullOrEmpty()
+                                || gameModel.titleId != "0000000000000000"
+                                || gameModel.type == FileType.Nro
+                            ) {
+                                thread {
+                                    showLoading.value = true
+
+                                    // Push the cheats before starting
+                                    val tId = gameModel.titleId ?: ""
+                                    val act = viewModel.activity
+
+                                    val success = viewModel.mainViewModel?.loadGame(gameModel) ?: false
+                                    if (success == 1) {
+                                        launchOnUiThread { viewModel.mainViewModel?.navigateToGame() }
+                                    } else {
+                                        if (success == -2)
+                                            showError.value =
+                                                "Error loading update. Please re-add update file"
+                                        gameModel.close()
+                                    }
+                                    showLoading.value = false
+                                }
+                            }
+                        },
+                        onLongClick = {
+                            menuAnchor.value = coordinates?.takeIf { it.isAttached }?.toWindowIntRect()
+                            viewModel.mainViewModel?.selected = gameModel
+                            showAppActions.value = true
+                            selectedModel.value = gameModel
+                        }
+                    )
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(selectionColor)
+                        .padding(8.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Row {
+                        if (!gameModel.titleId.isNullOrEmpty()
+                            && (gameModel.titleId != "0000000000000000" || gameModel.type == FileType.Nro)
+                        ) {
+                            if (gameModel.icon?.isNotEmpty() == true) {
+                                val pic = decoder.decode(gameModel.icon)
+                                val size = ListImageSize / Resources.getSystem().displayMetrics.density
+                                Image(
+                                    bitmap = BitmapFactory.decodeByteArray(pic, 0, pic.size).asImageBitmap(),
+                                    contentDescription = gameModel.titleName + " icon",
+                                    modifier = Modifier
+                                        .padding(end = 8.dp)
+                                        .width(size.roundToInt().dp)
+                                        .height(size.roundToInt().dp)
+                                )
+                            } else if (gameModel.type == FileType.Nro) NROIcon()
+                            else NotAvailableIcon()
+                        } else NotAvailableIcon()
+                        Column {
+                            Text(text = gameModel.titleName ?: "")
+                            Text(text = gameModel.developer ?: "")
+                            Text(text = gameModel.titleId ?: "")
+                        }
+                    }
+                    Column {
+                        Text(text = gameModel.version ?: "")
+                        Text(text = String.format(Locale.getDefault(), "%.3f", gameModel.fileSize))
+                    }
+                }
+            }
+        }
+
+        @OptIn(ExperimentalFoundationApi::class)
+        @Composable
+        fun GridGameItem(
+            gameModel: GameModel,
+            viewModel: HomeViewModel,
+            showAppActions: MutableState<Boolean>,
+            showLoading: MutableState<Boolean>,
+            selectedModel: MutableState<GameModel?>,
+            showError: MutableState<String>,
+            menuAnchor: MutableState<IntRect?>
+        ) {
+            remember { selectedModel }
+            val selectionColor =
+                if (selectedModel.value == gameModel) MaterialTheme.colorScheme.primary.copy(alpha = 0.3f) else Color.Transparent
+
+            val decoder = Base64.getDecoder()
+            var coordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(8.dp)
+                    .glassPanel(shape = MaterialTheme.shapes.medium)
+                    .onGloballyPositioned { coordinates = it }
+                    .combinedClickable(
+                        onClick = {
+                            if (viewModel.mainViewModel?.selected != null) {
+                                showAppActions.value = false
+                                viewModel.mainViewModel.apply { selected = null }
+                                selectedModel.value = null
+                            } else if (gameModel.titleId.isNullOrEmpty()
+                                || gameModel.titleId != "0000000000000000"
+                                || gameModel.type == FileType.Nro
+                            ) {
+                                thread {
+                                    showLoading.value = true
+
+                                    // Push the cheats before starting
+                                    val tId = gameModel.titleId ?: ""
+                                    val act = viewModel.activity
+
+                                    val success = viewModel.mainViewModel?.loadGame(gameModel) ?: false
+                                    if (success == 1) {
+                                        launchOnUiThread { viewModel.mainViewModel?.navigateToGame() }
+                                    } else {
+                                        if (success == -2)
+                                            showError.value =
+                                                "Error loading update. Please re-add update file"
+                                        gameModel.close()
+                                    }
+                                    showLoading.value = false
+                                }
+                            }
+                        },
+                        onLongClick = {
+                            menuAnchor.value = coordinates?.takeIf { it.isAttached }?.toWindowIntRect()
+                            viewModel.mainViewModel?.selected = gameModel
+                            showAppActions.value = true
+                            selectedModel.value = gameModel
+                        }
+                    )
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(selectionColor)
+                        .padding(4.dp)
+                ) {
+                    if (!gameModel.titleId.isNullOrEmpty()
+                        && (gameModel.titleId != "0000000000000000" || gameModel.type == FileType.Nro)
+                    ) {
+                        if (gameModel.icon?.isNotEmpty() == true) {
+                            val pic = decoder.decode(gameModel.icon)
+                            Image(
+                                bitmap = BitmapFactory.decodeByteArray(pic, 0, pic.size).asImageBitmap(),
+                                contentDescription = gameModel.titleName + " icon",
+                                modifier = Modifier
+                                    .padding(0.dp)
+                                    .clip(RoundedCornerShape(16.dp))
+                                    .align(Alignment.CenterHorizontally)
+                            )
+                        } else if (gameModel.type == FileType.Nro) NROIcon()
+                        else NotAvailableIcon()
+                    } else NotAvailableIcon()
+                    Text(
+                        text = gameModel.titleName ?: "N/A",
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier
+                            .padding(vertical = 4.dp)
+                            .basicMarquee()
+                    )
+                }
+            }
+        }
+
+        @Composable
+        fun NotAvailableIcon() {
+            val size = ListImageSize / Resources.getSystem().displayMetrics.density
+            Icon(
+                Icons.Filled.Add,
+                contentDescription = "N/A",
+                modifier = Modifier
+                    .padding(end = 8.dp)
+                    .width(size.roundToInt().dp)
+                    .height(size.roundToInt().dp)
+            )
+        }
+
+        @Composable
+        fun NROIcon() {
+            val size = ListImageSize / Resources.getSystem().displayMetrics.density
+            Image(
+                painter = painterResource(id = R.drawable.icon_nro),
+                contentDescription = "NRO",
+                modifier = Modifier
+                    .padding(end = 8.dp)
+                    .width(size.roundToInt().dp)
+                    .height(size.roundToInt().dp)
+            )
+        }
+    }
+
+    @Preview
+    @Composable
+    fun HomePreview() {
+        Home(isPreview = true)
+    }
+}
+
+internal data class GameMenuAction(
+    val label: String,
+    val icon: ImageVector,
+    val onClick: () -> Unit,
+    val highlighted: Boolean = false,
+    val destructive: Boolean = false
+)
+
+@Composable
+private fun LibrarySearchField(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val contentColor = MaterialTheme.colorScheme.onSurface
+    val shape = RoundedCornerShape(24.dp)
+    Row(
+        modifier = modifier
+            .height(48.dp)
+            .clip(shape)
+            .background(contentColor.copy(alpha = 0.10f))
+            .border(0.5.dp, contentColor.copy(alpha = 0.12f), shape)
+            .padding(horizontal = 16.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(
+            Icons.Filled.Search,
+            contentDescription = "Search",
+            modifier = Modifier.size(22.dp),
+            tint = contentColor.copy(alpha = 0.6f)
+        )
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .padding(start = 10.dp),
+            contentAlignment = Alignment.CenterStart
+        ) {
+            if (query.isEmpty()) {
+                Text(
+                    text = "Search",
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = contentColor.copy(alpha = 0.5f)
+                )
+            }
+            BasicTextField(
+                value = query,
+                onValueChange = onQueryChange,
+                singleLine = true,
+                textStyle = MaterialTheme.typography.bodyLarge.copy(color = contentColor),
+                cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+    }
+}
+
+private fun PathBuilder.roundedSquare(x: Float, y: Float, size: Float, radius: Float) {
+    moveTo(x + radius, y)
+    horizontalLineTo(x + size - radius)
+    quadTo(x + size, y, x + size, y + radius)
+    verticalLineTo(y + size - radius)
+    quadTo(x + size, y + size, x + size - radius, y + size)
+    horizontalLineTo(x + radius)
+    quadTo(x, y + size, x, y + size - radius)
+    verticalLineTo(y + radius)
+    quadTo(x, y, x + radius, y)
+    close()
+}
+
+private fun materialVector(name: String, pathData: String): ImageVector =
+    ImageVector.Builder(
+        name = name,
+        defaultWidth = 24.dp,
+        defaultHeight = 24.dp,
+        viewportWidth = 24f,
+        viewportHeight = 24f
+    ).addPath(
+        pathData = PathParser().parsePathString(pathData).toNodes(),
+        fill = SolidColor(Color.Black)
+    ).build()
+
+private val SaveIcon: ImageVector by lazy {
+    materialVector(
+        "Save",
+        "M17,3H5C3.89,3 3,3.9 3,5v14c0,1.1 0.89,2 2,2h14c1.1,0 2,-0.9 2,-2V7l-4,-4zM12,19c-1.66,0 -3,-1.34 -3,-3s1.34,-3 3,-3 3,1.34 3,3 -1.34,3 -3,3zM15,9H5V5h10v4z"
+    )
+}
+
+private val DlcIcon: ImageVector by lazy {
+    materialVector(
+        "Extension",
+        "M20.5,11H19V7c0,-1.1 -0.9,-2 -2,-2h-4V3.5C13,2.12 11.88,1 10.5,1S8,2.12 8,3.5V5H4c-1.1,0 -1.99,0.9 -1.99,2v3.8H3.5c1.49,0 2.7,1.21 2.7,2.7s-1.21,2.7 -2.7,2.7H2V20c0,1.1 0.9,2 2,2h3.8v-1.5c0,-1.49 1.21,-2.7 2.7,-2.7 1.49,0 2.7,1.21 2.7,2.7V22H17c1.1,0 2,-0.9 2,-2v-4h1.5c1.38,0 2.5,-1.12 2.5,-2.5S21.88,11 20.5,11z"
+    )
+}
+
+private val LibraryGridIcon: ImageVector by lazy {
+    ImageVector.Builder(
+        name = "LibraryGrid",
+        defaultWidth = 24.dp,
+        defaultHeight = 24.dp,
+        viewportWidth = 24f,
+        viewportHeight = 24f
+    ).path(fill = SolidColor(Color.Black)) {
+        roundedSquare(3f, 3f, 8f, 2.5f)
+        roundedSquare(13f, 3f, 8f, 2.5f)
+        roundedSquare(3f, 13f, 8f, 2.5f)
+        roundedSquare(13f, 13f, 8f, 2.5f)
+    }.build()
+}
+
+@Composable
+private fun elevatedSurfaceColor(): Color =
+    lerp(MaterialTheme.colorScheme.surface, MaterialTheme.colorScheme.onSurface, 0.08f)
+
+private fun LayoutCoordinates.toWindowIntRect(): IntRect {
+    val bounds = boundsInWindow()
+    return IntRect(
+        bounds.left.roundToInt(),
+        bounds.top.roundToInt(),
+        bounds.right.roundToInt(),
+        bounds.bottom.roundToInt()
+    )
+}
+
+private class GameMenuPositionProvider(
+    private val anchor: IntRect,
+    private val margin: Int
+) : PopupPositionProvider {
+
+    override fun calculatePosition(
+        anchorBounds: IntRect,
+        windowSize: IntSize,
+        layoutDirection: LayoutDirection,
+        popupContentSize: IntSize
+    ): IntOffset {
+        val width = popupContentSize.width
+        val height = popupContentSize.height
+
+        val x = (anchor.center.x - width / 2)
+            .coerceIn(margin, (windowSize.width - width - margin).coerceAtLeast(margin))
+
+        val below = anchor.bottom + margin
+        val above = anchor.top - margin - height
+        val fitsBelow = below + height + margin <= windowSize.height
+        val fitsAbove = above >= margin
+        val preferBelow = anchor.center.y < windowSize.height / 2
+
+        val y = when {
+            preferBelow && fitsBelow -> below
+            !preferBelow && fitsAbove -> above
+            fitsBelow -> below
+            fitsAbove -> above
+            else -> below.coerceIn(margin, (windowSize.height - height - margin).coerceAtLeast(margin))
+        }
+        return IntOffset(x, y)
+    }
+}
