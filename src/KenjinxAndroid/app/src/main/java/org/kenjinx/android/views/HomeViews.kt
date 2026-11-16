@@ -140,6 +140,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.documentfile.provider.DocumentFile
 
+import org.kenjinx.android.ui.theme.glassPanel
+
 // Cheats
 import org.kenjinx.android.cheats.CheatPrefs
 import org.kenjinx.android.cheats.CheatItem
@@ -190,11 +192,9 @@ class HomeViews {
                     .padding(bottom = 8.dp),
                 contentAlignment = Alignment.Center
             ) {
-                Surface(
-                    shape = RoundedCornerShape(28.dp),
-                    color = elevatedSurfaceColor().copy(alpha = 0.94f),
-                    shadowElevation = 8.dp,
-                    border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f))
+                Box(
+                    modifier = Modifier
+                        .glassPanel(shape = RoundedCornerShape(28.dp))
                 ) {
                     Row(
                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp),
@@ -316,13 +316,11 @@ class HomeViews {
                     ),
                     exit = fadeOut()
                 ) {
-                    Surface(
+                    Box(
                         modifier = Modifier
                             .width(250.dp)
-                            .heightIn(max = maxHeight),
-                        shape = RoundedCornerShape(20.dp),
-                        color = elevatedSurfaceColor().copy(alpha = 0.96f),
-                        shadowElevation = 16.dp
+                            .heightIn(max = maxHeight)
+                            .glassPanel(shape = RoundedCornerShape(20.dp))
                     ) {
                         Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                             groups.forEachIndexed { groupIndex, group ->
@@ -674,6 +672,7 @@ class HomeViews {
             Box(Modifier.fillMaxSize()) {
                 Scaffold(
                     modifier = Modifier.fillMaxSize(),
+                    containerColor = Color.Transparent,
                     topBar = {
                         Column(
                             modifier = Modifier
@@ -1070,83 +1069,90 @@ class HomeViews {
                 // --- Cheats Bottom Sheet ---
                 if (openCheatsDialog.value) {
                     ModalBottomSheet(
-                        onDismissRequest = { openCheatsDialog.value = false }
+                        onDismissRequest = { openCheatsDialog.value = false },
+                        containerColor = Color.Transparent
                     ) {
                         val gm = viewModel.mainViewModel?.selected
                         val act = viewModel.activity
                         val titleId = gm?.titleId ?: ""
 
-                        Column(Modifier.padding(16.dp)) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween
-                            ) {
-                                // LINKS: Import .txt
-                                TextButton(onClick = {
-                                    importCheatLauncher.launch(arrayOf("text/plain", "text/*", "*/*"))
-                                }) { Text("Import .txt") }
-
-                                // RIGHT: Cancel + Save
-                                Row {
-                                    TextButton(onClick = { openCheatsDialog.value = false }) { Text("Cancel") }
-                                    TextButton(onClick = {
-                                        val act2 = act
-                                        if (act2 != null && titleId.isNotEmpty()) {
-                                            CheatPrefs(act2).setEnabled(titleId, enabledCheatKeys.value)
-                                            applyCheatSelectionOnDisk(act2, titleId, enabledCheatKeys.value)
-                                            cheatsForSelected.value = loadCheatsFromDisk(act2, titleId)
-                                        }
-                                        openCheatsDialog.value = false
-                                    }) { Text("Save") }
-                                }
-                            }
-
-                            Text("Manage Cheats", style = MaterialTheme.typography.titleLarge)
-                            Text(
-                                text = gm?.titleName ?: "",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
-                                modifier = Modifier.padding(bottom = 8.dp)
-                            )
-
-                            if (cheatsForSelected.value.isEmpty()) {
-                                Text("No cheats found for this title.")
-                            } else {
-                                LazyColumn(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(bottom = 12.dp)
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .glassPanel(shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
+                        ) {
+                            Column(Modifier.padding(16.dp)) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween
                                 ) {
-                                    items(cheatsForSelected.value) { cheat ->
-                                        Row(
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .padding(vertical = 8.dp),
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.SpaceBetween
-                                        ) {
-                                            Column(
-                                                Modifier
-                                                    .weight(1f)
-                                                    .padding(end = 12.dp)
+                                    // LINKS: Import .txt
+                                    TextButton(onClick = {
+                                        importCheatLauncher.launch(arrayOf("text/plain", "text/*", "*/*"))
+                                    }) { Text("Import .txt") }
+
+                                    // RIGHT: Cancel + Save
+                                    Row {
+                                        TextButton(onClick = { openCheatsDialog.value = false }) { Text("Cancel") }
+                                        TextButton(onClick = {
+                                            val act2 = act
+                                            if (act2 != null && titleId.isNotEmpty()) {
+                                                CheatPrefs(act2).setEnabled(titleId, enabledCheatKeys.value)
+                                                applyCheatSelectionOnDisk(act2, titleId, enabledCheatKeys.value)
+                                                cheatsForSelected.value = loadCheatsFromDisk(act2, titleId)
+                                            }
+                                            openCheatsDialog.value = false
+                                        }) { Text("Save") }
+                                    }
+                                }
+
+                                Text("Manage Cheats", style = MaterialTheme.typography.titleLarge)
+                                Text(
+                                    text = gm?.titleName ?: "",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                                    modifier = Modifier.padding(bottom = 8.dp)
+                                )
+
+                                if (cheatsForSelected.value.isEmpty()) {
+                                    Text("No cheats found for this title.")
+                                } else {
+                                    LazyColumn(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(bottom = 12.dp)
+                                    ) {
+                                        items(cheatsForSelected.value) { cheat ->
+                                            Row(
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .padding(vertical = 8.dp),
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.SpaceBetween
                                             ) {
-                                                Text(cheat.name, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                                                Text(
-                                                    cheat.buildId,
-                                                    style = MaterialTheme.typography.labelSmall,
-                                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                                                Column(
+                                                    Modifier
+                                                        .weight(1f)
+                                                        .padding(end = 12.dp)
+                                                ) {
+                                                    Text(cheat.name, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                                    Text(
+                                                        cheat.buildId,
+                                                        style = MaterialTheme.typography.labelSmall,
+                                                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                                                    )
+                                                }
+                                                val checked = enabledCheatKeys.value.contains(cheat.key)
+                                                androidx.compose.material3.Switch(
+                                                    checked = checked,
+                                                    onCheckedChange = { isOn ->
+                                                        enabledCheatKeys.value =
+                                                            enabledCheatKeys.value.toMutableSet().apply {
+                                                                if (isOn) add(cheat.key) else remove(cheat.key)
+                                                            }
+                                                    }
                                                 )
                                             }
-                                            val checked = enabledCheatKeys.value.contains(cheat.key)
-                                            androidx.compose.material3.Switch(
-                                                checked = checked,
-                                                onCheckedChange = { isOn ->
-                                                    enabledCheatKeys.value =
-                                                        enabledCheatKeys.value.toMutableSet().apply {
-                                                            if (isOn) add(cheat.key) else remove(cheat.key)
-                                                        }
-                                                }
-                                            )
                                         }
                                     }
                                 }
@@ -1158,94 +1164,101 @@ class HomeViews {
                 // --- Mods Bottom Sheet ---
                 if (openModsDialog.value) {
                     ModalBottomSheet(
-                        onDismissRequest = { openModsDialog.value = false }
+                        onDismissRequest = { openModsDialog.value = false },
+                        containerColor = Color.Transparent
                     ) {
                         val gm = viewModel.mainViewModel?.selected
                         val act = viewModel.activity
                         val titleId = gm?.titleId ?: ""
 
-                        Column(Modifier.padding(16.dp)) {
-                            Text("Manage Mods", style = MaterialTheme.typography.titleLarge)
-                            Text(
-                                text = gm?.titleName ?: "",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
-                                modifier = Modifier.padding(bottom = 8.dp)
-                            )
-
-                            // Import line
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(bottom = 8.dp),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                TextButton(
-                                    enabled = !modsImportBusy.value,
-                                    onClick = { pickModZipLauncher.launch(arrayOf("application/zip", "application/octet-stream", "*/*")) }
-                                ) { Text("Import .zip") }
-                            }
-
-                            // Progress
-                            if (modsImportBusy.value) {
-                                androidx.compose.material3.LinearProgressIndicator(
-                                    progress = { modsImportProgress.value },
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(bottom = 8.dp)
-                                )
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .glassPanel(shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
+                        ) {
+                            Column(Modifier.padding(16.dp)) {
+                                Text("Manage Mods", style = MaterialTheme.typography.titleLarge)
                                 Text(
-                                    modsImportStatusText.value,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
+                                    text = gm?.titleName ?: "",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
                                     modifier = Modifier.padding(bottom = 8.dp)
                                 )
-                            }
 
-                            // List of mods
-                            if (modsForSelected.value.isEmpty()) {
-                                Text("No mods found for this title.")
-                            } else {
-                                LazyColumn(
+                                // Import line
+                                Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .padding(bottom = 12.dp)
+                                        .padding(bottom = 8.dp),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    items(modsForSelected.value) { modName ->
-                                        Row(
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .padding(vertical = 8.dp),
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.SpaceBetween
-                                        ) {
-                                            Text(modName, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                                            Row {
-                                                TextButton(
-                                                    onClick = {
-                                                        val a = act
-                                                        if (a != null && titleId.isNotEmpty()) {
-                                                            thread {
-                                                                val ok = deleteMod(a, titleId, modName)
-                                                                if (ok) {
-                                                                    modsForSelected.value = listMods(a, titleId)
+                                    TextButton(
+                                        enabled = !modsImportBusy.value,
+                                        onClick = { pickModZipLauncher.launch(arrayOf("application/zip", "application/octet-stream", "*/*")) }
+                                    ) { Text("Import .zip") }
+                                }
+
+                                // Progress
+                                if (modsImportBusy.value) {
+                                    androidx.compose.material3.LinearProgressIndicator(
+                                        progress = { modsImportProgress.value },
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(bottom = 8.dp)
+                                    )
+                                    Text(
+                                        modsImportStatusText.value,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
+                                        modifier = Modifier.padding(bottom = 8.dp)
+                                    )
+                                }
+
+                                // List of mods
+                                if (modsForSelected.value.isEmpty()) {
+                                    Text("No mods found for this title.")
+                                } else {
+                                    LazyColumn(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(bottom = 12.dp)
+                                    ) {
+                                        items(modsForSelected.value) { modName ->
+                                            Row(
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .padding(vertical = 8.dp),
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.SpaceBetween
+                                            ) {
+                                                Text(modName, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                                Row {
+                                                    TextButton(
+                                                        onClick = {
+                                                            val a = act
+                                                            if (a != null && titleId.isNotEmpty()) {
+                                                                thread {
+                                                                    val ok = deleteMod(a, titleId, modName)
+                                                                    if (ok) {
+                                                                        modsForSelected.value = listMods(a, titleId)
+                                                                    }
                                                                 }
                                                             }
                                                         }
-                                                    }
-                                                ) { Text("Delete") }
+                                                    ) { Text("Delete") }
+                                                }
                                             }
                                         }
                                     }
                                 }
-                            }
 
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.End
-                            ) {
-                                TextButton(onClick = { openModsDialog.value = false }) { Text("Close") }
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.End
+                                ) {
+                                    TextButton(onClick = { openModsDialog.value = false }) { Text("Close") }
+                                }
                             }
                         }
                     }
@@ -1254,70 +1267,77 @@ class HomeViews {
                 // --- Saves Bottom Sheet ---
                 if (openSavesDialog.value) {
                     ModalBottomSheet(
-                        onDismissRequest = { openSavesDialog.value = false }
+                        onDismissRequest = { openSavesDialog.value = false },
+                        containerColor = Color.Transparent
                     ) {
                         val act = activity
 
-                        Column(Modifier.padding(16.dp)) {
-                            Text("Save Manager", style = MaterialTheme.typography.titleLarge)
-                            Text(
-                                text = viewModel.mainViewModel?.selected?.titleName ?: "",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
-                                modifier = Modifier.padding(bottom = 12.dp)
-                            )
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .glassPanel(shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
+                        ) {
+                            Column(Modifier.padding(16.dp)) {
+                                Text("Save Manager", style = MaterialTheme.typography.titleLarge)
+                                Text(
+                                    text = viewModel.mainViewModel?.selected?.titleName ?: "",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                                    modifier = Modifier.padding(bottom = 12.dp)
+                                )
 
-                            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                // Import Button
-                                androidx.compose.material3.Button(
-                                    enabled = !saveImportBusy.value && !saveExportBusy.value &&
-                                        (viewModel.mainViewModel?.selected?.titleId?.isNotEmpty() == true),
-                                    onClick = {
-                                        saveImportProgress.value = 0f
-                                        saveImportStatus.value = ""
-                                        importZipLauncher.launch(arrayOf("application/zip", "application/octet-stream", "*/*"))
-                                    }
-                                ) { Text("Import ZIP") }
-
-                                // Export Button
-                                androidx.compose.material3.Button(
-                                    enabled = !saveImportBusy.value && !saveExportBusy.value &&
-                                        (viewModel.mainViewModel?.selected?.titleId?.isNotEmpty() == true),
-                                    onClick = {
-                                        val actLocal = activity
-                                        val tIdNow = viewModel.mainViewModel?.selected?.titleId.orEmpty()
-                                        if (actLocal != null && tIdNow.isNotEmpty()) {
-                                            val fname = suggestedCreateDocNameForExport(actLocal, tIdNow)
-                                            saveExportProgress.value = 0f
-                                            saveExportStatus.value = ""
-                                            exportZipLauncher.launch(fname)
+                                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                    // Import Button
+                                    androidx.compose.material3.Button(
+                                        enabled = !saveImportBusy.value && !saveExportBusy.value &&
+                                            (viewModel.mainViewModel?.selected?.titleId?.isNotEmpty() == true),
+                                        onClick = {
+                                            saveImportProgress.value = 0f
+                                            saveImportStatus.value = ""
+                                            importZipLauncher.launch(arrayOf("application/zip", "application/octet-stream", "*/*"))
                                         }
+                                    ) { Text("Import ZIP") }
+
+                                    // Export Button
+                                    androidx.compose.material3.Button(
+                                        enabled = !saveImportBusy.value && !saveExportBusy.value &&
+                                            (viewModel.mainViewModel?.selected?.titleId?.isNotEmpty() == true),
+                                        onClick = {
+                                            val actLocal = activity
+                                            val tIdNow = viewModel.mainViewModel?.selected?.titleId.orEmpty()
+                                            if (actLocal != null && tIdNow.isNotEmpty()) {
+                                                val fname = suggestedCreateDocNameForExport(actLocal, tIdNow)
+                                                saveExportProgress.value = 0f
+                                                saveExportStatus.value = ""
+                                                exportZipLauncher.launch(fname)
+                                            }
+                                        }
+                                    ) { Text("Export ZIP") }
+                                }
+
+                                if (saveImportBusy.value) {
+                                    Column(Modifier.padding(top = 12.dp)) {
+                                        androidx.compose.material3.LinearProgressIndicator(progress = { saveImportProgress.value })
+                                        Text(saveImportStatus.value, modifier = Modifier.padding(top = 6.dp))
                                     }
-                                ) { Text("Export ZIP") }
-                            }
-
-                            if (saveImportBusy.value) {
-                                Column(Modifier.padding(top = 12.dp)) {
-                                    androidx.compose.material3.LinearProgressIndicator(progress = { saveImportProgress.value })
-                                    Text(saveImportStatus.value, modifier = Modifier.padding(top = 6.dp))
                                 }
-                            }
-                            if (saveExportBusy.value) {
-                                Column(Modifier.padding(top = 12.dp)) {
-                                    androidx.compose.material3.LinearProgressIndicator(progress = { saveExportProgress.value })
-                                    Text(saveExportStatus.value, modifier = Modifier.padding(top = 6.dp))
+                                if (saveExportBusy.value) {
+                                    Column(Modifier.padding(top = 12.dp)) {
+                                        androidx.compose.material3.LinearProgressIndicator(progress = { saveExportProgress.value })
+                                        Text(saveExportStatus.value, modifier = Modifier.padding(top = 6.dp))
+                                    }
                                 }
-                            }
 
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(top = 12.dp),
-                                horizontalArrangement = Arrangement.End
-                            ) {
-                                TextButton(
-                                    onClick = { openSavesDialog.value = false }
-                                ) { Text("Close") }
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(top = 12.dp),
+                                    horizontalArrangement = Arrangement.End
+                                ) {
+                                    TextButton(
+                                        onClick = { openSavesDialog.value = false }
+                                    ) { Text("Close") }
+                                }
                             }
                         }
                     }
@@ -1403,17 +1423,16 @@ class HomeViews {
             menuAnchor: MutableState<IntRect?>
         ) {
             remember { selectedModel }
-            val color =
-                if (selectedModel.value == gameModel) MaterialTheme.colorScheme.primary else elevatedSurfaceColor()
+            val selectionColor =
+                if (selectedModel.value == gameModel) MaterialTheme.colorScheme.primary.copy(alpha = 0.3f) else Color.Transparent
 
             val decoder = Base64.getDecoder()
             var coordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
-            Surface(
-                shape = MaterialTheme.shapes.medium,
-                color = color,
+            Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(8.dp)
+                    .glassPanel(shape = MaterialTheme.shapes.medium)
                     .onGloballyPositioned { coordinates = it }
                     .combinedClickable(
                         onClick = {
@@ -1456,6 +1475,7 @@ class HomeViews {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .background(selectionColor)
                         .padding(8.dp),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
@@ -1503,17 +1523,16 @@ class HomeViews {
             menuAnchor: MutableState<IntRect?>
         ) {
             remember { selectedModel }
-            val color =
-                if (selectedModel.value == gameModel) MaterialTheme.colorScheme.primary else elevatedSurfaceColor()
+            val selectionColor =
+                if (selectedModel.value == gameModel) MaterialTheme.colorScheme.primary.copy(alpha = 0.3f) else Color.Transparent
 
             val decoder = Base64.getDecoder()
             var coordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
-            Surface(
-                shape = MaterialTheme.shapes.medium,
-                color = color,
+            Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(8.dp)
+                    .glassPanel(shape = MaterialTheme.shapes.medium)
                     .onGloballyPositioned { coordinates = it }
                     .combinedClickable(
                         onClick = {
@@ -1553,7 +1572,12 @@ class HomeViews {
                         }
                     )
             ) {
-                Column(modifier = Modifier.padding(4.dp)) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(selectionColor)
+                        .padding(4.dp)
+                ) {
                     if (!gameModel.titleId.isNullOrEmpty()
                         && (gameModel.titleId != "0000000000000000" || gameModel.type == FileType.Nro)
                     ) {
