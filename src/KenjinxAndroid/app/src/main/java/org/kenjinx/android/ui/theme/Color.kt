@@ -11,3 +11,7 @@ val Gray90 = Color(0xFFE6E6E6)
 
 val Red40 = Color(0xFFE75C8B)
 val AquaGreen60 = Color(0xFF7EDFD9)
+
+val White = Color(0xFFFFFFFF)
+val Black = Color(0xFF000000)
+val Transparent = Color(0x00000000)
