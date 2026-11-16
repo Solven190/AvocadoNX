@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
@@ -40,16 +41,16 @@ object GlassDefaults {
 fun glassColorsOf(scheme: ColorScheme, isDark: Boolean): GlassColors =
     if (isDark) {
         GlassColors(
-            fillTop = Color.White.copy(alpha = 0.08f),
-            fillBottom = Color.White.copy(alpha = 0.02f),
-            borderTop = Color.White.copy(alpha = 0.35f),
+            fillTop = Color.White.copy(alpha = 0.14f),
+            fillBottom = Color.White.copy(alpha = 0.04f),
+            borderTop = Color.White.copy(alpha = 0.40f),
             borderBottom = Color.White.copy(alpha = 0.05f),
             shadow = Color.Black.copy(alpha = 0.60f),
         )
     } else {
         GlassColors(
-            fillTop = Color.White.copy(alpha = 0.60f),
-            fillBottom = Color.White.copy(alpha = 0.30f),
+            fillTop = Color.White.copy(alpha = 0.65f),
+            fillBottom = Color.White.copy(alpha = 0.35f),
             borderTop = Color.White.copy(alpha = 0.90f),
             borderBottom = scheme.onSurface.copy(alpha = 0.10f),
             shadow = Color.Black.copy(alpha = 0.15f),
@@ -62,18 +63,43 @@ val LocalGlassColors = staticCompositionLocalOf { glassColorsOf(darkColorScheme(
 fun Modifier.glassPanel(
     shape: Shape = GlassDefaults.Shape,
     elevation: Dp = 0.dp,
+    isPopup: Boolean = false
 ): Modifier {
     val glass = LocalGlassColors.current
+    val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    
+    val fillColors = if (isPopup) {
+        if (isDark) {
+            listOf(
+                lerp(MaterialTheme.colorScheme.surface, Color.White, 0.10f).copy(alpha = 0.95f),
+                MaterialTheme.colorScheme.surface.copy(alpha = 0.90f)
+            )
+        } else {
+            listOf(
+                Color.White.copy(alpha = 0.95f),
+                MaterialTheme.colorScheme.surface.copy(alpha = 0.90f)
+            )
+        }
+    } else {
+        listOf(glass.fillTop, glass.fillBottom)
+    }
+
     return this
         .then(
-            if (elevation > 0.dp) {
-                Modifier.shadow(elevation, shape, clip = false, ambientColor = glass.shadow, spotColor = glass.shadow)
+            if (elevation > 0.dp || isPopup) {
+                Modifier.shadow(
+                    elevation = if (elevation > 0.dp) elevation else 16.dp, 
+                    shape = shape, 
+                    clip = false, 
+                    ambientColor = glass.shadow, 
+                    spotColor = glass.shadow
+                )
             } else {
                 Modifier
             }
         )
         .clip(shape)
-        .background(Brush.verticalGradient(listOf(glass.fillTop, glass.fillBottom)))
+        .background(Brush.verticalGradient(fillColors))
         .border(
             GlassDefaults.BorderWidth,
             Brush.verticalGradient(listOf(glass.borderTop, glass.borderBottom)),
