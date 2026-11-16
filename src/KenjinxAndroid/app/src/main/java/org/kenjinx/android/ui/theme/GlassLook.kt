@@ -40,19 +40,19 @@ object GlassDefaults {
 fun glassColorsOf(scheme: ColorScheme, isDark: Boolean): GlassColors =
     if (isDark) {
         GlassColors(
-            fillTop = lerp(lerp(scheme.surface, scheme.onSurface, 0.12f), scheme.primary, 0.06f).copy(alpha = 0.68f),
-            fillBottom = lerp(lerp(scheme.surface, scheme.onSurface, 0.05f), scheme.primary, 0.04f).copy(alpha = 0.80f),
-            borderTop = Color.White.copy(alpha = 0.18f),
-            borderBottom = Color.White.copy(alpha = 0.04f),
-            shadow = Color.Black.copy(alpha = 0.45f),
+            fillTop = Color.White.copy(alpha = 0.08f),
+            fillBottom = Color.White.copy(alpha = 0.02f),
+            borderTop = Color.White.copy(alpha = 0.35f),
+            borderBottom = Color.White.copy(alpha = 0.05f),
+            shadow = Color.Black.copy(alpha = 0.60f),
         )
     } else {
         GlassColors(
-            fillTop = lerp(Color.White, scheme.primary, 0.04f).copy(alpha = 0.78f),
-            fillBottom = lerp(scheme.surface, scheme.primary, 0.06f).copy(alpha = 0.62f),
-            borderTop = Color.White.copy(alpha = 0.85f),
+            fillTop = Color.White.copy(alpha = 0.60f),
+            fillBottom = Color.White.copy(alpha = 0.30f),
+            borderTop = Color.White.copy(alpha = 0.90f),
             borderBottom = scheme.onSurface.copy(alpha = 0.10f),
-            shadow = Color.Black.copy(alpha = 0.12f),
+            shadow = Color.Black.copy(alpha = 0.15f),
         )
     }
 
