@@ -104,10 +104,6 @@ namespace Ryujinx.HLE.HOS
                     mode = MemoryManagerMode.SoftwarePageTable;
                 }
 
-                ICpuEngine cpuEngine = isArm64Host && mode is MemoryManagerMode.HostMapped or MemoryManagerMode.HostMappedUnsafe
-                    ? new LightningJitEngine(_tickSource)
-                    : new JitEngine(_tickSource);
-
                 AddressSpace addressSpace = null;
                 MemoryBlock asNoMirror = null;
 
@@ -132,6 +128,10 @@ namespace Ryujinx.HLE.HOS
                         mode = MemoryManagerMode.SoftwarePageTable;
                     }
                 }
+
+                ICpuEngine cpuEngine = isArm64Host && mode is MemoryManagerMode.HostMapped or MemoryManagerMode.HostMappedUnsafe
+                    ? new LightningJitEngine(_tickSource)
+                    : new JitEngine(_tickSource);
 
                 switch (mode)
                 {
