@@ -183,6 +183,35 @@ fun buildSuggestedExportName(activity: Activity, titleId: String): String {
     return sanitizeFileName("${displayName}_save_$date") + ".zip"
 }
 
+/* =========================== Delete ============================== */
+
+data class DeleteResult(val ok: Boolean, val deleted: Int = 0, val error: String? = null)
+
+// True when this title has any save folder on disk.
+fun hasSaveForTitle(activity: Activity, titleId: String): Boolean =
+    listSaveGroupForTitle(activity, titleId).isNotEmpty()
+
+// Deletes every save folder of a title (base + update variants). A folder
+// is only removed when it sits inside the saves root, so a wrong title id
+// can never wipe anything else.
+fun deleteSaveForTitle(activity: Activity, titleId: String): DeleteResult {
+    val root = savesRootExternal(activity)
+    val group = listSaveGroupForTitle(activity, titleId)
+    if (group.isEmpty()) return DeleteResult(false, 0, "No save data found.")
+    var deleted = 0
+    return try {
+        for (meta in group) {
+            if (!ensureInside(root, meta.dir)) continue
+            if (meta.dir.deleteRecursively()) deleted++
+        }
+        if (deleted == 0) DeleteResult(false, 0, "Could not delete the save data.")
+        else DeleteResult(true, deleted)
+    } catch (t: Throwable) {
+        Log.w("SaveFs", "deleteSaveForTitle failed: ${t.message}")
+        DeleteResult(false, deleted, t.message ?: "Delete failed")
+    }
+}
+
 /* =========================== Import ============================== */
 
 data class ImportProgress(val bytes: Long, val total: Long, val currentEntry: String)

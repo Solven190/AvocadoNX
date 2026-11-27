@@ -19,7 +19,7 @@ class MainView {
             }
 
             NavHost(navController = navController, startDestination = startDestination) {
-                composable("welcome") { WelcomeViews.Main(navController) }
+                composable("welcome") { WelcomeViews.Main(navController, mainViewModel) }
                 composable("home") { HomeViews.Home(mainViewModel.homeViewModel, navController) }
                 composable("user") { UserViews.Main(mainViewModel) }
                 composable("game") { GameViews.Main() }

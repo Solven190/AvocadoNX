@@ -9,6 +9,10 @@ class KenjinxApplication : Application() {
         instance = this
     }
 
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(AppLocale.wrapContext(base))
+    }
+
     override fun onCreate() {
         super.onCreate()
         AppLocale.applySavedLocale(this)

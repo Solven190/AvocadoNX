@@ -279,7 +279,7 @@ class SettingsViewModel(val activity: MainActivity) {
         activity.storageHelper!!.onFolderSelected = previousFolderCallback
     }
 
-    fun openGameFolder() {
+    fun openGameFolder(onDone: (() -> Unit)? = null) {
         val path = sharedPref.getString("gameFolder", "") ?: ""
 
         activity.storageHelper!!.onFolderSelected = { _, folder ->
@@ -291,6 +291,7 @@ class SettingsViewModel(val activity: MainActivity) {
                 MainActivity.mainViewModel?.defaultGameFolderUri = folder.uri
             }
             activity.storageHelper!!.onFolderSelected = previousFolderCallback
+            onDone?.invoke()
         }
 
         if (path.isEmpty())
