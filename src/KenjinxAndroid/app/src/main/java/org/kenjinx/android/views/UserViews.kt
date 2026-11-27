@@ -1,5 +1,7 @@
 package org.kenjinx.android.views
 
+import org.kenjinx.android.R
+
 import android.graphics.BitmapFactory
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
@@ -41,6 +43,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.kenjinx.android.viewmodels.MainViewModel
+import androidx.compose.ui.res.stringResource
 
 class UserViews {
     companion object {
@@ -62,7 +65,7 @@ class UserViews {
                 modifier = Modifier.fillMaxSize(),
                 topBar = {
                     TopAppBar(title = {
-                        Text(text = "Users")
+                        Text(text = stringResource(R.string.users_title))
                     },
                         navigationIcon = {
                             IconButton(onClick = {
@@ -76,7 +79,7 @@ class UserViews {
                                     }
                                 }
                             }) {
-                                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))
                             }
                         })
                 }) { contentPadding ->
@@ -91,7 +94,7 @@ class UserViews {
                             .padding(8.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Text(text = "Selected user")
+                        Text(text = stringResource(R.string.selected_user))
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -106,7 +109,7 @@ class UserViews {
                                         0,
                                         openUser.userPicture?.size ?: 0
                                     ).asImageBitmap(),
-                                    contentDescription = "selected image",
+                                    contentDescription = stringResource(R.string.selected_user_image),
                                     contentScale = ContentScale.Crop,
                                     modifier = Modifier
                                         .padding(4.dp)
@@ -127,13 +130,13 @@ class UserViews {
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            Text(text = "Available Users")
+                            Text(text = stringResource(R.string.available_users))
                             IconButton(onClick = {
                                 refresh()
                             }) {
                                 Icon(
                                     imageVector = Icons.Filled.Refresh,
-                                    contentDescription = "refresh users"
+                                    contentDescription = stringResource(R.string.action_refresh_users)
                                 )
                             }
                         }
@@ -155,7 +158,7 @@ class UserViews {
                                                 user.userPicture?.size ?: 0
                                             )
                                                 .asImageBitmap(),
-                                            contentDescription = "selected image",
+                                            contentDescription = stringResource(R.string.selected_user_image),
                                             contentScale = ContentScale.Crop,
                                             modifier = Modifier
                                                 .padding(4.dp)

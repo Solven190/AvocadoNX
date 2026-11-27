@@ -29,10 +29,10 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 
-enum class ThemeMode(val displayName: String) {
-    LIGHT("Light"),
-    DARK("Dark"),
-    SYSTEM("System")
+enum class ThemeMode {
+    LIGHT,
+    DARK,
+    SYSTEM
 }
 
 private const val PREFS_NAME = "app_theme_prefs"

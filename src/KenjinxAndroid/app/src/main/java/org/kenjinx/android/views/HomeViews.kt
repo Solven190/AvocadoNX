@@ -1,5 +1,7 @@
 package org.kenjinx.android.views
 
+import org.kenjinx.android.R
+
 import android.app.Activity
 import android.content.Intent
 import android.content.res.Resources
@@ -10,12 +12,15 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -24,6 +29,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -55,11 +62,14 @@ import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.SearchOff
 import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.VideogameAsset
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -67,7 +77,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
@@ -80,6 +91,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
@@ -105,6 +117,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntOffset
@@ -115,6 +128,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
+import coil.compose.AsyncImage
 import androidx.navigation.NavHostController
 import com.anggrayudi.storage.extension.launchOnUiThread
 import java.util.Base64
@@ -125,7 +139,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import org.kenjinx.android.R
 import org.kenjinx.android.viewmodels.FileType
 import org.kenjinx.android.viewmodels.GameModel
 import org.kenjinx.android.viewmodels.HomeViewModel
@@ -156,6 +169,7 @@ import org.kenjinx.android.cheats.importModsZip
 
 // Saves
 import org.kenjinx.android.saves.*
+import androidx.compose.ui.res.stringResource
 
 class HomeViews {
     companion object {
@@ -202,38 +216,38 @@ class HomeViews {
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         HomeBottomBarItem(
-                            label = "Settings",
+                            label = stringResource(R.string.settings_title),
                             selected = false,
                             onClick = onSettingsClick
                         ) { tint ->
                             Icon(
                                 Icons.Outlined.Settings,
-                                contentDescription = "Settings",
+                                contentDescription = stringResource(R.string.settings_title),
                                 modifier = Modifier.size(24.dp),
                                 tint = tint
                             )
                         }
                         HomeBottomBarItem(
-                            label = "Library",
+                            label = stringResource(R.string.nav_library),
                             selected = true,
                             onClick = onLibraryClick
                         ) { tint ->
                             Icon(
                                 LibraryGridIcon,
-                                contentDescription = "Library",
+                                contentDescription = stringResource(R.string.nav_library),
                                 modifier = Modifier.size(24.dp),
                                 tint = tint
                             )
                         }
                         HomeBottomBarItem(
-                            label = "User",
+                            label = stringResource(R.string.nav_user),
                             selected = false,
                             onClick = onUserClick
                         ) { tint ->
                             if (avatar != null) {
                                 Image(
                                     bitmap = avatar,
-                                    contentDescription = "user image",
+                                    contentDescription = stringResource(R.string.home_user_image_desc),
                                     contentScale = ContentScale.Crop,
                                     modifier = Modifier
                                         .size(24.dp)
@@ -242,7 +256,7 @@ class HomeViews {
                             } else {
                                 Icon(
                                     Icons.Outlined.Person,
-                                    contentDescription = "User",
+                                    contentDescription = stringResource(R.string.nav_user),
                                     modifier = Modifier.size(24.dp),
                                     tint = tint
                                 )
@@ -395,6 +409,13 @@ class HomeViews {
             val canClose = remember { mutableStateOf(true) }
             val openDlcDialog = remember { mutableStateOf(false) }
             val showError = remember { mutableStateOf("") }
+            val snackbarHostState = remember { SnackbarHostState() }
+            LaunchedEffect(showError.value) {
+                if (showError.value.isNotEmpty()) {
+                    snackbarHostState.showSnackbar(showError.value)
+                    showError.value = ""
+                }
+            }
             val selectedModel = remember { mutableStateOf(viewModel.mainViewModel?.selected) }
             val query = remember { mutableStateOf("") }
             var refreshUser by remember { mutableStateOf(true) }
@@ -451,13 +472,13 @@ class HomeViews {
                 if (uri != null && act != null && tIdNow.isNotEmpty()) {
                     saveImportBusy.value = true
                     saveImportProgress.floatValue = 0f
-                    saveImportStatus.value = "Starting…"
+                    saveImportStatus.value = act.getString(R.string.common_starting)
 
                     thread {
                         val res = importSaveFromZip(act, uri) { prog ->
                             val frac = if (prog.total > 0) prog.bytes.toFloat() / prog.total else 0f
                             saveImportProgress.floatValue = frac.coerceIn(0f, 1f)
-                            saveImportStatus.value = "Importing: ${prog.currentEntry}"
+                            saveImportStatus.value = act.getString(R.string.importing_entry, prog.currentEntry)
                         }
                         saveImportBusy.value = false
                         launchOnUiThread {
@@ -476,19 +497,19 @@ class HomeViews {
                 if (uri != null && act != null && tIdNow.isNotEmpty()) {
                     saveExportBusy.value = true
                     saveExportProgress.floatValue = 0f
-                    saveExportStatus.value = "Starting…"
+                    saveExportStatus.value = act.getString(R.string.common_starting)
 
                     thread {
                         val res = exportSaveToZip(act, tIdNow, uri) { prog ->
                             val frac = if (prog.total > 0) prog.bytes.toFloat() / prog.total else 0f
                             saveExportProgress.floatValue = frac.coerceIn(0f, 1f)
-                            saveExportStatus.value = "Exporting: ${prog.currentPath}"
+                            saveExportStatus.value = act.getString(R.string.exporting_path, prog.currentPath)
                         }
                         saveExportBusy.value = false
                         launchOnUiThread {
                             Toast.makeText(
                                 act,
-                                if (res.ok) "save exported" else (res.error ?: "export failed"),
+                                if (res.ok) act.getString(R.string.save_export_success) else (res.error ?: act.getString(R.string.save_export_failed)),
                                 Toast.LENGTH_SHORT
                             ).show()
                         }
@@ -523,7 +544,7 @@ class HomeViews {
                         5 -> { qs.amiibo5Uri = uri.toString(); qs.amiibo5Name = name }
                     }
                     qs.save()
-                    Toast.makeText(activity, "Amiibo saved to slot ${pendingSlot.value}", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(activity, activity.getString(R.string.amiibo_saved_to_slot, pendingSlot.value), Toast.LENGTH_SHORT).show()
                 }
             }
 
@@ -540,17 +561,17 @@ class HomeViews {
                         DocumentFile.fromSingleUri(act, uri)?.name?.lowercase()?.endsWith(".txt") == true
                     }.getOrElse { false }
                     if (!okExt) {
-                        Toast.makeText(act, "Please select a .txt file", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(act, act.getString(R.string.cheat_import_select_txt), Toast.LENGTH_SHORT).show()
                         return@rememberLauncherForActivityResult
                     }
 
                     val res = importCheatTxt(act, titleId, uri)
                     if (res.isSuccess) {
-                        Toast.makeText(act, "Imported: ${res.getOrNull()?.name}", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(act, act.getString(R.string.imported_name, res.getOrNull()?.name), Toast.LENGTH_SHORT).show()
                         // Then update the list
                         cheatsForSelected.value = loadCheatsFromDisk(act, titleId)
                     } else {
-                        Toast.makeText(act, "Import failed: ${res.exceptionOrNull()?.message}", Toast.LENGTH_LONG).show()
+                        Toast.makeText(act, act.getString(R.string.import_failed_with_error, res.exceptionOrNull()?.message), Toast.LENGTH_LONG).show()
                     }
                 }
             }
@@ -569,7 +590,7 @@ class HomeViews {
 
                     modsImportBusy.value = true
                     modsImportProgress.floatValue = 0f
-                    modsImportStatusText.value = "Starting…"
+                    modsImportStatusText.value = act.getString(R.string.common_starting)
 
                     thread {
                         val res = importModsZip(
@@ -579,9 +600,9 @@ class HomeViews {
                         ) { prog ->
                             modsImportProgress.floatValue = prog.fraction
                             modsImportStatusText.value = if (prog.currentEntry.isNotEmpty())
-                                "Copying: ${prog.currentEntry}"
+                                act.getString(R.string.copying_entry, prog.currentEntry)
                             else
-                                "Copying… ${(prog.fraction * 100).toInt()}%"
+                                act.getString(R.string.copying_progress, (prog.fraction * 100).toInt())
                         }
 
                         // Update list
@@ -590,9 +611,9 @@ class HomeViews {
 
                         launchOnUiThread {
                             val msg = if (res.ok)
-                                "Imported: ${res.imported.joinToString(", ")}"
+                                act.getString(R.string.imported_list, res.imported.joinToString(", "))
                             else
-                                "Import failed"
+                                act.getString(R.string.import_failed)
                             Toast.makeText(act, msg, Toast.LENGTH_SHORT).show()
                         }
                     }
@@ -611,7 +632,7 @@ class HomeViews {
                         context.contentResolver.openInputStream(uri).use { BitmapFactory.decodeStream(it) }
                     }.getOrNull()
 
-                    val label = shortcutName.value.ifBlank { gm.titleName ?: "Start Game" }
+                    val label = shortcutName.value.ifBlank { gm.titleName ?: activity.getString(R.string.shortcut_default_label) }
                     val gameUri = resolveGameUri(gm)
                     if (gameUri != null) {
                         ShortcutUtils.persistReadWrite(activity, gameUri)
@@ -625,7 +646,7 @@ class HomeViews {
 
                         }
                     } else {
-                        showError.value = "Shortcut failed (no game URI found)."
+                        showError.value = activity.getString(R.string.shortcut_failed_no_uri)
                     }
                 }
             }
@@ -673,6 +694,7 @@ class HomeViews {
                 Scaffold(
                     modifier = Modifier.fillMaxSize(),
                     containerColor = Color.Transparent,
+                    snackbarHost = { SnackbarHost(snackbarHostState) },
                     topBar = {
                         Column(
                             modifier = Modifier
@@ -690,7 +712,7 @@ class HomeViews {
                                         .padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 8.dp)
                                 ) {
                                     Text(
-                                        text = "Library",
+                                        text = stringResource(R.string.nav_library),
                                         style = MaterialTheme.typography.headlineLarge,
                                         fontWeight = FontWeight.Bold
                                     )
@@ -753,7 +775,15 @@ class HomeViews {
 
                             if (!isPreview) {
                                 val settings = QuickSettings(viewModel.activity!!)
-                                if (settings.isGrid) {
+                                if (isLoading.value && list.isEmpty()) {
+                                    LibraryShimmer(isGrid = settings.isGrid)
+                                } else if (list.isEmpty()) {
+                                    LibraryEmptyState(
+                                        isSearching = query.value.trim().isNotEmpty(),
+                                        onClearSearch = { query.value = "" },
+                                        onOpenSettings = { navigateTo("settings") },
+                                    )
+                                } else if (settings.isGrid) {
                                     val size = GridImageSize / Resources.getSystem().displayMetrics.density
                                     LazyVerticalGrid(
                                         columns = GridCells.Adaptive(minSize = (size + 4).dp),
@@ -764,42 +794,30 @@ class HomeViews {
                                         horizontalArrangement = Arrangement.SpaceEvenly
                                     ) {
                                         items(list) {
-                                            it.titleName?.apply {
-                                                if (this.isNotEmpty() && (query.value.trim()
-                                                        .isEmpty() || this.lowercase(Locale.getDefault())
-                                                        .contains(query.value))) {
-                                                    GridGameItem(
-                                                        it,
-                                                        viewModel,
-                                                        showAppActions,
-                                                        showLoading,
-                                                        selectedModel,
-                                                        showError,
-                                                        menuAnchor
-                                                    )
-                                                }
-                                            }
+                                            GridGameItem(
+                                                it,
+                                                viewModel,
+                                                showAppActions,
+                                                showLoading,
+                                                selectedModel,
+                                                showError,
+                                                menuAnchor
+                                            )
                                         }
                                     }
                                 } else {
                                     LazyColumn(Modifier.fillMaxSize(), state = listState) {
                                         items(list) {
-                                            it.titleName?.apply {
-                                                if (this.isNotEmpty() && (query.value.trim()
-                                                        .isEmpty() || this.lowercase(Locale.getDefault())
-                                                        .contains(query.value))) {
-                                                    Box(modifier = Modifier.animateItem()) {
-                                                        ListGameItem(
-                                                            it,
-                                                            viewModel,
-                                                            showAppActions,
-                                                            showLoading,
-                                                            selectedModel,
-                                                            showError,
-                                                            menuAnchor
-                                                        )
-                                                    }
-                                                }
+                                            Box(modifier = Modifier.animateItem()) {
+                                                ListGameItem(
+                                                    it,
+                                                    viewModel,
+                                                    showAppActions,
+                                                    showLoading,
+                                                    selectedModel,
+                                                    showError,
+                                                    menuAnchor
+                                                )
                                             }
                                         }
                                     }
@@ -832,43 +850,43 @@ class HomeViews {
                     if (showAmiiboSlotDialog.value) {
                         AlertDialog(
                             onDismissRequest = { showAmiiboSlotDialog.value = false },
-                            title = { Text("Import Amiibo") },
+                            title = { Text(stringResource(R.string.home_import_amiibo)) },
                             text = {
                                 Column {
-                                    Text("Choose a slot to save this Amiibo:", modifier = Modifier.padding(bottom = 8.dp))
+                                    Text(stringResource(R.string.amiibo_choose_slot), modifier = Modifier.padding(bottom = 8.dp))
                                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                         TextButton(onClick = {
                                             pendingSlot.value = 1
                                             pickAmiiboLauncher.launch(arrayOf("application/octet-stream", "*/*"))
                                             showAmiiboSlotDialog.value = false
-                                        }) { Text("Slot 1") }
+                                        }) { Text(stringResource(R.string.amiibo_slot_1)) }
                                         TextButton(onClick = {
                                             pendingSlot.value = 2
                                             pickAmiiboLauncher.launch(arrayOf("application/octet-stream", "*/*"))
                                             showAmiiboSlotDialog.value = false
-                                        }) { Text("Slot 2") }
+                                        }) { Text(stringResource(R.string.amiibo_slot_2)) }
                                         TextButton(onClick = {
                                             pendingSlot.value = 3
                                             pickAmiiboLauncher.launch(arrayOf("application/octet-stream", "*/*"))
                                             showAmiiboSlotDialog.value = false
-                                        }) { Text("Slot 3") }
+                                        }) { Text(stringResource(R.string.amiibo_slot_3)) }
                                     }
                                     Row(modifier = Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                         TextButton(onClick = {
                                             pendingSlot.value = 4
                                             pickAmiiboLauncher.launch(arrayOf("application/octet-stream", "*/*"))
                                             showAmiiboSlotDialog.value = false
-                                        }) { Text("Slot 4") }
+                                        }) { Text(stringResource(R.string.amiibo_slot_4)) }
                                         TextButton(onClick = {
                                             pendingSlot.value = 5
                                             pickAmiiboLauncher.launch(arrayOf("application/octet-stream", "*/*"))
                                             showAmiiboSlotDialog.value = false
-                                        }) { Text("Slot 5") }
+                                        }) { Text(stringResource(R.string.amiibo_slot_5)) }
                                     }
                                 }
                             },
                             confirmButton = {
-                                TextButton(onClick = { showAmiiboSlotDialog.value = false }) { Text("Close") }
+                                TextButton(onClick = { showAmiiboSlotDialog.value = false }) { Text(stringResource(R.string.common_close)) }
                             }
                         )
                     }
@@ -900,7 +918,7 @@ class HomeViews {
                                     }
                                 } else {
                                     if (success == -2)
-                                        showError.value = "Error loading update. Please re-add update file"
+                                        showError.value = act.getString(R.string.home_error_loading_update)
                                     viewModel.mainViewModel.loadGameModel.value!!.close()
                                 }
                                 showLoading.value = false
@@ -917,7 +935,7 @@ class HomeViews {
                             groups = listOf(
                                 listOf(
                                     GameMenuAction(
-                                        label = "Start game",
+                                        label = stringResource(R.string.action_start_game),
                                         icon = Icons.Filled.PlayArrow,
                                         highlighted = true,
                                         onClick = {
@@ -941,7 +959,7 @@ class HomeViews {
                                                     } else {
                                                         if (success == -2)
                                                             showError.value =
-                                                                "Error loading update. Please re-add update file"
+                                                                act.getString(R.string.home_error_loading_update)
                                                         viewModel.mainViewModel.selected!!.close()
                                                     }
                                                     showLoading.value = false
@@ -952,7 +970,7 @@ class HomeViews {
                                 ),
                                 listOf(
                                     GameMenuAction(
-                                        label = "Manage Updates",
+                                        label = stringResource(R.string.menu_manage_updates),
                                         icon = Icons.Filled.Refresh,
                                         onClick = {
                                             dismissAppActions()
@@ -960,7 +978,7 @@ class HomeViews {
                                         }
                                     ),
                                     GameMenuAction(
-                                        label = "Manage DLC",
+                                        label = stringResource(R.string.menu_manage_dlc),
                                         icon = DlcIcon,
                                         onClick = {
                                             dismissAppActions()
@@ -969,7 +987,7 @@ class HomeViews {
                                     ),
                                     // Manage Cheats
                                     GameMenuAction(
-                                        label = "Manage Cheats",
+                                        label = stringResource(R.string.menu_manage_cheats),
                                         icon = Icons.Filled.Star,
                                         onClick = {
                                             dismissAppActions()
@@ -981,13 +999,13 @@ class HomeViews {
                                                 enabledCheatKeys.value = CheatPrefs(act).getEnabled(titleId)
                                                 openCheatsDialog.value = true
                                             } else {
-                                                showError.value = "No title selected."
+                                                showError.value = act.getString(R.string.home_no_title_selected)
                                             }
                                         }
                                     ),
                                     // Manage Mods
                                     GameMenuAction(
-                                        label = "Manage Mods",
+                                        label = stringResource(R.string.menu_manage_mods),
                                         icon = Icons.Filled.Build,
                                         onClick = {
                                             dismissAppActions()
@@ -998,12 +1016,12 @@ class HomeViews {
                                                 modsForSelected.value = listMods(act, titleId)
                                                 openModsDialog.value = true
                                             } else {
-                                                showError.value = "No title selected."
+                                                showError.value = act.getString(R.string.home_no_title_selected)
                                             }
                                         }
                                     ),
                                     GameMenuAction(
-                                        label = "Manage Saves",
+                                        label = stringResource(R.string.menu_manage_saves),
                                         icon = SaveIcon,
                                         onClick = {
                                             dismissAppActions()
@@ -1014,7 +1032,7 @@ class HomeViews {
                                 listOf(
                                     // Create Shortcut
                                     GameMenuAction(
-                                        label = "Create shortcut",
+                                        label = stringResource(R.string.shortcut_dialog_title),
                                         icon = Icons.Filled.Add,
                                         onClick = {
                                             dismissAppActions()
@@ -1028,7 +1046,7 @@ class HomeViews {
                                 ),
                                 listOf(
                                     GameMenuAction(
-                                        label = "Clear PPTC Cache",
+                                        label = stringResource(R.string.menu_clear_pptc_cache),
                                         icon = Icons.Filled.Clear,
                                         destructive = true,
                                         onClick = {
@@ -1039,7 +1057,7 @@ class HomeViews {
                                         }
                                     ),
                                     GameMenuAction(
-                                        label = "Purge Shader Cache",
+                                        label = stringResource(R.string.menu_purge_shader_cache),
                                         icon = Icons.Filled.Clear,
                                         destructive = true,
                                         onClick = {
@@ -1050,7 +1068,7 @@ class HomeViews {
                                         }
                                     ),
                                     GameMenuAction(
-                                        label = "Delete All Cache",
+                                        label = stringResource(R.string.menu_delete_all_cache),
                                         icon = Icons.Filled.Delete,
                                         destructive = true,
                                         onClick = {
@@ -1089,11 +1107,11 @@ class HomeViews {
                                     // LINKS: Import .txt
                                     TextButton(onClick = {
                                         importCheatLauncher.launch(arrayOf("text/plain", "text/*", "*/*"))
-                                    }) { Text("Import .txt") }
+                                    }) { Text(stringResource(R.string.cheats_import_txt)) }
 
                                     // RIGHT: Cancel + Save
                                     Row {
-                                        TextButton(onClick = { openCheatsDialog.value = false }) { Text("Cancel") }
+                                        TextButton(onClick = { openCheatsDialog.value = false }) { Text(stringResource(R.string.common_cancel)) }
                                         TextButton(onClick = {
                                             val act2 = act
                                             if (act2 != null && titleId.isNotEmpty()) {
@@ -1102,11 +1120,11 @@ class HomeViews {
                                                 cheatsForSelected.value = loadCheatsFromDisk(act2, titleId)
                                             }
                                             openCheatsDialog.value = false
-                                        }) { Text("Save") }
+                                        }) { Text(stringResource(R.string.common_save)) }
                                     }
                                 }
 
-                                Text("Manage Cheats", style = MaterialTheme.typography.titleLarge)
+                                Text(stringResource(R.string.menu_manage_cheats), style = MaterialTheme.typography.titleLarge)
                                 Text(
                                     text = gm?.titleName ?: "",
                                     style = MaterialTheme.typography.bodySmall,
@@ -1115,7 +1133,7 @@ class HomeViews {
                                 )
 
                                 if (cheatsForSelected.value.isEmpty()) {
-                                    Text("No cheats found for this title.")
+                                    Text(stringResource(R.string.cheats_empty))
                                 } else {
                                     LazyColumn(
                                         modifier = Modifier
@@ -1177,7 +1195,7 @@ class HomeViews {
                                 .glassPanel(shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp), isPopup = true)
                         ) {
                             Column(Modifier.padding(16.dp)) {
-                                Text("Manage Mods", style = MaterialTheme.typography.titleLarge)
+                                Text(stringResource(R.string.menu_manage_mods), style = MaterialTheme.typography.titleLarge)
                                 Text(
                                     text = gm?.titleName ?: "",
                                     style = MaterialTheme.typography.bodySmall,
@@ -1196,7 +1214,7 @@ class HomeViews {
                                     TextButton(
                                         enabled = !modsImportBusy.value,
                                         onClick = { pickModZipLauncher.launch(arrayOf("application/zip", "application/octet-stream", "*/*")) }
-                                    ) { Text("Import .zip") }
+                                    ) { Text(stringResource(R.string.mods_import_zip)) }
                                 }
 
                                 // Progress
@@ -1217,7 +1235,7 @@ class HomeViews {
 
                                 // List of mods
                                 if (modsForSelected.value.isEmpty()) {
-                                    Text("No mods found for this title.")
+                                    Text(stringResource(R.string.mods_empty))
                                 } else {
                                     LazyColumn(
                                         modifier = Modifier
@@ -1246,7 +1264,7 @@ class HomeViews {
                                                                 }
                                                             }
                                                         }
-                                                    ) { Text("Delete") }
+                                                    ) { Text(stringResource(R.string.common_delete)) }
                                                 }
                                             }
                                         }
@@ -1257,7 +1275,7 @@ class HomeViews {
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.End
                                 ) {
-                                    TextButton(onClick = { openModsDialog.value = false }) { Text("Close") }
+                                    TextButton(onClick = { openModsDialog.value = false }) { Text(stringResource(R.string.common_close)) }
                                 }
                             }
                         }
@@ -1278,7 +1296,7 @@ class HomeViews {
                                 .glassPanel(shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp), isPopup = true)
                         ) {
                             Column(Modifier.padding(16.dp)) {
-                                Text("Save Manager", style = MaterialTheme.typography.titleLarge)
+                                Text(stringResource(R.string.saves_title), style = MaterialTheme.typography.titleLarge)
                                 Text(
                                     text = viewModel.mainViewModel?.selected?.titleName ?: "",
                                     style = MaterialTheme.typography.bodySmall,
@@ -1296,7 +1314,7 @@ class HomeViews {
                                             saveImportStatus.value = ""
                                             importZipLauncher.launch(arrayOf("application/zip", "application/octet-stream", "*/*"))
                                         }
-                                    ) { Text("Import ZIP") }
+                                    ) { Text(stringResource(R.string.saves_import_zip)) }
 
                                     // Export Button
                                     androidx.compose.material3.Button(
@@ -1312,7 +1330,7 @@ class HomeViews {
                                                 exportZipLauncher.launch(fname)
                                             }
                                         }
-                                    ) { Text("Export ZIP") }
+                                    ) { Text(stringResource(R.string.saves_export_zip)) }
                                 }
 
                                 if (saveImportBusy.value) {
@@ -1336,7 +1354,7 @@ class HomeViews {
                                 ) {
                                     TextButton(
                                         onClick = { openSavesDialog.value = false }
-                                    ) { Text("Close") }
+                                    ) { Text(stringResource(R.string.common_close)) }
                                 }
                             }
                         }
@@ -1348,17 +1366,17 @@ class HomeViews {
                     val gm = viewModel.mainViewModel?.selected
                     AlertDialog(
                         onDismissRequest = { showShortcutDialog.value = false },
-                        title = { Text("Create shortcut") },
+                        title = { Text(stringResource(R.string.shortcut_dialog_title)) },
                         text = {
                             Column {
                                 OutlinedTextField(
                                     value = shortcutName.value,
                                     onValueChange = { shortcutName.value = it },
-                                    label = { Text("Name") },
+                                    label = { Text(stringResource(R.string.shortcut_name_label)) },
                                     singleLine = true
                                 )
                                 Text(
-                                    text = "Choose icon:",
+                                    text = stringResource(R.string.shortcut_choose_icon),
                                     modifier = Modifier.padding(top = 12.dp)
                                 )
                                 Row(
@@ -1376,7 +1394,7 @@ class HomeViews {
                                                 ShortcutUtils.persistReadWrite(activity, gameUri)
 
                                                 val bmp = decodeGameIcon(gm)
-                                                val label = shortcutName.value.ifBlank { gm.titleName ?: "Start Game" }
+                                                val label = shortcutName.value.ifBlank { gm.titleName ?: activity.getString(R.string.shortcut_default_label) }
 
                                                 ShortcutUtils.pinShortcutForGame(
                                                     activity = activity,
@@ -1391,19 +1409,19 @@ class HomeViews {
                                         } else {
                                             showShortcutDialog.value = false
                                         }
-                                    }) { Text("App icon") }
+                                    }) { Text(stringResource(R.string.shortcut_app_icon)) }
 
                                     TextButton(onClick = {
                                         // Custom icon: open picker
                                         pickImageLauncher.launch(arrayOf("image/*"))
                                         showShortcutDialog.value = false
-                                    }) { Text("Custom icon") }
+                                    }) { Text(stringResource(R.string.shortcut_custom_icon)) }
                                 }
                             }
                         },
                         confirmButton = {
                             TextButton(onClick = { showShortcutDialog.value = false }) {
-                                Text("Close")
+                                Text(stringResource(R.string.common_close))
                             }
                         }
                     )
@@ -1426,7 +1444,6 @@ class HomeViews {
             val selectionColor =
                 if (selectedModel.value == gameModel) MaterialTheme.colorScheme.primary.copy(alpha = 0.3f) else Color.Transparent
 
-            val decoder = Base64.getDecoder()
             var coordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
             Box(
                 modifier = Modifier
@@ -1457,7 +1474,7 @@ class HomeViews {
                                     } else {
                                         if (success == -2)
                                             showError.value =
-                                                "Error loading update. Please re-add update file"
+                                                act.getString(R.string.home_error_loading_update)
                                         gameModel.close()
                                     }
                                     showLoading.value = false
@@ -1484,11 +1501,10 @@ class HomeViews {
                             && (gameModel.titleId != "0000000000000000" || gameModel.type == FileType.Nro)
                         ) {
                             if (gameModel.icon?.isNotEmpty() == true) {
-                                val pic = decoder.decode(gameModel.icon)
                                 val size = ListImageSize / Resources.getSystem().displayMetrics.density
-                                Image(
-                                    bitmap = BitmapFactory.decodeByteArray(pic, 0, pic.size).asImageBitmap(),
-                                    contentDescription = gameModel.titleName + " icon",
+                                GameCoverImage(
+                                    iconBase64 = gameModel.icon,
+                                    contentDescription = stringResource(R.string.game_icon_desc, gameModel.titleName ?: ""),
                                     modifier = Modifier
                                         .padding(end = 8.dp)
                                         .width(size.roundToInt().dp)
@@ -1526,7 +1542,6 @@ class HomeViews {
             val selectionColor =
                 if (selectedModel.value == gameModel) MaterialTheme.colorScheme.primary.copy(alpha = 0.3f) else Color.Transparent
 
-            val decoder = Base64.getDecoder()
             var coordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
             Box(
                 modifier = Modifier
@@ -1557,7 +1572,7 @@ class HomeViews {
                                     } else {
                                         if (success == -2)
                                             showError.value =
-                                                "Error loading update. Please re-add update file"
+                                                act.getString(R.string.home_error_loading_update)
                                         gameModel.close()
                                     }
                                     showLoading.value = false
@@ -1582,12 +1597,12 @@ class HomeViews {
                         && (gameModel.titleId != "0000000000000000" || gameModel.type == FileType.Nro)
                     ) {
                         if (gameModel.icon?.isNotEmpty() == true) {
-                            val pic = decoder.decode(gameModel.icon)
-                            Image(
-                                bitmap = BitmapFactory.decodeByteArray(pic, 0, pic.size).asImageBitmap(),
-                                contentDescription = gameModel.titleName + " icon",
+                            GameCoverImage(
+                                iconBase64 = gameModel.icon,
+                                contentDescription = stringResource(R.string.game_icon_desc, gameModel.titleName ?: ""),
                                 modifier = Modifier
-                                    .padding(0.dp)
+                                    .fillMaxWidth()
+                                    .aspectRatio(1f)
                                     .clip(RoundedCornerShape(16.dp))
                                     .align(Alignment.CenterHorizontally)
                             )
@@ -1595,7 +1610,7 @@ class HomeViews {
                         else NotAvailableIcon()
                     } else NotAvailableIcon()
                     Text(
-                        text = gameModel.titleName ?: "N/A",
+                        text = gameModel.titleName ?: stringResource(R.string.game_not_available),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier
@@ -1611,7 +1626,7 @@ class HomeViews {
             val size = ListImageSize / Resources.getSystem().displayMetrics.density
             Icon(
                 Icons.Filled.Add,
-                contentDescription = "N/A",
+                contentDescription = stringResource(R.string.game_not_available),
                 modifier = Modifier
                     .padding(end = 8.dp)
                     .width(size.roundToInt().dp)
@@ -1667,7 +1682,7 @@ private fun LibrarySearchField(
     ) {
         Icon(
             Icons.Filled.Search,
-            contentDescription = "Search",
+            contentDescription = stringResource(R.string.home_search_desc),
             modifier = Modifier.size(22.dp),
             tint = contentColor.copy(alpha = 0.6f)
         )
@@ -1679,7 +1694,7 @@ private fun LibrarySearchField(
         ) {
             if (query.isEmpty()) {
                 Text(
-                    text = "Search",
+                    text = stringResource(R.string.home_search_desc),
                     style = MaterialTheme.typography.bodyLarge,
                     color = contentColor.copy(alpha = 0.5f)
                 )
@@ -1795,5 +1810,156 @@ private class GameMenuPositionProvider(
             else -> below.coerceIn(margin, (windowSize.height - height - margin).coerceAtLeast(margin))
         }
         return IntOffset(x, y)
+    }
+}
+// Game cover loaded with Coil: the Base64 payload is decoded to bytes here,
+// the bitmap itself is decoded off the main thread by Coil.
+@Composable
+private fun GameCoverImage(
+    iconBase64: String?,
+    contentDescription: String,
+    modifier: Modifier = Modifier,
+) {
+    val iconBytes = remember(iconBase64) {
+        iconBase64?.let { runCatching { Base64.getDecoder().decode(it) }.getOrNull() }
+    }
+    if (iconBytes != null) {
+        AsyncImage(
+            model = iconBytes,
+            contentDescription = contentDescription,
+            contentScale = ContentScale.Crop,
+            modifier = modifier.background(MaterialTheme.colorScheme.surfaceVariant),
+        )
+    }
+}
+
+// Empty library state: no games at all, or nothing matches the search.
+@Composable
+private fun LibraryEmptyState(
+    isSearching: Boolean,
+    onClearSearch: () -> Unit,
+    onOpenSettings: () -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(32.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Icon(
+            imageVector = if (isSearching) Icons.Outlined.SearchOff else Icons.Outlined.VideogameAsset,
+            contentDescription = null,
+            modifier = Modifier.size(72.dp),
+            tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f),
+        )
+        Spacer(Modifier.height(16.dp))
+        Text(
+            text = stringResource(if (isSearching) R.string.library_no_results_title else R.string.library_empty_title),
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center,
+        )
+        Spacer(Modifier.height(8.dp))
+        Text(
+            text = stringResource(if (isSearching) R.string.library_no_results_desc else R.string.library_empty_desc),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
+        Spacer(Modifier.height(24.dp))
+        if (isSearching) {
+            TextButton(
+                onClick = onClearSearch,
+                modifier = Modifier.defaultMinSize(minHeight = 48.dp),
+            ) {
+                Text(text = stringResource(R.string.library_clear_search_desc))
+            }
+        } else {
+            Button(
+                onClick = onOpenSettings,
+                modifier = Modifier.defaultMinSize(minHeight = 48.dp),
+            ) {
+                Text(text = stringResource(R.string.settings_title))
+            }
+        }
+    }
+}
+
+// Skeleton placeholders shown while the library loads.
+@Composable
+private fun LibraryShimmer(isGrid: Boolean) {
+    val transition = rememberInfiniteTransition(label = "library shimmer")
+    val alpha by transition.animateFloat(
+        initialValue = 0.35f,
+        targetValue = 0.7f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(900),
+            repeatMode = RepeatMode.Reverse,
+        ),
+        label = "shimmer alpha",
+    )
+    val placeholder = Modifier
+        .glassPanel(shape = RoundedCornerShape(16.dp))
+        .alpha(alpha)
+    if (isGrid) {
+        val size = GridImageSize / Resources.getSystem().displayMetrics.density
+        LazyVerticalGrid(
+            columns = GridCells.Adaptive(minSize = (size + 4).dp),
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(4.dp),
+            horizontalArrangement = Arrangement.SpaceEvenly,
+        ) {
+            items(6) {
+                Column(modifier = Modifier.padding(4.dp)) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .aspectRatio(1f)
+                            .then(placeholder),
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth(0.7f)
+                            .height(14.dp)
+                            .then(placeholder),
+                    )
+                }
+            }
+        }
+    } else {
+        val size = ListImageSize / Resources.getSystem().displayMetrics.density
+        LazyColumn(Modifier.fillMaxSize()) {
+            items(5) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(modifier = Modifier.size(size.roundToInt().dp).then(placeholder))
+                    Spacer(Modifier.width(12.dp))
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth(0.6f)
+                                .height(16.dp)
+                                .then(placeholder),
+                        )
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth(0.4f)
+                                .height(12.dp)
+                                .then(placeholder),
+                        )
+                    }
+                }
+            }
+        }
     }
 }

@@ -1,5 +1,7 @@
 package org.kenjinx.android.views
 
+import org.kenjinx.android.R
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -38,6 +40,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import org.kenjinx.android.MainActivity
 import org.kenjinx.android.viewmodels.VulkanDriverViewModel
+import androidx.compose.ui.res.stringResource
 
 class VulkanDriverViews {
     companion object {
@@ -69,7 +72,7 @@ class VulkanDriverViews {
                     ) {
                         Icon(
                             Icons.Filled.Delete,
-                            contentDescription = "Remove"
+                            contentDescription = stringResource(R.string.action_remove)
                         )
                     }
                     IconButton(
@@ -82,7 +85,7 @@ class VulkanDriverViews {
                     ) {
                         Icon(
                             Icons.Filled.Add,
-                            contentDescription = "Add"
+                            contentDescription = stringResource(R.string.action_add)
                         )
                     }
                     IconButton(
@@ -93,13 +96,13 @@ class VulkanDriverViews {
                     ) {
                         Icon(
                             Icons.Filled.Edit,
-                            contentDescription = "Save"
+                            contentDescription = stringResource(R.string.common_save)
                         )
                     }
                 }
                 Spacer(modifier = Modifier.height(8.dp))
                 Column {
-                    Text(text = "Driver List", textAlign = TextAlign.Center)
+                    Text(text = stringResource(R.string.driver_list_title), textAlign = TextAlign.Center)
                     Box(
                         modifier = Modifier
                             .padding(8.dp)
@@ -148,7 +151,7 @@ class VulkanDriverViews {
                                         }
                                     )
                                     Text(
-                                        text = "Default",
+                                        text = stringResource(R.string.controller_layout_default),
                                         modifier = Modifier
                                             .fillMaxWidth()
                                             .padding(start = 8.dp)

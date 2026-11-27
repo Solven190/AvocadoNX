@@ -21,11 +21,11 @@ import android.os.Looper
 @SuppressLint("SourceLockedOrientationActivity")
 object ShortcutUtils {
 
-    fun suggestLabelFromUri(uri: Uri): String {
-        val last = uri.lastPathSegment ?: return "Start Game"
+    fun suggestLabelFromUri(context: Context, uri: Uri): String {
+        val last = uri.lastPathSegment ?: return context.getString(R.string.shortcut_default_label)
         val raw = last.substringAfterLast("%2F").substringAfterLast("/")
         val decoded = Uri.decode(raw)
-        return decoded.substringBeforeLast('.').ifBlank { "Start Game" }
+        return decoded.substringBeforeLast('.').ifBlank { context.getString(R.string.shortcut_default_label) }
     }
 
     fun persistReadWrite(activity: Activity, uri: Uri) {

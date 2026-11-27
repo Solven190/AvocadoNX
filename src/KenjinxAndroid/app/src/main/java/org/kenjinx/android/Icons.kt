@@ -1,5 +1,7 @@
 package org.kenjinx.android
 
+import org.kenjinx.android.R
+
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -18,6 +20,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import compose.icons.CssGgIcons
 import compose.icons.cssggicons.Games
+import androidx.compose.ui.res.stringResource
 
 class Icons {
     companion object {
@@ -1019,7 +1022,7 @@ fun Preview() {
     }) {
         Icon(
             imageVector = CssGgIcons.Games,
-            contentDescription = "Open Panel"
+            contentDescription = stringResource(R.string.game_open_panel_desc)
         )
     }
 }

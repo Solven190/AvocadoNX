@@ -1,5 +1,7 @@
 package org.kenjinx.android.views
 
+import org.kenjinx.android.R
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -36,6 +38,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import org.kenjinx.android.viewmodels.DlcItem
 import org.kenjinx.android.viewmodels.DlcViewModel
+import androidx.compose.ui.res.stringResource
 
 class DlcViews {
     companion object {
@@ -54,7 +57,7 @@ class DlcViews {
                     ) {
                         Icon(
                             Icons.Filled.Add,
-                            contentDescription = "Add"
+                            contentDescription = stringResource(R.string.action_add)
                         )
                     }
                     IconButton(
@@ -66,13 +69,13 @@ class DlcViews {
                     ) {
                         Icon(
                             Icons.Filled.Edit,
-                            contentDescription = "Save"
+                            contentDescription = stringResource(R.string.common_save)
                         )
                     }
                 }
                 Spacer(modifier = Modifier.height(8.dp))
                 Column {
-                    Text(text = "DLC for $name", textAlign = TextAlign.Center)
+                    Text(text = stringResource(R.string.dlc_for_title, name), textAlign = TextAlign.Center)
                     Box(
                         modifier = Modifier
                             .padding(8.dp)

@@ -1,5 +1,7 @@
 package org.kenjinx.android
 
+import org.kenjinx.android.R
+
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.AlertDialog
@@ -56,24 +58,24 @@ class ShortcutWizardActivity : Activity() {
             pickedGameUri = uri
             ShortcutUtils.persistReadWrite(this, uri)
 
-            val suggested = ShortcutUtils.suggestLabelFromUri(uri)
+            val suggested = ShortcutUtils.suggestLabelFromUri(this, uri)
             val input = EditText(this).apply { setText(suggested) }
 
             AlertDialog.Builder(this)
-                .setTitle("Shortcut name")
+                .setTitle(getString(R.string.shortcut_name_title))
                 .setView(input)
                 .setPositiveButton("Next (Icon)") { _, _ ->
                     val label = input.text?.toString()?.takeIf { it.isNotBlank() } ?: suggested
                     pendingLabel = label
                     requestIconImage()
                 }
-                .setNeutralButton("Use app icon") { _, _ ->
+                .setNeutralButton(getString(R.string.shortcut_use_app_icon)) { _, _ ->
                     val label = input.text?.toString()?.takeIf { it.isNotBlank() } ?: suggested
                     // Use the grid icon (GameInfo.Icon Base64) as the shortcut icon
                     val bmp = pickedGameUri?.let { loadGridIconBitmap(it) }
                     createShortcut(label, bmp) // Fallback auf App-Icon passiert intern in ShortcutUtils, wenn bmp=null ist
                 }
-                .setNegativeButton("Cancel") { _, _ -> finish() }
+                .setNegativeButton(getString(R.string.common_cancel)) { _, _ -> finish() }
                 .setCancelable(false)
                 .show()
             return
@@ -82,13 +84,13 @@ class ShortcutWizardActivity : Activity() {
         if (requestCode == REQ_PICK_ICON) {
             if (resultCode != RESULT_OK) {
                 // Cancellation → Fallback app icon (or grid icon would be optional here)
-                val label = pendingLabel ?: "Start Game"
+                val label = pendingLabel ?: getString(R.string.shortcut_default_label)
                 createShortcut(label, null)
                 return
             }
             val imageUri = data?.data
             val bmp = imageUri?.let { loadBitmap(it) }
-            val label = pendingLabel ?: "Start Game"
+            val label = pendingLabel ?: getString(R.string.shortcut_default_label)
             createShortcut(label, bmp)
             return
         }
@@ -105,7 +107,7 @@ class ShortcutWizardActivity : Activity() {
                     Intent.FLAG_GRANT_READ_URI_PERMISSION
             )
         }
-        startActivityForResult(Intent.createChooser(pickIcon, "Select icon"), REQ_PICK_ICON)
+        startActivityForResult(Intent.createChooser(pickIcon, getString(R.string.shortcut_select_icon)), REQ_PICK_ICON)
     }
 
     private fun loadBitmap(uri: Uri): Bitmap? =
@@ -159,7 +161,7 @@ class ShortcutWizardActivity : Activity() {
         // No finish() here! — we're waiting for the callback
         Toast.makeText(
             this,
-            if (ok) "Shortcut “$label” created." else "Shortcut failed.",
+            if (ok) getString(R.string.shortcut_created, label) else getString(R.string.shortcut_failed),
             Toast.LENGTH_SHORT
         ).show()
     }

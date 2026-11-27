@@ -9,7 +9,6 @@ import androidx.preference.PreferenceManager
 import com.anggrayudi.storage.file.DocumentFileCompat
 import com.anggrayudi.storage.file.DocumentFileType
 import com.anggrayudi.storage.file.extension
-import com.anggrayudi.storage.file.search
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
@@ -55,11 +54,12 @@ class HomeViewModel(
     }
 
     fun filter(query: String) {
+        val normalizedQuery = query.trim().lowercase(Locale.getDefault())
         gameList.clear()
         gameList.addAll(loadedCache.filter {
-            it.titleName != null && it.titleName!!.isNotEmpty() && (query.trim()
+            it.titleName != null && it.titleName!!.isNotEmpty() && (normalizedQuery
                 .isEmpty() || it.titleName!!.lowercase(Locale.getDefault())
-                .contains(query))
+                .contains(normalizedQuery))
         })
     }
 

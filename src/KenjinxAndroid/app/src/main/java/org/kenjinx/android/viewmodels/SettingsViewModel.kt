@@ -116,7 +116,9 @@ class SettingsViewModel(val activity: MainActivity) {
         regionCode.value = runCatching { RegionCode.valueOf(regionName) }.getOrElse { RegionCode.USA }
     }
 
-    fun save(
+    // Persists the current settings immediately. Called on every change,
+    // so the settings screen and the rest of the app always read the same values.
+    fun persistSettings(
         memoryManagerMode: MutableState<MemoryManagerMode>,
         useNce: MutableState<Boolean>,
         memoryConfiguration: MutableState<MemoryConfiguration>,
@@ -153,7 +155,6 @@ class SettingsViewModel(val activity: MainActivity) {
         regionCode: MutableState<RegionCode>
     ) {
         sharedPref.edit {
-
             putInt("memoryManagerMode", memoryManagerMode.value.ordinal)
             putBoolean("useNce", useNce.value)
             putInt("memoryConfiguration", memoryConfiguration.value.ordinal)
@@ -191,7 +192,6 @@ class SettingsViewModel(val activity: MainActivity) {
             putString("system_language", systemLanguage.value.name)
             putString("region_code", regionCode.value.name)
         }
-        activity.storageHelper!!.onFolderSelected = previousFolderCallback
 
         KenjinxNative.loggingSetEnabled(LogLevel.Info, enableInfoLogs.value)
         KenjinxNative.loggingSetEnabled(LogLevel.Stub, enableStubLogs.value)
@@ -202,6 +202,81 @@ class SettingsViewModel(val activity: MainActivity) {
         KenjinxNative.loggingSetEnabled(LogLevel.Trace, enableTraceLogs.value)
         KenjinxNative.loggingSetEnabled(LogLevel.Debug, enableDebugLogs.value)
         KenjinxNative.loggingEnabledGraphicsLog(enableGraphicsLogs.value)
+    }
+
+    fun save(
+        memoryManagerMode: MutableState<MemoryManagerMode>,
+        useNce: MutableState<Boolean>,
+        memoryConfiguration: MutableState<MemoryConfiguration>,
+        vSyncMode: MutableState<VSyncMode>,
+        enableDocked: MutableState<Boolean>,
+        enablePptc: MutableState<Boolean>,
+        enableLowPowerPptc: MutableState<Boolean>,
+        enableJitCacheEviction: MutableState<Boolean>,
+        enableFsIntegrityChecks: MutableState<Boolean>,
+        fsGlobalAccessLogMode: MutableState<Int>,
+        ignoreMissingServices: MutableState<Boolean>,
+        enableShaderCache: MutableState<Boolean>,
+        enableTextureRecompression: MutableState<Boolean>,
+        enableMacroHLE: MutableState<Boolean>,
+        stretchToFullscreen: MutableState<Boolean>,
+        resScale: MutableState<Float>,
+        maxAnisotropy: MutableState<Float>,
+        useVirtualController: MutableState<Boolean>,
+        isGrid: MutableState<Boolean>,
+        useSwitchLayout: MutableState<Boolean>,
+        enableMotion: MutableState<Boolean>,
+        enablePerformanceMode: MutableState<Boolean>,
+        controllerStickSensitivity: MutableState<Float>,
+        enableStubLogs: MutableState<Boolean>,
+        enableInfoLogs: MutableState<Boolean>,
+        enableWarningLogs: MutableState<Boolean>,
+        enableErrorLogs: MutableState<Boolean>,
+        enableGuestLogs: MutableState<Boolean>,
+        enableFsAccessLogs: MutableState<Boolean>,
+        enableTraceLogs: MutableState<Boolean>,
+        enableDebugLogs: MutableState<Boolean>,
+        enableGraphicsLogs: MutableState<Boolean>,
+        systemLanguage: MutableState<SystemLanguage>,
+        regionCode: MutableState<RegionCode>
+    ) {
+        persistSettings(
+            memoryManagerMode,
+            useNce,
+            memoryConfiguration,
+            vSyncMode,
+            enableDocked,
+            enablePptc,
+            enableLowPowerPptc,
+            enableJitCacheEviction,
+            enableFsIntegrityChecks,
+            fsGlobalAccessLogMode,
+            ignoreMissingServices,
+            enableShaderCache,
+            enableTextureRecompression,
+            enableMacroHLE,
+            stretchToFullscreen,
+            resScale,
+            maxAnisotropy,
+            useVirtualController,
+            isGrid,
+            useSwitchLayout,
+            enableMotion,
+            enablePerformanceMode,
+            controllerStickSensitivity,
+            enableStubLogs,
+            enableInfoLogs,
+            enableWarningLogs,
+            enableErrorLogs,
+            enableGuestLogs,
+            enableFsAccessLogs,
+            enableTraceLogs,
+            enableDebugLogs,
+            enableGraphicsLogs,
+            systemLanguage,
+            regionCode
+        )
+        activity.storageHelper!!.onFolderSelected = previousFolderCallback
     }
 
     fun openGameFolder() {

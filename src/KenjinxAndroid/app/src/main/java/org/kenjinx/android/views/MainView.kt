@@ -1,6 +1,7 @@
 package org.kenjinx.android.views
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -13,8 +14,12 @@ class MainView {
         fun Main(mainViewModel: MainViewModel) {
             val navController = rememberNavController()
             mainViewModel.navController = navController
+            val startDestination = remember {
+                if (isFirstRunCompleted(mainViewModel.activity)) "home" else "welcome"
+            }
 
-            NavHost(navController = navController, startDestination = "home") {
+            NavHost(navController = navController, startDestination = startDestination) {
+                composable("welcome") { WelcomeViews.Main(navController) }
                 composable("home") { HomeViews.Home(mainViewModel.homeViewModel, navController) }
                 composable("user") { UserViews.Main(mainViewModel) }
                 composable("game") { GameViews.Main() }

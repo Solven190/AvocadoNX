@@ -1,5 +1,7 @@
 package org.kenjinx.android.views
 
+import org.kenjinx.android.R
+
 import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Intent
@@ -10,11 +12,12 @@ import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.border
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -33,17 +36,20 @@ import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDownward
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.outlined.SearchOff
 import androidx.compose.material.icons.filled.Upload
 import androidx.compose.material.icons.outlined.ColorLens
 import androidx.compose.material.icons.outlined.Dashboard
@@ -53,11 +59,7 @@ import androidx.compose.material.icons.outlined.Nfc
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.material.icons.outlined.VideogameAsset
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.FilterChip
@@ -71,7 +73,6 @@ import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -79,6 +80,9 @@ import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
@@ -88,11 +92,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -101,6 +107,8 @@ import com.anggrayudi.storage.file.extension
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.snapshotFlow
 import kotlinx.coroutines.launch
 import kotlin.concurrent.thread
 import kotlin.math.roundToInt
@@ -137,6 +145,7 @@ import org.kenjinx.android.viewmodels.QuickSettings.VirtualControllerPreset
 
 // >>> KenjinxNative for live switching of the threading backend
 import org.kenjinx.android.KenjinxNative
+import androidx.compose.ui.res.stringResource
 
 class SettingViews {
     companion object {
@@ -149,6 +158,7 @@ class SettingViews {
             var selectedCategoryIndex by remember { mutableIntStateOf(0) }
             var isSearchActive by remember { mutableStateOf(false) }
             var searchQuery by remember { mutableStateOf("") }
+            val searchMatchCount = remember { mutableIntStateOf(0) }
             
             val loaded = remember { mutableStateOf(false) }
             val memoryManagerMode = remember { mutableStateOf(MemoryManagerMode.HostMappedUnsafe) }
@@ -267,6 +277,88 @@ class SettingViews {
                 loaded.value = true
             }
 
+            // Persist every settings change as it happens, so the settings
+            // screen and the rest of the app always read the same values.
+            // The back-press save stays as a final flush.
+            LaunchedEffect(loaded.value) {
+                if (!loaded.value) return@LaunchedEffect
+                snapshotFlow {
+                    listOf(
+                        memoryManagerMode.value,
+                        useNce.value,
+                        memoryConfiguration.value,
+                        vSyncMode.value,
+                        enableDocked.value,
+                        enablePptc.value,
+                        enableLowPowerPptc.value,
+                        enableJitCacheEviction.value,
+                        enableFsIntegrityChecks.value,
+                        fsGlobalAccessLogMode.value,
+                        ignoreMissingServices.value,
+                        enableShaderCache.value,
+                        enableTextureRecompression.value,
+                        enableMacroHLE.value,
+                        stretchToFullscreen.value,
+                        resScale.value,
+                        maxAnisotropy.value,
+                        useVirtualController.value,
+                        isGrid.value,
+                        useSwitchLayout.value,
+                        enableMotion.value,
+                        enablePerformanceMode.value,
+                        controllerStickSensitivity.value,
+                        enableStubLogs.value,
+                        enableInfoLogs.value,
+                        enableWarningLogs.value,
+                        enableErrorLogs.value,
+                        enableGuestLogs.value,
+                        enableFsAccessLogs.value,
+                        enableTraceLogs.value,
+                        enableDebugLogs.value,
+                        enableGraphicsLogs.value,
+                        systemLanguage.value,
+                        regionCode.value,
+                    )
+                }.collect {
+                    settingsViewModel.persistSettings(
+                        memoryManagerMode,
+                        useNce,
+                        memoryConfiguration,
+                        vSyncMode,
+                        enableDocked,
+                        enablePptc,
+                        enableLowPowerPptc,
+                        enableJitCacheEviction,
+                        enableFsIntegrityChecks,
+                        fsGlobalAccessLogMode,
+                        ignoreMissingServices,
+                        enableShaderCache,
+                        enableTextureRecompression,
+                        enableMacroHLE,
+                        stretchToFullscreen,
+                        resScale,
+                        maxAnisotropy,
+                        useVirtualController,
+                        isGrid,
+                        useSwitchLayout,
+                        enableMotion,
+                        enablePerformanceMode,
+                        controllerStickSensitivity,
+                        enableStubLogs,
+                        enableInfoLogs,
+                        enableWarningLogs,
+                        enableErrorLogs,
+                        enableGuestLogs,
+                        enableFsAccessLogs,
+                        enableTraceLogs,
+                        enableDebugLogs,
+                        enableGraphicsLogs,
+                        systemLanguage,
+                        regionCode
+                    )
+                }
+            }
+
             val saveSettingsAndNavigateBack = {
                 settingsViewModel.save(
                     memoryManagerMode,
@@ -322,13 +414,13 @@ class SettingViews {
             }
 
             val categories = listOf(
-                Triple("System", Icons.Outlined.Settings, 0),
-                Triple("Graphics", Icons.Outlined.ColorLens, 1),
+                Triple(stringResource(R.string.settings_tab_system), Icons.Outlined.Settings, 0),
+                Triple(stringResource(R.string.section_graphics), Icons.Outlined.ColorLens, 1),
                 Triple("CPU", Icons.Outlined.Speed, 2),
-                Triple("Input", Icons.Outlined.VideogameAsset, 3),
-                Triple("Interface", Icons.Outlined.Dashboard, 4),
-                Triple("System Files", Icons.Outlined.Folder, 5),
-                Triple("Logging", Icons.Outlined.FileOpen, 6)
+                Triple(stringResource(R.string.settings_tab_input), Icons.Outlined.VideogameAsset, 3),
+                Triple(stringResource(R.string.settings_tab_interface), Icons.Outlined.Dashboard, 4),
+                Triple(stringResource(R.string.settings_tab_system_files), Icons.Outlined.Folder, 5),
+                Triple(stringResource(R.string.settings_tab_logging), Icons.Outlined.FileOpen, 6)
             )
 
             Scaffold(
@@ -341,7 +433,7 @@ class SettingViews {
                                 TextField(
                                     value = searchQuery,
                                     onValueChange = { searchQuery = it },
-                                    placeholder = { Text("Search settings...") },
+                                    placeholder = { Text(stringResource(R.string.settings_search_hint)) },
                                     colors = TextFieldDefaults.colors(
                                         focusedContainerColor = Color.Transparent,
                                         unfocusedContainerColor = Color.Transparent,
@@ -353,22 +445,22 @@ class SettingViews {
                             },
                             navigationIcon = {
                                 IconButton(onClick = { isSearchActive = false; searchQuery = "" }) {
-                                    Icon(Icons.Default.Close, contentDescription = "Close Search")
+                                    Icon(Icons.Default.Close, contentDescription = stringResource(R.string.action_close_search))
                                 }
                             }
                         )
                     } else {
                         TopAppBar(title = {
-                            Text(text = "Settings")
+                            Text(text = stringResource(R.string.settings_title))
                         },
                             navigationIcon = {
                                 IconButton(onClick = saveSettingsAndNavigateBack) {
-                                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))
                                 }
                             },
                             actions = {
                                 IconButton(onClick = { isSearchActive = true }) {
-                                    Icon(Icons.Default.Search, contentDescription = "Search")
+                                    Icon(Icons.Default.Search, contentDescription = stringResource(R.string.home_search_desc))
                                 }
                             })
                     }
@@ -379,34 +471,41 @@ class SettingViews {
                         .fillMaxSize()
                 ) {
                     
-                    LazyRow(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 8.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        itemsIndexed(categories) { index, category ->
-                            FilterChip(
-                                selected = selectedCategoryIndex == index,
-                                onClick = { selectedCategoryIndex = index },
-                                label = { Text(category.first) },
-                                leadingIcon = {
-                                    Icon(
-                                        imageVector = category.second,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                }
-                            )
+                    if (searchQuery.isEmpty()) {
+                        LazyRow(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 8.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            itemsIndexed(categories) { index, category ->
+                                FilterChip(
+                                    selected = selectedCategoryIndex == index,
+                                    onClick = { selectedCategoryIndex = index },
+                                    label = { Text(category.first) },
+                                    leadingIcon = {
+                                        Icon(
+                                            imageVector = category.second,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(18.dp)
+                                        )
+                                    }
+                                )
+                            }
                         }
                     }
 
+                    CompositionLocalProvider(LocalSearchTotalMatches provides searchMatchCount) {
                     Column(
                         modifier = Modifier
                             .weight(1f)
                             .verticalScroll(rememberScrollState())
                     ) {
-                        when (selectedCategoryIndex) {
+                        // While searching, show every tab so matches in other
+                        // tabs are visible; otherwise show the selected tab.
+                        val visibleTabs = if (searchQuery.isNotEmpty()) (0..6).toList() else listOf(selectedCategoryIndex)
+                        visibleTabs.forEach { tabIndex ->
+                        when (tabIndex) {
                             0 -> SystemTab(
                                 systemLanguage, regionCode, vSyncMode, memoryConfiguration,
                                 enableFsIntegrityChecks, ignoreMissingServices, enablePerformanceMode,
@@ -442,8 +541,40 @@ class SettingViews {
                                 enableGraphicsLogs, fsGlobalAccessLogMode, mainViewModel, searchQuery
                             )
                         }
+                        }
+
+                        if (searchQuery.isNotEmpty() && searchMatchCount.intValue == 0) {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(32.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.SearchOff,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(56.dp),
+                                    tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f),
+                                )
+                                Spacer(modifier = Modifier.height(16.dp))
+                                Text(
+                                    text = stringResource(R.string.settings_search_no_results),
+                                    style = MaterialTheme.typography.titleLarge,
+                                    fontWeight = FontWeight.Bold,
+                                    textAlign = TextAlign.Center,
+                                )
+                                Spacer(modifier = Modifier.height(8.dp))
+                                Text(
+                                    text = stringResource(R.string.settings_search_no_results_desc),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    textAlign = TextAlign.Center,
+                                )
+                            }
+                        }
 
                         Spacer(modifier = Modifier.height(32.dp))
+                    }
                     }
                 }
 
@@ -467,7 +598,7 @@ class SettingViews {
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text(
-                            text = "Key Installation",
+                            text = stringResource(R.string.dialog_key_installation_title),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(bottom = 16.dp),
@@ -477,7 +608,7 @@ class SettingViews {
                         when (keyInstallState.value) {
                             KeyInstallState.File -> {
                                 Text(
-                                    text = "Select a key file to install key from.",
+                                    text = stringResource(R.string.dialog_key_install_select_file),
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .padding(start = 8.dp, bottom = 8.dp),
@@ -499,7 +630,7 @@ class SettingViews {
                                             .weight(1f)
                                             .padding(horizontal = 8.dp)
                                     ) {
-                                        Text(text = "Select File")
+                                        Text(text = stringResource(R.string.dialog_select_file))
                                     }
                                     Button(
                                         onClick = {
@@ -510,13 +641,13 @@ class SettingViews {
                                             .weight(1f)
                                             .padding(horizontal = 8.dp)
                                     ) {
-                                        Text(text = "Cancel")
+                                        Text(text = stringResource(R.string.common_cancel))
                                     }
                                 }
                             }
                             KeyInstallState.Query -> {
                                 Text(
-                                    text = "Key file will be installed. Do you want to continue?",
+                                    text = stringResource(R.string.dialog_key_install_confirm),
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .padding(start = 8.dp, bottom = 8.dp),
@@ -543,7 +674,7 @@ class SettingViews {
                                             .weight(1f)
                                             .padding(horizontal = 8.dp)
                                     ) {
-                                        Text(text = "Yes")
+                                        Text(text = stringResource(R.string.dialog_yes))
                                     }
                                     Button(
                                         onClick = {
@@ -554,13 +685,13 @@ class SettingViews {
                                             .weight(1f)
                                             .padding(horizontal = 8.dp)
                                     ) {
-                                        Text(text = "No")
+                                        Text(text = stringResource(R.string.dialog_no))
                                     }
                                 }
                             }
                             KeyInstallState.Install -> {
                                 Text(
-                                    text = "Installing key file...",
+                                    text = stringResource(R.string.dialog_key_installing),
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .padding(start = 8.dp, bottom = 8.dp),
@@ -574,7 +705,7 @@ class SettingViews {
                             }
                             KeyInstallState.Done -> {
                                 Text(
-                                    text = "Key file installed.",
+                                    text = stringResource(R.string.dialog_key_installed),
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .padding(start = 8.dp, bottom = 8.dp),
@@ -595,7 +726,7 @@ class SettingViews {
                                             .weight(1f)
                                             .padding(horizontal = 8.dp)
                                     ) {
-                                        Text(text = "Close")
+                                        Text(text = stringResource(R.string.common_close))
                                     }
                                 }
                             }
@@ -604,7 +735,7 @@ class SettingViews {
                                 if (file != null) {
                                     if (file.extension == "key") {
                                         Text(
-                                            text = "Unknown Error has occurred. Please check logs.",
+                                            text = stringResource(R.string.error_unknown_check_logs),
                                             modifier = Modifier
                                                 .fillMaxWidth()
                                                 .padding(start = 8.dp, bottom = 8.dp),
@@ -612,7 +743,7 @@ class SettingViews {
                                         )
                                     } else {
                                         Text(
-                                            text = "File type is not supported.",
+                                            text = stringResource(R.string.error_file_type_not_supported),
                                             modifier = Modifier
                                                 .fillMaxWidth()
                                                 .padding(start = 8.dp, bottom = 8.dp),
@@ -621,7 +752,7 @@ class SettingViews {
                                     }
                                 } else {
                                     Text(
-                                        text = "File type is not supported.",
+                                        text = stringResource(R.string.error_file_type_not_supported),
                                         modifier = Modifier
                                             .fillMaxWidth()
                                             .padding(start = 8.dp, bottom = 8.dp),
@@ -644,7 +775,7 @@ class SettingViews {
                                             .weight(1f)
                                             .padding(horizontal = 8.dp)
                                     ) {
-                                        Text(text = "Close")
+                                        Text(text = stringResource(R.string.common_close))
                                     }
                                 }
                             }
@@ -669,7 +800,7 @@ class SettingViews {
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text(
-                            text = "Firmware Installation",
+                            text = stringResource(R.string.dialog_firmware_installation_title),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(bottom = 16.dp),
@@ -679,7 +810,7 @@ class SettingViews {
                         when (firmwareInstallState.value) {
                             FirmwareInstallState.File -> {
                                 Text(
-                                    text = "Select a zip or xci file to install firmware from.",
+                                    text = stringResource(R.string.dialog_firmware_install_select_file),
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .padding(start = 8.dp, bottom = 8.dp),
@@ -699,7 +830,7 @@ class SettingViews {
                                             .weight(1f)
                                             .padding(horizontal = 8.dp)
                                     ) {
-                                        Text(text = "Select File")
+                                        Text(text = stringResource(R.string.dialog_select_file))
                                     }
                                     Button(
                                         onClick = {
@@ -710,13 +841,13 @@ class SettingViews {
                                             .weight(1f)
                                             .padding(horizontal = 8.dp)
                                     ) {
-                                        Text(text = "Cancel")
+                                        Text(text = stringResource(R.string.common_cancel))
                                     }
                                 }
                             }
                             FirmwareInstallState.Query -> {
                                 Text(
-                                    text = "Firmware ${settingsViewModel.selectedFirmwareVersion} will be installed. Do you want to continue?",
+                                    text = stringResource(R.string.dialog_firmware_install_confirm, settingsViewModel.selectedFirmwareVersion),
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .padding(start = 8.dp, bottom = 8.dp),
@@ -741,7 +872,7 @@ class SettingViews {
                                             .weight(1f)
                                             .padding(horizontal = 8.dp)
                                     ) {
-                                        Text(text = "Yes")
+                                        Text(text = stringResource(R.string.dialog_yes))
                                     }
                                     Button(
                                         onClick = {
@@ -752,13 +883,13 @@ class SettingViews {
                                             .weight(1f)
                                             .padding(horizontal = 8.dp)
                                     ) {
-                                        Text(text = "No")
+                                        Text(text = stringResource(R.string.dialog_no))
                                     }
                                 }
                             }
                             FirmwareInstallState.Verifying -> {
                                 Text(
-                                    text = "Verifying selected file...",
+                                    text = stringResource(R.string.dialog_firmware_verifying),
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .padding(start = 8.dp, bottom = 8.dp),
@@ -772,7 +903,7 @@ class SettingViews {
                             }
                             FirmwareInstallState.Install -> {
                                 Text(
-                                    text = "Installing firmware ${settingsViewModel.selectedFirmwareVersion}...",
+                                    text = stringResource(R.string.installing_firmware, settingsViewModel.selectedFirmwareVersion),
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .padding(start = 8.dp, bottom = 8.dp),
@@ -786,7 +917,7 @@ class SettingViews {
                             }
                             FirmwareInstallState.Done -> {
                                 Text(
-                                    text = "Firmware ${settingsViewModel.selectedFirmwareVersion}.",
+                                    text = stringResource(R.string.dialog_firmware_installed, settingsViewModel.selectedFirmwareVersion),
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .padding(start = 8.dp, bottom = 8.dp),
@@ -809,7 +940,7 @@ class SettingViews {
                                             .weight(1f)
                                             .padding(horizontal = 8.dp)
                                     ) {
-                                        Text(text = "Close")
+                                        Text(text = stringResource(R.string.common_close))
                                     }
                                 }
                             }
@@ -819,7 +950,7 @@ class SettingViews {
                                     if (file.extension == "xci" || file.extension == "zip") {
                                         if (settingsViewModel.selectedFirmwareVersion.isEmpty()) {
                                             Text(
-                                                text = "Unable to find version in selected file.",
+                                                text = stringResource(R.string.error_firmware_version_not_found),
                                                 modifier = Modifier
                                                     .fillMaxWidth()
                                                     .padding(start = 8.dp, bottom = 8.dp),
@@ -827,7 +958,7 @@ class SettingViews {
                                             )
                                         } else {
                                             Text(
-                                                text = "Unknown Error has occurred. Please check logs.",
+                                                text = stringResource(R.string.error_unknown_check_logs),
                                                 modifier = Modifier
                                                     .fillMaxWidth()
                                                     .padding(start = 8.dp, bottom = 8.dp),
@@ -836,7 +967,7 @@ class SettingViews {
                                         }
                                     } else {
                                         Text(
-                                            text = "File type is not supported.",
+                                            text = stringResource(R.string.error_file_type_not_supported),
                                             modifier = Modifier
                                                 .fillMaxWidth()
                                                 .padding(start = 8.dp, bottom = 8.dp),
@@ -845,7 +976,7 @@ class SettingViews {
                                     }
                                 } else {
                                     Text(
-                                        text = "File type is not supported.",
+                                        text = stringResource(R.string.error_file_type_not_supported),
                                         modifier = Modifier
                                             .fillMaxWidth()
                                             .padding(start = 8.dp, bottom = 8.dp),
@@ -868,7 +999,7 @@ class SettingViews {
                                             .weight(1f)
                                             .padding(horizontal = 8.dp)
                                     ) {
-                                        Text(text = "Close")
+                                        Text(text = stringResource(R.string.common_close))
                                     }
                                 }
                             }
@@ -892,7 +1023,7 @@ class SettingViews {
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text(
-                            text = "App Data Reinit",
+                            text = stringResource(R.string.dialog_app_data_reinit_title),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(bottom = 16.dp),
@@ -902,7 +1033,7 @@ class SettingViews {
                         when (dataResetState.value) {
                             DataResetState.Query -> {
                                 Text(
-                                    text = "Current bis, games, profiles and system folders will be reset. Do you want to continue?",
+                                    text = stringResource(R.string.dialog_app_data_reinit_confirm),
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .padding(start = 8.dp, bottom = 8.dp),
@@ -924,7 +1055,7 @@ class SettingViews {
                                             .weight(1f)
                                             .padding(horizontal = 8.dp)
                                     ) {
-                                        Text(text = "Yes")
+                                        Text(text = stringResource(R.string.dialog_yes))
                                     }
                                     Button(
                                         onClick = {
@@ -934,13 +1065,13 @@ class SettingViews {
                                             .weight(1f)
                                             .padding(horizontal = 8.dp)
                                     ) {
-                                        Text(text = "No")
+                                        Text(text = stringResource(R.string.dialog_no))
                                     }
                                 }
                             }
                             DataResetState.Reset -> {
                                 Text(
-                                    text = "Resetting app data...",
+                                    text = stringResource(R.string.dialog_app_data_resetting),
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .padding(start = 8.dp, bottom = 8.dp),
@@ -954,7 +1085,7 @@ class SettingViews {
                             }
                             DataResetState.Done -> {
                                 Text(
-                                    text = "Data reset completed successfully.",
+                                    text = stringResource(R.string.dialog_app_data_reset_done),
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .padding(start = 8.dp, bottom = 8.dp),
@@ -980,7 +1111,7 @@ class SettingViews {
                                             .weight(1f)
                                             .padding(horizontal = 8.dp)
                                     ) {
-                                        Text(text = "Close")
+                                        Text(text = stringResource(R.string.common_close))
                                     }
                                 }
                             }
@@ -1005,7 +1136,7 @@ class SettingViews {
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text(
-                            text = "App Data Import",
+                            text = stringResource(R.string.dialog_app_data_import_title),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(bottom = 16.dp),
@@ -1015,7 +1146,7 @@ class SettingViews {
                         when (dataImportState.value) {
                             DataImportState.File -> {
                                 Text(
-                                    text = "Select a zip file to import bis, games, profiles and system folders from another Android installation.",
+                                    text = stringResource(R.string.dialog_app_data_import_select_file),
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .padding(start = 8.dp, bottom = 8.dp),
@@ -1056,7 +1187,7 @@ class SettingViews {
                                             .weight(1f)
                                             .padding(horizontal = 8.dp)
                                     ) {
-                                        Text(text = "Select File")
+                                        Text(text = stringResource(R.string.dialog_select_file))
                                     }
                                     Button(
                                         onClick = {
@@ -1068,13 +1199,13 @@ class SettingViews {
                                             .weight(1f)
                                             .padding(horizontal = 8.dp)
                                     ) {
-                                        Text(text = "Cancel")
+                                        Text(text = stringResource(R.string.common_cancel))
                                     }
                                 }
                             }
                             DataImportState.Query -> {
                                 Text(
-                                    text = "Current app data will be wiped and replaced. Do you want to continue?",
+                                    text = stringResource(R.string.dialog_app_data_import_confirm),
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .padding(start = 8.dp, bottom = 8.dp),
@@ -1100,7 +1231,7 @@ class SettingViews {
                                             .weight(1f)
                                             .padding(horizontal = 8.dp)
                                     ) {
-                                        Text(text = "Yes")
+                                        Text(text = stringResource(R.string.dialog_yes))
                                     }
                                     Button(
                                         onClick = {
@@ -1111,13 +1242,13 @@ class SettingViews {
                                             .weight(1f)
                                             .padding(horizontal = 8.dp)
                                     ) {
-                                        Text(text = "No")
+                                        Text(text = stringResource(R.string.dialog_no))
                                     }
                                 }
                             }
                             DataImportState.Import -> {
                                 Text(
-                                    text = "Importing app data...",
+                                    text = stringResource(R.string.dialog_app_data_importing),
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .padding(start = 8.dp, bottom = 8.dp),
@@ -1132,7 +1263,7 @@ class SettingViews {
 
                             DataImportState.Done -> {
                                 Text(
-                                    text = "Data import completed successfully.",
+                                    text = stringResource(R.string.dialog_app_data_import_done),
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .padding(start = 8.dp, bottom = 8.dp),
@@ -1159,7 +1290,7 @@ class SettingViews {
                                             .weight(1f)
                                             .padding(horizontal = 8.dp)
                                     ) {
-                                        Text(text = "Close")
+                                        Text(text = stringResource(R.string.common_close))
                                     }
                                 }
                             }
@@ -1170,24 +1301,51 @@ class SettingViews {
         }
 
         @Composable
+        // Counts the rows visible inside one card (for search) and across the
+        // whole settings screen (for the no-results message).
+        private val LocalCardMatches = staticCompositionLocalOf<MutableState<Int>?> { null }
+        private val LocalSearchTotalMatches = staticCompositionLocalOf<MutableState<Int>?> { null }
+
+        @Composable
+        private fun RegisterSearchMatch() {
+            val cardMatches = LocalCardMatches.current
+            val totalMatches = LocalSearchTotalMatches.current
+            DisposableEffect(Unit) {
+                cardMatches?.let { it.value++ }
+                totalMatches?.let { it.value++ }
+                onDispose {
+                    cardMatches?.let { it.value-- }
+                    totalMatches?.let { it.value-- }
+                }
+            }
+        }
+
         fun SettingsCard(title: String, searchQuery: String = "", content: @Composable ColumnScope.() -> Unit) {
+            val visibleCount = remember { mutableIntStateOf(0) }
+            val collapsed = searchQuery.isNotEmpty() && visibleCount.intValue == 0
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp)
+                    .clipToBounds()
+                    .then(
+                        if (collapsed) Modifier.size(0.dp)
+                        else Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                    )
                     .glassPanel(shape = RoundedCornerShape(24.dp))
             ) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    if (searchQuery.isEmpty() || title.contains(searchQuery, true)) {
-                        Text(
-                            text = title,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.padding(bottom = 12.dp)
-                        )
+                CompositionLocalProvider(LocalCardMatches provides visibleCount) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        if (searchQuery.isEmpty() || title.contains(searchQuery, true)) {
+                            Text(
+                                text = title,
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.padding(bottom = 12.dp)
+                            )
+                        }
+                        content()
                     }
-                    content()
                 }
             }
         }
@@ -1200,7 +1358,9 @@ class SettingViews {
             onCheckedChange: (Boolean) -> Unit,
             searchQuery: String = ""
         ) {
-            if (searchQuery.isNotEmpty() && !title.contains(searchQuery, true) && !description.contains(searchQuery, true)) return
+            val matchesSearch = searchQuery.isEmpty() || title.contains(searchQuery, true) || description.contains(searchQuery, true)
+            if (!matchesSearch) return
+            RegisterSearchMatch()
 
             Row(
                 modifier = Modifier
@@ -1238,7 +1398,9 @@ class SettingViews {
             onOptionSelected: (T) -> Unit,
             searchQuery: String = ""
         ) {
-            if (searchQuery.isNotEmpty() && !title.contains(searchQuery, true) && !description.contains(searchQuery, true)) return
+            val matchesSearch = searchQuery.isEmpty() || title.contains(searchQuery, true) || description.contains(searchQuery, true)
+            if (!matchesSearch) return
+            RegisterSearchMatch()
 
             var showDialog by remember { mutableStateOf(false) }
 
@@ -1329,7 +1491,9 @@ class SettingViews {
             searchQuery: String = "",
             actionContent: @Composable () -> Unit
         ) {
-            if (searchQuery.isNotEmpty() && !title.contains(searchQuery, true) && !description.contains(searchQuery, true)) return
+            val matchesSearch = searchQuery.isEmpty() || title.contains(searchQuery, true) || description.contains(searchQuery, true)
+            if (!matchesSearch) return
+            RegisterSearchMatch()
 
             Row(
                 modifier = Modifier
@@ -1366,7 +1530,9 @@ class SettingViews {
             onValueChangeFinished: (() -> Unit)? = null,
             searchQuery: String = ""
         ) {
-            if (searchQuery.isNotEmpty() && !title.contains(searchQuery, true) && !description.contains(searchQuery, true)) return
+            val matchesSearch = searchQuery.isEmpty() || title.contains(searchQuery, true) || description.contains(searchQuery, true)
+            if (!matchesSearch) return
+            RegisterSearchMatch()
 
             val interactionSource = remember { MutableInteractionSource() }
             Column(
@@ -1432,12 +1598,12 @@ class SettingViews {
             searchQuery: String
         ) {
             val scaleOptions = listOf(
-                0.5f to "0.5x (360p/540p)",
-                0.75f to "0.75x (540p/810p)",
-                1f to "1.0x (720p/1080p)",
-                2f to "2.0x (1440p/2160p)",
-                3f to "3.0x (2160p/3240p)",
-                4f to "4.0x (2800p/4320p)"
+                0.5f to stringResource(R.string.resolution_scale_0_5x),
+                0.75f to stringResource(R.string.resolution_scale_0_75x),
+                1f to stringResource(R.string.resolution_scale_1_0x),
+                2f to stringResource(R.string.resolution_scale_2_0x),
+                3f to stringResource(R.string.resolution_scale_3_0x),
+                4f to stringResource(R.string.resolution_scale_4_0x)
             )
             
             val anisotropyOptions = listOf(
@@ -1448,10 +1614,10 @@ class SettingViews {
                 4.0f to "16x"
             )
 
-            SettingsCard(title = "Rendering", searchQuery = searchQuery) {
+            SettingsCard(title = stringResource(R.string.settings_section_rendering), searchQuery = searchQuery) {
                 SettingSelectionItem(
-                    title = "Resolution (Handheld/Docked)",
-                    description = "Takes effect at the next game start.",
+                    title = stringResource(R.string.setting_resolution),
+                    description = stringResource(R.string.desc_resolution_scale),
                     selectedValue = resScale.value,
                     options = scaleOptions.map { it.first },
                     getDisplayText = { scale -> scaleOptions.find { it.first == scale }?.second ?: "${scale}x" },
@@ -1460,8 +1626,8 @@ class SettingViews {
                 )
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                 SettingSelectionItem(
-                    title = "Anisotropic Filtering",
-                    description = "Enhances texture quality at oblique angles.",
+                    title = stringResource(R.string.anisotropic_filtering),
+                    description = stringResource(R.string.desc_anisotropic_filtering),
                     selectedValue = maxAnisotropy.value,
                     options = anisotropyOptions.map { it.first },
                     getDisplayText = { anisotropy -> anisotropyOptions.find { it.first == anisotropy }?.second ?: "${anisotropy}x" },
@@ -1470,59 +1636,59 @@ class SettingViews {
                 )
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                 SettingSwitchItem(
-                    title = "Disable Threaded Rendering",
-                    description = "Forces single-threaded rendering which may improve stability at the cost of performance.",
+                    title = stringResource(R.string.disable_threaded_rendering),
+                    description = stringResource(R.string.desc_disable_threaded_rendering),
                     isChecked = disableThreadedRendering.value,
                     onCheckedChange = { disableThreadedRendering.value = it },
                     searchQuery = searchQuery
                 )
             }
 
-            SettingsCard(title = "Post-Processing", searchQuery = searchQuery) {
+            SettingsCard(title = stringResource(R.string.settings_section_post_processing), searchQuery = searchQuery) {
                 SettingSwitchItem(
-                    title = "Stretch to Fullscreen",
-                    description = "Forces the image to fill the entire display, ignoring aspect ratio.",
+                    title = stringResource(R.string.stretch_to_fullscreen),
+                    description = stringResource(R.string.desc_stretch_to_fullscreen),
                     isChecked = stretchToFullscreen.value,
                     onCheckedChange = { stretchToFullscreen.value = it },
                     searchQuery = searchQuery
                 )
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                 SettingSwitchItem(
-                    title = "Shader Cache",
-                    description = "Caches compiled shaders to reduce stuttering during gameplay.",
+                    title = stringResource(R.string.shader_cache),
+                    description = stringResource(R.string.desc_shader_cache),
                     isChecked = enableShaderCache.value,
                     onCheckedChange = { enableShaderCache.value = it },
                     searchQuery = searchQuery
                 )
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                 SettingSwitchItem(
-                    title = "Texture Recompression",
-                    description = "Recompresses textures to save memory at the cost of some CPU overhead.",
+                    title = stringResource(R.string.texture_recompression),
+                    description = stringResource(R.string.desc_texture_recompression),
                     isChecked = enableTextureRecompression.value,
                     onCheckedChange = { enableTextureRecompression.value = it },
                     searchQuery = searchQuery
                 )
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                 SettingSwitchItem(
-                    title = "Macro HLE",
-                    description = "Enables high-level emulation for certain macros.",
+                    title = stringResource(R.string.macro_hle),
+                    description = stringResource(R.string.desc_macro_hle),
                     isChecked = enableMacroHLE.value,
                     onCheckedChange = { enableMacroHLE.value = it },
                     searchQuery = searchQuery
                 )
             }
 
-            SettingsCard(title = "GPU driver", searchQuery = searchQuery) {
+            SettingsCard(title = stringResource(R.string.label_gpu_driver), searchQuery = searchQuery) {
                 val isDriverSelectorOpen = remember { mutableStateOf(false) }
                 SettingActionItem(
-                    title = "Install custom driver",
-                    description = "Opens the driver installation menu.",
+                    title = stringResource(R.string.action_install_custom_driver),
+                    description = stringResource(R.string.desc_install_driver),
                     searchQuery = searchQuery
                 ) {
                     FilledTonalIconButton(
                         onClick = { isDriverSelectorOpen.value = true }
                     ) {
-                        Icon(Icons.Default.ArrowDownward, contentDescription = "Install")
+                        Icon(Icons.Default.ArrowDownward, contentDescription = stringResource(R.string.action_install))
                     }
                 }
 
@@ -1561,6 +1727,167 @@ class SettingViews {
 
         @OptIn(ExperimentalMaterial3Api::class)
         @Composable
+        // Localized theme and mode names (the enums carry no display strings).
+        @Composable
+        private fun AppThemeEnum.localizedName(): String = when (this) {
+            AppThemeEnum.PURPLE -> stringResource(R.string.theme_purple)
+            AppThemeEnum.MARCESCENCE -> stringResource(R.string.theme_marcescence)
+            AppThemeEnum.GREEN -> stringResource(R.string.theme_green)
+            AppThemeEnum.RED -> stringResource(R.string.theme_red)
+            AppThemeEnum.PINK -> stringResource(R.string.theme_pink)
+            AppThemeEnum.MONOCHROME -> stringResource(R.string.theme_monochrome)
+            AppThemeEnum.OCEAN -> stringResource(R.string.theme_ocean)
+            AppThemeEnum.HALLOWEEN -> stringResource(R.string.theme_halloween)
+            AppThemeEnum.SUNSET -> stringResource(R.string.theme_sunset)
+            AppThemeEnum.AMBER -> stringResource(R.string.theme_amber)
+            AppThemeEnum.MIDNIGHT -> stringResource(R.string.theme_midnight)
+            AppThemeEnum.NORD -> stringResource(R.string.theme_nord)
+            AppThemeEnum.DRACULA -> stringResource(R.string.theme_dracula)
+            AppThemeEnum.CHRISTMAS -> stringResource(R.string.theme_christmas)
+            AppThemeEnum.SOLARIZED -> stringResource(R.string.theme_solarized)
+            AppThemeEnum.GRUVBOX -> stringResource(R.string.theme_gruvbox)
+            AppThemeEnum.CATPPUCCIN -> stringResource(R.string.theme_catppuccin)
+            AppThemeEnum.TOKYO_NIGHT -> stringResource(R.string.theme_tokyo_night)
+            AppThemeEnum.CYBERPUNK -> stringResource(R.string.theme_cyberpunk)
+            AppThemeEnum.ROSE_PINE -> stringResource(R.string.theme_rose_pine)
+            AppThemeEnum.FOREST -> stringResource(R.string.theme_forest)
+            AppThemeEnum.SYNTHWAVE -> stringResource(R.string.theme_synthwave)
+            AppThemeEnum.CUSTOM -> stringResource(R.string.theme_custom)
+        }
+
+        @Composable
+        private fun ThemeMode.localizedName(): String = when (this) {
+            ThemeMode.LIGHT -> stringResource(R.string.theme_mode_light)
+            ThemeMode.DARK -> stringResource(R.string.theme_mode_dark)
+            ThemeMode.SYSTEM -> stringResource(R.string.theme_mode_system)
+        }
+
+        // Swatch-grid theme picker. The Custom theme has no color-picker UI,
+        // so it stays hidden from the grid.
+        @Composable
+        private fun ThemeSwatchGrid(
+            selectedTheme: AppThemeEnum,
+            onThemeSelected: (AppThemeEnum) -> Unit,
+            searchQuery: String,
+        ) {
+            val themes = remember {
+                AppThemeEnum.entries.filter { it != AppThemeEnum.CUSTOM }
+            }
+            val title = stringResource(R.string.theme_section_title)
+            val description = stringResource(R.string.desc_app_theme)
+            val matchesSearch = searchQuery.isEmpty() ||
+                title.contains(searchQuery, true) ||
+                description.contains(searchQuery, true) ||
+                themes.any { it.localizedName().contains(searchQuery, true) }
+            if (!matchesSearch) return
+            RegisterSearchMatch()
+
+            Column(modifier = Modifier.fillMaxWidth()) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.Medium,
+                )
+                if (description.isNotEmpty()) {
+                    Text(
+                        text = description,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 4.dp),
+                    )
+                }
+                Spacer(modifier = Modifier.height(12.dp))
+                themes.chunked(3).forEach { rowThemes ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(bottom = 12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        rowThemes.forEach { theme ->
+                            ThemeSwatch(
+                                theme = theme,
+                                name = theme.localizedName(),
+                                selected = theme == selectedTheme,
+                                onThemeSelected = onThemeSelected,
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
+                        repeat(3 - rowThemes.size) {
+                            Spacer(modifier = Modifier.weight(1f))
+                        }
+                    }
+                }
+            }
+        }
+
+        @Composable
+        private fun ThemeSwatch(
+            theme: AppThemeEnum,
+            name: String,
+            selected: Boolean,
+            onThemeSelected: (AppThemeEnum) -> Unit,
+            modifier: Modifier = Modifier,
+        ) {
+            Column(
+                modifier = modifier
+                    .clip(RoundedCornerShape(16.dp))
+                    .clickable { onThemeSelected(theme) }
+                    .padding(4.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .aspectRatio(1.6f)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(theme.preset.background)
+                        .border(
+                            width = if (selected) 2.dp else 1.dp,
+                            color = if (selected) MaterialTheme.colorScheme.primary
+                            else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+                            shape = RoundedCornerShape(12.dp),
+                        ),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.BottomStart)
+                            .fillMaxWidth()
+                            .height(10.dp)
+                            .background(theme.preset.primary),
+                    )
+                    if (selected) {
+                        Box(
+                            modifier = Modifier
+                                .size(28.dp)
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.primary),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                Icons.Filled.Check,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp),
+                                tint = MaterialTheme.colorScheme.onPrimary,
+                            )
+                        }
+                    }
+                }
+                Spacer(modifier = Modifier.height(6.dp))
+                Text(
+                    text = name,
+                    style = MaterialTheme.typography.labelLarge,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    color = if (selected) MaterialTheme.colorScheme.primary
+                    else MaterialTheme.colorScheme.onSurface,
+                )
+            }
+        }
+
+        @OptIn(ExperimentalMaterial3Api::class)
+        @Composable
         fun UserInterfaceTab(
             orientationPref: MutableState<OrientationPreference>,
             overlayMenuPosition: MutableState<OverlayMenuPosition>,
@@ -1569,36 +1896,32 @@ class SettingViews {
             mainViewModel: MainViewModel,
             searchQuery: String
         ) {
-            SettingsCard(title = "Appearance", searchQuery = searchQuery) {
+            SettingsCard(title = stringResource(R.string.settings_section_appearance), searchQuery = searchQuery) {
                 SettingSelectionItem(
-                    title = "Theme Mode",
-                    description = "Select Light, Dark, or System default.",
+                    title = stringResource(R.string.theme_mode_title),
+                    description = stringResource(R.string.desc_theme_mode),
                     selectedValue = getSavedThemeMode(mainViewModel.activity),
                     options = ThemeMode.entries.toList(),
-                    getDisplayText = { it.displayName },
+                    getDisplayText = { it.localizedName() },
                     onOptionSelected = { mode ->
                         saveThemeMode(mainViewModel.activity, mode)
                     },
                     searchQuery = searchQuery
                 )
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-                SettingSelectionItem(
-                    title = "App Theme",
-                    description = "Choose a custom color palette.",
-                    selectedValue = getSavedTheme(mainViewModel.activity),
-                    options = AppThemeEnum.entries.toList(),
-                    getDisplayText = { it.displayName },
-                    onOptionSelected = { theme ->
+                ThemeSwatchGrid(
+                    selectedTheme = getSavedTheme(mainViewModel.activity),
+                    onThemeSelected = { theme ->
                         saveThemePreference(mainViewModel.activity, theme)
                     },
                     searchQuery = searchQuery
                 )
             }
 
-            SettingsCard(title = "Display", searchQuery = searchQuery) {
+            SettingsCard(title = stringResource(R.string.settings_section_display), searchQuery = searchQuery) {
                 SettingSelectionItem(
-                    title = "Screen Orientation",
-                    description = "Select how the app handles screen rotation.",
+                    title = stringResource(R.string.screen_orientation),
+                    description = stringResource(R.string.desc_screen_orientation),
                     selectedValue = orientationPref.value,
                     options = listOf(
                         OrientationPreference.Sensor,
@@ -1607,9 +1930,9 @@ class SettingViews {
                     ),
                     getDisplayText = { opt ->
                         when (opt) {
-                            OrientationPreference.Sensor -> "Sensor"
-                            OrientationPreference.SensorLandscape -> "Sensor Landscape"
-                            OrientationPreference.SensorPortrait -> "Sensor Portrait"
+                            OrientationPreference.Sensor -> stringResource(R.string.orientation_sensor)
+                            OrientationPreference.SensorLandscape -> stringResource(R.string.orientation_sensor_landscape)
+                            OrientationPreference.SensorPortrait -> stringResource(R.string.orientation_sensor_portrait)
                         }
                     },
                     onOptionSelected = { sel ->
@@ -1626,7 +1949,8 @@ class SettingViews {
                         val rot = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                             act.display?.rotation
                         } else {
-                            TODO("VERSION.SDK_INT < R")
+                            @Suppress("DEPRECATION")
+                            act.windowManager.defaultDisplay.rotation
                         }
                         mainViewModel.gameHost?.onOrientationOrSizeChanged(rot)
                     },
@@ -1634,8 +1958,8 @@ class SettingViews {
                 )
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                 SettingSelectionItem(
-                    title = "Overlay Menu Position",
-                    description = "Where the floating overlay menu appears.",
+                    title = stringResource(R.string.overlay_menu_position),
+                    description = stringResource(R.string.desc_overlay_menu_position),
                     selectedValue = overlayMenuPosition.value,
                     options = listOf(
                         OverlayMenuPosition.BottomMiddle,
@@ -1647,12 +1971,12 @@ class SettingViews {
                     ),
                     getDisplayText = { opt ->
                         when (opt) {
-                            OverlayMenuPosition.BottomMiddle -> "bottom middle"
-                            OverlayMenuPosition.BottomLeft   -> "bottom left"
-                            OverlayMenuPosition.BottomRight  -> "bottom right"
-                            OverlayMenuPosition.TopMiddle    -> "top middle"
-                            OverlayMenuPosition.TopLeft      -> "top left"
-                            OverlayMenuPosition.TopRight     -> "top right"
+                            OverlayMenuPosition.BottomMiddle -> stringResource(R.string.overlay_position_bottom_middle)
+                            OverlayMenuPosition.BottomLeft   -> stringResource(R.string.overlay_position_bottom_left)
+                            OverlayMenuPosition.BottomRight  -> stringResource(R.string.overlay_position_bottom_right)
+                            OverlayMenuPosition.TopMiddle    -> stringResource(R.string.overlay_position_top_middle)
+                            OverlayMenuPosition.TopLeft      -> stringResource(R.string.overlay_position_top_left)
+                            OverlayMenuPosition.TopRight     -> stringResource(R.string.overlay_position_top_right)
                         }
                     },
                     onOptionSelected = { pos ->
@@ -1665,8 +1989,8 @@ class SettingViews {
                 )
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                 SettingSliderItem(
-                    title = "Overlay transparency",
-                    description = "Adjust the opacity of the floating menu.",
+                    title = stringResource(R.string.overlay_transparency),
+                    description = stringResource(R.string.desc_overlay_transparency),
                     value = overlayOpacity.value,
                     valueRange = 0f..1f,
                     steps = 20,
@@ -1682,8 +2006,8 @@ class SettingViews {
                 )
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                 SettingSwitchItem(
-                    title = "Use Grid",
-                    description = "Display games in a grid layout.",
+                    title = stringResource(R.string.use_grid),
+                    description = stringResource(R.string.desc_use_grid),
                     isChecked = isGrid.value,
                     onCheckedChange = { isGrid.value = it },
                     searchQuery = searchQuery
@@ -1704,18 +2028,18 @@ class SettingViews {
             mainViewModel: MainViewModel,
             searchQuery: String
         ) {
-            SettingsCard(title = "Virtual Controller", searchQuery = searchQuery) {
+            SettingsCard(title = stringResource(R.string.settings_section_virtual_controller), searchQuery = searchQuery) {
                 SettingSwitchItem(
-                    title = "Use Virtual Controller",
-                    description = "Enable the on-screen overlay controller.",
+                    title = stringResource(R.string.use_virtual_controller),
+                    description = stringResource(R.string.desc_use_virtual_controller),
                     isChecked = useVirtualController.value,
                     onCheckedChange = { useVirtualController.value = it },
                     searchQuery = searchQuery
                 )
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                 SettingSwitchItem(
-                    title = "Use Switch Controller Layout",
-                    description = "Use the standard Switch button arrangement.",
+                    title = stringResource(R.string.use_switch_controller_layout),
+                    description = stringResource(R.string.desc_use_switch_controller_layout),
                     isChecked = useSwitchLayout.value,
                     onCheckedChange = { useSwitchLayout.value = it },
                     searchQuery = searchQuery
@@ -1724,8 +2048,8 @@ class SettingViews {
                 if (useVirtualController.value) {
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                     SettingSelectionItem(
-                        title = "Controller Layout",
-                        description = "Select a predefined overlay layout.",
+                        title = stringResource(R.string.controller_layout),
+                        description = stringResource(R.string.desc_controller_layout),
                         selectedValue = vcPreset.value,
                         options = listOf(
                             VirtualControllerPreset.Default,
@@ -1737,12 +2061,12 @@ class SettingViews {
                         ),
                         getDisplayText = { opt ->
                             when (opt) {
-                                VirtualControllerPreset.Default -> "Default"
-                                VirtualControllerPreset.Layout2 -> "Layout 2"
-                                VirtualControllerPreset.Layout3 -> "Layout 3"
-                                VirtualControllerPreset.Layout4 -> "Layout 4"
-                                VirtualControllerPreset.Layout5 -> "Layout 5"
-                                VirtualControllerPreset.Layout6 -> "Layout 6"
+                                VirtualControllerPreset.Default -> stringResource(R.string.controller_layout_default)
+                                VirtualControllerPreset.Layout2 -> stringResource(R.string.controller_layout_2)
+                                VirtualControllerPreset.Layout3 -> stringResource(R.string.controller_layout_3)
+                                VirtualControllerPreset.Layout4 -> stringResource(R.string.controller_layout_4)
+                                VirtualControllerPreset.Layout5 -> stringResource(R.string.controller_layout_5)
+                                VirtualControllerPreset.Layout6 -> stringResource(R.string.controller_layout_6)
                             }
                         },
                         onOptionSelected = { preset ->
@@ -1757,8 +2081,8 @@ class SettingViews {
                     // --- Controller Scale Slider (0.5x .. 1.5x) ---
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                     SettingSliderItem(
-                        title = "Controller Scale",
-                        description = "Adjust the size of the virtual buttons.",
+                        title = stringResource(R.string.settings_controller_scale_title),
+                        description = stringResource(R.string.desc_controller_scale),
                         value = controllerScale.value,
                         valueRange = 0.5f..1.5f,
                         steps = 19,
@@ -1785,8 +2109,8 @@ class SettingViews {
 
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                     SettingSliderItem(
-                        title = "Stick Sensitivity",
-                        description = "Adjust the responsiveness of the analog sticks.",
+                        title = stringResource(R.string.setting_stick_sensitivity),
+                        description = stringResource(R.string.desc_controller_stick_sensitivity),
                         value = controllerStickSensitivity.value,
                         valueRange = 0.1f..2f,
                         steps = 20,
@@ -1797,18 +2121,18 @@ class SettingViews {
                 }
             }
 
-            SettingsCard(title = "Hardware Input", searchQuery = searchQuery) {
+            SettingsCard(title = stringResource(R.string.settings_section_hardware_input), searchQuery = searchQuery) {
                 SettingSwitchItem(
-                    title = "Docked Mode",
-                    description = "Simulate the console being in its dock.",
+                    title = stringResource(R.string.docked_mode),
+                    description = stringResource(R.string.desc_docked_mode),
                     isChecked = enableDocked.value,
                     onCheckedChange = { enableDocked.value = it },
                     searchQuery = searchQuery
                 )
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                 SettingSwitchItem(
-                    title = "Motion Sensor",
-                    description = "Enable gyroscope and accelerometer input.",
+                    title = stringResource(R.string.motion_sensor),
+                    description = stringResource(R.string.desc_motion_sensor),
                     isChecked = enableMotion.value,
                     onCheckedChange = { enableMotion.value = it },
                     searchQuery = searchQuery
@@ -1828,33 +2152,33 @@ class SettingViews {
             enablePerformanceMode: MutableState<Boolean>,
             searchQuery: String
         ) {
-            SettingsCard(title = "Region & Language", searchQuery = searchQuery) {
+            SettingsCard(title = stringResource(R.string.settings_section_region_language), searchQuery = searchQuery) {
                 val languages = SystemLanguage.entries.toTypedArray()
                 SettingSelectionItem(
-                    title = "System Language",
-                    description = "Language used by the emulated system.",
+                    title = stringResource(R.string.system_language),
+                    description = stringResource(R.string.desc_system_language),
                     selectedValue = systemLanguage.value,
                     options = languages.toList(),
                     getDisplayText = { lang ->
                         when (lang) {
-                            SystemLanguage.Japanese -> "Japanese"
-                            SystemLanguage.AmericanEnglish -> "English (US)"
-                            SystemLanguage.French -> "French"
-                            SystemLanguage.German -> "German"
-                            SystemLanguage.Italian -> "Italian"
-                            SystemLanguage.Spanish -> "Spanish (EU)"
-                            SystemLanguage.Chinese -> "Chinese"
-                            SystemLanguage.Korean -> "Korean"
-                            SystemLanguage.Dutch -> "Dutch"
-                            SystemLanguage.Portuguese -> "Portuguese (EU)"
-                            SystemLanguage.Russian -> "Russian"
-                            SystemLanguage.Taiwanese -> "Chinese (Taiwan)"
-                            SystemLanguage.BritishEnglish -> "English (UK)"
-                            SystemLanguage.CanadianFrench -> "French (Canada)"
-                            SystemLanguage.LatinAmericanSpanish -> "Spanish (LatAm)"
-                            SystemLanguage.SimplifiedChinese -> "Chinese (Simplified)"
-                            SystemLanguage.TraditionalChinese -> "Chinese (Traditional)"
-                            SystemLanguage.BrazilianPortuguese -> "Portuguese (Brazil)"
+                            SystemLanguage.Japanese -> stringResource(R.string.lang_japanese)
+                            SystemLanguage.AmericanEnglish -> stringResource(R.string.lang_american_english)
+                            SystemLanguage.French -> stringResource(R.string.lang_french)
+                            SystemLanguage.German -> stringResource(R.string.lang_german)
+                            SystemLanguage.Italian -> stringResource(R.string.lang_italian)
+                            SystemLanguage.Spanish -> stringResource(R.string.lang_spanish)
+                            SystemLanguage.Chinese -> stringResource(R.string.lang_chinese)
+                            SystemLanguage.Korean -> stringResource(R.string.lang_korean)
+                            SystemLanguage.Dutch -> stringResource(R.string.lang_dutch)
+                            SystemLanguage.Portuguese -> stringResource(R.string.lang_portuguese)
+                            SystemLanguage.Russian -> stringResource(R.string.lang_russian)
+                            SystemLanguage.Taiwanese -> stringResource(R.string.lang_taiwanese)
+                            SystemLanguage.BritishEnglish -> stringResource(R.string.lang_british_english)
+                            SystemLanguage.CanadianFrench -> stringResource(R.string.lang_canadian_french)
+                            SystemLanguage.LatinAmericanSpanish -> stringResource(R.string.lang_latin_american_spanish)
+                            SystemLanguage.SimplifiedChinese -> stringResource(R.string.lang_simplified_chinese)
+                            SystemLanguage.TraditionalChinese -> stringResource(R.string.lang_traditional_chinese)
+                            SystemLanguage.BrazilianPortuguese -> stringResource(R.string.lang_brazilian_portuguese)
                         }
                     },
                     onOptionSelected = { lang -> systemLanguage.value = lang },
@@ -1863,19 +2187,19 @@ class SettingViews {
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                 val regions = RegionCode.entries.toTypedArray()
                 SettingSelectionItem(
-                    title = "Region",
-                    description = "Region code used by the emulated system.",
+                    title = stringResource(R.string.region),
+                    description = stringResource(R.string.desc_region),
                     selectedValue = regionCode.value,
                     options = regions.toList(),
                     getDisplayText = { region ->
                         when (region) {
-                            RegionCode.Japan -> "Japan"
+                            RegionCode.Japan -> stringResource(R.string.region_japan)
                             RegionCode.USA -> "USA"
-                            RegionCode.Europe -> "Europe"
-                            RegionCode.Australia -> "Australia"
-                            RegionCode.China -> "China"
-                            RegionCode.Korea -> "Korea"
-                            RegionCode.Taiwan -> "Taiwan"
+                            RegionCode.Europe -> stringResource(R.string.region_europe)
+                            RegionCode.Australia -> stringResource(R.string.region_australia)
+                            RegionCode.China -> stringResource(R.string.region_china)
+                            RegionCode.Korea -> stringResource(R.string.region_korea)
+                            RegionCode.Taiwan -> stringResource(R.string.region_taiwan)
                         }
                     },
                     onOptionSelected = { reg -> regionCode.value = reg },
@@ -1883,17 +2207,17 @@ class SettingViews {
                 )
             }
 
-            SettingsCard(title = "System Behaviour", searchQuery = searchQuery) {
+            SettingsCard(title = stringResource(R.string.settings_section_system_behaviour), searchQuery = searchQuery) {
                 val vSyncModes = VSyncMode.entries.toTypedArray()
                 SettingSelectionItem(
-                    title = "VSync",
-                    description = "Select the VSync mode.",
+                    title = stringResource(R.string.vsync),
+                    description = stringResource(R.string.desc_vsync),
                     selectedValue = vSyncMode.value,
                     options = vSyncModes.toList(),
                     getDisplayText = { mode ->
                         when(mode) {
-                            VSyncMode.Switch -> "Switch"
-                            VSyncMode.Unbounded -> "Unbounded"
+                            VSyncMode.Switch -> stringResource(R.string.vsync_switch)
+                            VSyncMode.Unbounded -> stringResource(R.string.vsync_unbounded)
                         }
                     },
                     onOptionSelected = { mode -> vSyncMode.value = mode },
@@ -1902,17 +2226,17 @@ class SettingViews {
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                 val memoryModes = MemoryConfiguration.entries.toTypedArray()
                 SettingSelectionItem(
-                    title = "DRAM Size",
-                    description = "Select the amount of memory allocated.",
+                    title = stringResource(R.string.dram_size),
+                    description = stringResource(R.string.desc_dram_size),
                     selectedValue = memoryConfiguration.value,
                     options = memoryModes.toList(),
                     getDisplayText = { configuration ->
                         when(configuration) {
-                            MemoryConfiguration.MemoryConfiguration4GiB -> "4GiB"
-                            MemoryConfiguration.MemoryConfiguration6GiB -> "6GiB"
-                            MemoryConfiguration.MemoryConfiguration8GiB -> "8GiB"
-                            MemoryConfiguration.MemoryConfiguration10GiB -> "10GiB"
-                            MemoryConfiguration.MemoryConfiguration12GiB -> "12GiB"
+                            MemoryConfiguration.MemoryConfiguration4GiB -> stringResource(R.string.dram_size_4gib)
+                            MemoryConfiguration.MemoryConfiguration6GiB -> stringResource(R.string.dram_size_6gib)
+                            MemoryConfiguration.MemoryConfiguration8GiB -> stringResource(R.string.dram_size_8gib)
+                            MemoryConfiguration.MemoryConfiguration10GiB -> stringResource(R.string.dram_size_10gib)
+                            MemoryConfiguration.MemoryConfiguration12GiB -> stringResource(R.string.dram_size_12gib)
                         }
                     },
                     onOptionSelected = { configuration -> memoryConfiguration.value = configuration },
@@ -1920,24 +2244,24 @@ class SettingViews {
                 )
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                 SettingSwitchItem(
-                    title = "Fs Integrity Check",
-                    description = "Verify file system integrity during emulation.",
+                    title = stringResource(R.string.fs_integrity_check),
+                    description = stringResource(R.string.desc_fs_integrity_check),
                     isChecked = enableFsIntegrityChecks.value,
                     onCheckedChange = { enableFsIntegrityChecks.value = it },
                     searchQuery = searchQuery
                 )
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                 SettingSwitchItem(
-                    title = "Ignore Missing Services",
-                    description = "Continue execution if a system service is missing.",
+                    title = stringResource(R.string.ignore_missing_services),
+                    description = stringResource(R.string.desc_ignore_missing_services),
                     isChecked = ignoreMissingServices.value,
                     onCheckedChange = { ignoreMissingServices.value = it },
                     searchQuery = searchQuery
                 )
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                 SettingSwitchItem(
-                    title = "Performance Mode",
-                    description = "Optimize emulation for maximum performance.",
+                    title = stringResource(R.string.performance_mode),
+                    description = stringResource(R.string.desc_performance_mode),
                     isChecked = enablePerformanceMode.value,
                     onCheckedChange = { enablePerformanceMode.value = it },
                     searchQuery = searchQuery
@@ -1981,72 +2305,72 @@ class SettingViews {
                         5 -> { qs.amiibo5Uri = uri.toString(); qs.amiibo5Name = name }
                     }
                     qs.save()
-                    Toast.makeText(activity, "Amiibo saved to slot ${pendingSlot.value}", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(activity, activity.getString(R.string.amiibo_saved_to_slot, pendingSlot.value), Toast.LENGTH_SHORT).show()
                 }
             }
 
-            SettingsCard(title = "System & Data", searchQuery = searchQuery) {
+            SettingsCard(title = stringResource(R.string.settings_section_system_data), searchQuery = searchQuery) {
                 SettingActionItem(
-                    title = "System Firmware",
-                    description = "Installed version: ${firmwareVersion.value}",
+                    title = stringResource(R.string.system_firmware),
+                    description = stringResource(R.string.installed_firmware_version, firmwareVersion.value),
                     searchQuery = searchQuery
                 ) {
                     Spacer(modifier = Modifier.width(8.dp))
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                 SettingActionItem(
-                    title = "Install Keys",
-                    description = "Install prod.keys or title.keys.",
+                    title = stringResource(R.string.install_keys),
+                    description = stringResource(R.string.desc_install_keys),
                     searchQuery = searchQuery
                 ) {
                     FilledTonalIconButton(onClick = { showKeyDialog.value = true }) {
-                        Icon(Icons.Default.ArrowDownward, contentDescription = "Install")
+                        Icon(Icons.Default.ArrowDownward, contentDescription = stringResource(R.string.action_install))
                     }
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                 SettingActionItem(
-                    title = "Install Firmware",
-                    description = "Install from a zip or xci file.",
+                    title = stringResource(R.string.install_firmware),
+                    description = stringResource(R.string.desc_install_firmware),
                     searchQuery = searchQuery
                 ) {
                     FilledTonalIconButton(onClick = { showFirwmareDialog.value = true }) {
-                        Icon(Icons.Default.ArrowDownward, contentDescription = "Install")
+                        Icon(Icons.Default.ArrowDownward, contentDescription = stringResource(R.string.action_install))
                     }
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                 SettingActionItem(
-                    title = "Import Amiibo",
-                    description = "Import an Amiibo .bin file to a virtual slot.",
+                    title = stringResource(R.string.home_import_amiibo),
+                    description = stringResource(R.string.desc_import_amiibo),
                     searchQuery = searchQuery
                 ) {
                     FilledTonalIconButton(onClick = { showAmiiboSlotDialog.value = true }) {
-                        Icon(Icons.Outlined.Nfc, contentDescription = "Import Amiibo")
+                        Icon(Icons.Outlined.Nfc, contentDescription = stringResource(R.string.home_import_amiibo))
                     }
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                 SettingActionItem(
-                    title = "Add Game Folder",
-                    description = "Select a folder to scan for games.",
+                    title = stringResource(R.string.add_game_folder),
+                    description = stringResource(R.string.desc_add_game_folder),
                     searchQuery = searchQuery
                 ) {
                     FilledTonalIconButton(onClick = { settingsViewModel.openGameFolder() }) {
-                        Icon(Icons.Default.Add, contentDescription = "Add")
+                        Icon(Icons.Default.Add, contentDescription = stringResource(R.string.action_add))
                     }
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                 SettingActionItem(
-                    title = "Select Updates/DLC Folder",
-                    description = "Select a folder for updates and DLC.",
+                    title = stringResource(R.string.select_updates_dlc_folder),
+                    description = stringResource(R.string.desc_select_updates_dlc_folder),
                     searchQuery = searchQuery
                 ) {
                     FilledTonalIconButton(onClick = { settingsViewModel.openUpdatesFolder() }) {
-                        Icon(Icons.Default.FolderOpen, contentDescription = "Select")
+                        Icon(Icons.Default.FolderOpen, contentDescription = stringResource(R.string.action_select))
                     }
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                 SettingActionItem(
-                    title = "Open App Folder",
-                    description = "Open the internal app data folder.",
+                    title = stringResource(R.string.open_app_folder),
+                    description = stringResource(R.string.desc_open_app_folder),
                     searchQuery = searchQuery
                 ) {
                     FilledTonalIconButton(onClick = {
@@ -2077,29 +2401,29 @@ class SettingViews {
                             return@FilledTonalIconButton
                         } catch (_: ActivityNotFoundException) {}
                     }) {
-                        Icon(Icons.Default.Folder, contentDescription = "Open")
+                        Icon(Icons.Default.Folder, contentDescription = stringResource(R.string.action_open))
                     }
                 }
             }
 
-            SettingsCard(title = "App Data Management", searchQuery = searchQuery) {
+            SettingsCard(title = stringResource(R.string.settings_section_app_data), searchQuery = searchQuery) {
                 SettingActionItem(
-                    title = "Reinit App Data",
-                    description = "Resets games, profiles, and system folders.",
+                    title = stringResource(R.string.reinit_app_data),
+                    description = stringResource(R.string.desc_reinit_app_data),
                     searchQuery = searchQuery
                 ) {
                     FilledTonalIconButton(onClick = { showDataResetDialog.value = true }) {
-                        Icon(Icons.Default.Refresh, contentDescription = "Reset")
+                        Icon(Icons.Default.Refresh, contentDescription = stringResource(R.string.action_reset))
                     }
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                 SettingActionItem(
-                    title = "Import App Data",
-                    description = "Import from a previously exported zip file.",
+                    title = stringResource(R.string.import_app_data),
+                    description = stringResource(R.string.desc_import_app_data),
                     searchQuery = searchQuery
                 ) {
                     FilledTonalIconButton(onClick = { showDataImportDialog.value = true }) {
-                        Icon(Icons.Default.Upload, contentDescription = "Import")
+                        Icon(Icons.Default.Upload, contentDescription = stringResource(R.string.action_import))
                     }
                 }
             }
@@ -2112,39 +2436,39 @@ class SettingViews {
                             .glassPanel(shape = MaterialTheme.shapes.extraLarge, isPopup = true)
                     ) {
                         Column(modifier = Modifier.padding(24.dp)) {
-                            Text("Import Amiibo", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(bottom = 12.dp))
-                            Text("Choose a slot to save this Amiibo:", modifier = Modifier.padding(bottom = 8.dp))
+                            Text(stringResource(R.string.home_import_amiibo), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(bottom = 12.dp))
+                            Text(stringResource(R.string.amiibo_choose_slot), modifier = Modifier.padding(bottom = 8.dp))
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 TextButton(onClick = {
                                     pendingSlot.value = 1
                                     pickAmiiboLauncher.launch(arrayOf("application/octet-stream", "*/*"))
                                     showAmiiboSlotDialog.value = false
-                                }) { Text("Slot 1") }
+                                }) { Text(stringResource(R.string.amiibo_slot_1)) }
                                 TextButton(onClick = {
                                     pendingSlot.value = 2
                                     pickAmiiboLauncher.launch(arrayOf("application/octet-stream", "*/*"))
                                     showAmiiboSlotDialog.value = false
-                                }) { Text("Slot 2") }
+                                }) { Text(stringResource(R.string.amiibo_slot_2)) }
                                 TextButton(onClick = {
                                     pendingSlot.value = 3
                                     pickAmiiboLauncher.launch(arrayOf("application/octet-stream", "*/*"))
                                     showAmiiboSlotDialog.value = false
-                                }) { Text("Slot 3") }
+                                }) { Text(stringResource(R.string.amiibo_slot_3)) }
                             }
                             Row(modifier = Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 TextButton(onClick = {
                                     pendingSlot.value = 4
                                     pickAmiiboLauncher.launch(arrayOf("application/octet-stream", "*/*"))
                                     showAmiiboSlotDialog.value = false
-                                }) { Text("Slot 4") }
+                                }) { Text(stringResource(R.string.amiibo_slot_4)) }
                                 TextButton(onClick = {
                                     pendingSlot.value = 5
                                     pickAmiiboLauncher.launch(arrayOf("application/octet-stream", "*/*"))
                                     showAmiiboSlotDialog.value = false
-                                }) { Text("Slot 5") }
+                                }) { Text(stringResource(R.string.amiibo_slot_5)) }
                             }
                             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                                TextButton(onClick = { showAmiiboSlotDialog.value = false }) { Text("Close") }
+                                TextButton(onClick = { showAmiiboSlotDialog.value = false }) { Text(stringResource(R.string.common_close)) }
                             }
                         }
                     }
@@ -2162,10 +2486,10 @@ class SettingViews {
             memoryManagerMode: MutableState<MemoryManagerMode>,
             searchQuery: String
         ) {
-            SettingsCard(title = "CPU Emulation", searchQuery = searchQuery) {
+            SettingsCard(title = stringResource(R.string.settings_section_cpu_emulation), searchQuery = searchQuery) {
                 SettingSwitchItem(
-                    title = "NCE (Native Code Execution)",
-                    description = "Execute translated code natively for better performance.",
+                    title = stringResource(R.string.nce_native_code_execution),
+                    description = stringResource(R.string.desc_nce),
                     isChecked = useNce.value,
                     onCheckedChange = { useNce.value = it },
                     searchQuery = searchQuery
@@ -2173,23 +2497,23 @@ class SettingViews {
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                 SettingSwitchItem(
                     title = "PPTC",
-                    description = "Profiled Persistent Translation Cache.",
+                    description = stringResource(R.string.desc_pptc),
                     isChecked = enablePptc.value,
                     onCheckedChange = { enablePptc.value = it },
                     searchQuery = searchQuery
                 )
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                 SettingSwitchItem(
-                    title = "Low-Power PPTC",
-                    description = "Reduce CPU usage for PPTC at the cost of slower loading.",
+                    title = stringResource(R.string.low_power_pptc),
+                    description = stringResource(R.string.desc_low_power_pptc),
                     isChecked = enableLowPowerPptc.value,
                     onCheckedChange = { enableLowPowerPptc.value = it },
                     searchQuery = searchQuery
                 )
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                 SettingSwitchItem(
-                    title = "Jit Cache Eviction",
-                    description = "Evict old JIT compiled code to save memory.",
+                    title = stringResource(R.string.jit_cache_eviction),
+                    description = stringResource(R.string.desc_jit_cache_eviction),
                     isChecked = enableJitCacheEviction.value,
                     onCheckedChange = { enableJitCacheEviction.value = it },
                     searchQuery = searchQuery
@@ -2197,15 +2521,15 @@ class SettingViews {
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                 val modes = MemoryManagerMode.entries.toTypedArray()
                 SettingSelectionItem(
-                    title = "Memory Manager Mode",
-                    description = "Select how memory is mapped to the host.",
+                    title = stringResource(R.string.memory_manager_mode),
+                    description = stringResource(R.string.desc_memory_manager_mode),
                     selectedValue = memoryManagerMode.value,
                     options = modes.toList(),
                     getDisplayText = { mode ->
                         when(mode) {
-                            MemoryManagerMode.SoftwarePageTable -> "Software"
-                            MemoryManagerMode.HostMapped -> "Host (fast)"
-                            MemoryManagerMode.HostMappedUnsafe -> "Host Unchecked (fastest, unsafe)"
+                            MemoryManagerMode.SoftwarePageTable -> stringResource(R.string.memory_manager_software)
+                            MemoryManagerMode.HostMapped -> stringResource(R.string.memory_manager_host_fast)
+                            MemoryManagerMode.HostMappedUnsafe -> stringResource(R.string.memory_manager_host_unchecked)
                         }
                     },
                     onOptionSelected = { mode -> memoryManagerMode.value = mode },
@@ -2230,85 +2554,85 @@ class SettingViews {
             mainViewModel: MainViewModel,
             searchQuery: String
         ) {
-            SettingsCard(title = "Log Levels", searchQuery = searchQuery) {
+            SettingsCard(title = stringResource(R.string.settings_section_log_levels), searchQuery = searchQuery) {
                 SettingSwitchItem(
-                    title = "Stub Logs",
-                    description = "Log calls to unimplemented functions.",
+                    title = stringResource(R.string.stub_logs),
+                    description = stringResource(R.string.desc_stub_logs),
                     isChecked = enableStubLogs.value,
                     onCheckedChange = { enableStubLogs.value = it },
                     searchQuery = searchQuery
                 )
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                 SettingSwitchItem(
-                    title = "Info Logs",
-                    description = "General informational messages.",
+                    title = stringResource(R.string.info_logs),
+                    description = stringResource(R.string.desc_info_logs),
                     isChecked = enableInfoLogs.value,
                     onCheckedChange = { enableInfoLogs.value = it },
                     searchQuery = searchQuery
                 )
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                 SettingSwitchItem(
-                    title = "Warning Logs",
-                    description = "Potential issues that don't stop execution.",
+                    title = stringResource(R.string.warning_logs),
+                    description = stringResource(R.string.desc_warning_logs),
                     isChecked = enableWarningLogs.value,
                     onCheckedChange = { enableWarningLogs.value = it },
                     searchQuery = searchQuery
                 )
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                 SettingSwitchItem(
-                    title = "Error Logs",
-                    description = "Critical errors and failures.",
+                    title = stringResource(R.string.error_logs),
+                    description = stringResource(R.string.desc_error_logs),
                     isChecked = enableErrorLogs.value,
                     onCheckedChange = { enableErrorLogs.value = it },
                     searchQuery = searchQuery
                 )
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                 SettingSwitchItem(
-                    title = "Guest Logs",
-                    description = "Logs generated by the emulated system.",
+                    title = stringResource(R.string.guest_logs),
+                    description = stringResource(R.string.desc_guest_logs),
                     isChecked = enableGuestLogs.value,
                     onCheckedChange = { enableGuestLogs.value = it },
                     searchQuery = searchQuery
                 )
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                 SettingSwitchItem(
-                    title = "Trace Logs",
-                    description = "Detailed execution traces.",
+                    title = stringResource(R.string.trace_logs),
+                    description = stringResource(R.string.desc_trace_logs),
                     isChecked = enableTraceLogs.value,
                     onCheckedChange = { enableTraceLogs.value = it },
                     searchQuery = searchQuery
                 )
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                 SettingSwitchItem(
-                    title = "Fs Access Logs",
-                    description = "Log file system access operations.",
+                    title = stringResource(R.string.fs_access_logs),
+                    description = stringResource(R.string.desc_fs_access_logs),
                     isChecked = enableFsAccessLogs.value,
                     onCheckedChange = { enableFsAccessLogs.value = it },
                     searchQuery = searchQuery
                 )
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                 SettingSwitchItem(
-                    title = "Debug Logs",
-                    description = "Internal debugging information.",
+                    title = stringResource(R.string.debug_logs),
+                    description = stringResource(R.string.desc_debug_logs),
                     isChecked = enableDebugLogs.value,
                     onCheckedChange = { enableDebugLogs.value = it },
                     searchQuery = searchQuery
                 )
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                 SettingSwitchItem(
-                    title = "Graphics Logs",
-                    description = "Logs related to the rendering pipeline.",
+                    title = stringResource(R.string.graphics_logs),
+                    description = stringResource(R.string.desc_graphics_logs),
                     isChecked = enableGraphicsLogs.value,
                     onCheckedChange = { enableGraphicsLogs.value = it },
                     searchQuery = searchQuery
                 )
             }
 
-            SettingsCard(title = "Advanced", searchQuery = searchQuery) {
+            SettingsCard(title = stringResource(R.string.settings_section_advanced), searchQuery = searchQuery) {
                 val fsGlobalAccessOptions = listOf(0, 1, 2, 3)
                 SettingSelectionItem(
-                    title = "Fs Global Access Log Mode",
-                    description = "Set the verbosity level for file system logs.",
+                    title = stringResource(R.string.fs_global_access_log_mode),
+                    description = stringResource(R.string.desc_fs_global_access_log_mode),
                     selectedValue = fsGlobalAccessLogMode.value,
                     options = fsGlobalAccessOptions,
                     getDisplayText = { fsGlobalAccess -> fsGlobalAccess.toString() },
@@ -2317,12 +2641,12 @@ class SettingViews {
                 )
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                 SettingActionItem(
-                    title = "Export Logs",
-                    description = "Send the current log file for analysis.",
+                    title = stringResource(R.string.action_export_logs),
+                    description = stringResource(R.string.desc_send_logs),
                     searchQuery = searchQuery
                 ) {
                     FilledTonalIconButton(onClick = { mainViewModel.logging.requestExport() }) {
-                        Icon(Icons.Default.Upload, contentDescription = "Send")
+                        Icon(Icons.Default.Upload, contentDescription = stringResource(R.string.action_send))
                     }
                 }
             }

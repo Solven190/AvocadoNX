@@ -143,7 +143,7 @@ class EmulationService : Service() {
             .setOngoing(true)
             .setSmallIcon(R.mipmap.ic_launcher)
             .setContentTitle(getString(R.string.app_name))
-            .setContentText("Emulation is running…")
+            .setContentText(getString(R.string.notification_emulation_running))
             .setContentIntent(pi)
             .setCategory(NotificationCompat.CATEGORY_SERVICE)
             .setPriority(NotificationCompat.PRIORITY_LOW)
@@ -154,10 +154,10 @@ class EmulationService : Service() {
         val mgr = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
         val ch = NotificationChannel(
             CHANNEL_ID,
-            "Emulation",
+            getString(R.string.notification_channel_emulation),
             NotificationManager.IMPORTANCE_LOW
         )
-        ch.description = "Keeps the Emulation active."
+        ch.description = getString(R.string.notification_channel_emulation_description)
         mgr.createNotificationChannel(ch)
     }
 }

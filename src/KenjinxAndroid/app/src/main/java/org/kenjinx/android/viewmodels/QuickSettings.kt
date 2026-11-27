@@ -121,13 +121,13 @@ class QuickSettings(val activity: Activity) {
         enableDocked = sharedPref.getBoolean("enableDocked", true)
         enablePptc = sharedPref.getBoolean("enablePptc", true)
         enableLowPowerPptc = sharedPref.getBoolean("enableLowPowerPptc", false)
-        enableJitCacheEviction = sharedPref.getBoolean("enableJitCacheEviction", true)
+        enableJitCacheEviction = sharedPref.getBoolean("enableJitCacheEviction", false)
         enableFsIntegrityChecks = sharedPref.getBoolean("enableFsIntegrityChecks", false)
         fsGlobalAccessLogMode = sharedPref.getInt("fsGlobalAccessLogMode", 0)
         ignoreMissingServices = sharedPref.getBoolean("ignoreMissingServices", false)
         enableShaderCache = sharedPref.getBoolean("enableShaderCache", true)
         enableTextureRecompression = sharedPref.getBoolean("enableTextureRecompression", false)
-        enableMacroHLE = sharedPref.getBoolean("enableMacroHLE", true)
+        enableMacroHLE = sharedPref.getBoolean("enableMacroHLE", false)
         stretchToFullscreen = sharedPref.getBoolean("stretchToFullscreen", false)
         resScale = sharedPref.getFloat("resScale", 1f)
         maxAnisotropy = sharedPref.getFloat("maxAnisotropy", 0f)
@@ -138,7 +138,7 @@ class QuickSettings(val activity: Activity) {
         isGrid = sharedPref.getBoolean("isGrid", true)
         useSwitchLayout = sharedPref.getBoolean("useSwitchLayout", true)
         enableMotion = sharedPref.getBoolean("enableMotion", true)
-        enablePerformanceMode = sharedPref.getBoolean("enablePerformanceMode", true)
+        enablePerformanceMode = sharedPref.getBoolean("enablePerformanceMode", false)
         controllerStickSensitivity = sharedPref.getFloat("controllerStickSensitivity", 1.0f)
 
         // --- Reload: Controller Scale
@@ -150,7 +150,7 @@ class QuickSettings(val activity: Activity) {
         enableErrorLogs = sharedPref.getBoolean("enableErrorLogs", true)
         enableGuestLogs = sharedPref.getBoolean("enableGuestLogs", true)
         enableFsAccessLogs = sharedPref.getBoolean("enableFsAccessLogs", false)
-        enableTraceLogs = sharedPref.getBoolean("enableStubLogs", false)
+        enableTraceLogs = sharedPref.getBoolean("enableTraceLogs", false)
         enableDebugLogs = sharedPref.getBoolean("enableDebugLogs", false)
         enableGraphicsLogs = sharedPref.getBoolean("enableGraphicsLogs", false)
 

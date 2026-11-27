@@ -421,30 +421,30 @@ object ThemePresets {
     )
 }
 
-enum class AppThemeEnum(val displayName: String, val preset: ThemePreset) {
-    PURPLE("Purple", ThemePresets.Purple),
-    MARCESCENCE("Marcescence", ThemePresets.Marcescence),
-    GREEN("Green", ThemePresets.Green),
-    RED("Red", ThemePresets.Red),
-    PINK("Pink", ThemePresets.Pink),
-    MONOCHROME("Monochrome", ThemePresets.Monochrome),
-    OCEAN("Ocean", ThemePresets.Ocean),
-    HALLOWEEN("Halloween", ThemePresets.Halloween),
-    SUNSET("Sunset", ThemePresets.Sunset),
-    AMBER("Amber", ThemePresets.Amber),
-    MIDNIGHT("Midnight", ThemePresets.Midnight),
-    NORD("Nord", ThemePresets.Nord),
-    DRACULA("Dracula", ThemePresets.Dracula),
-    CHRISTMAS("Christmas", ThemePresets.Christmas),
-    SOLARIZED("Solarized", ThemePresets.Solarized),
-    GRUVBOX("Gruvbox", ThemePresets.Gruvbox),
-    CATPPUCCIN("Catppuccin", ThemePresets.Catppuccin),
-    TOKYO_NIGHT("Tokyo Night", ThemePresets.TokyoNight),
-    CYBERPUNK("Cyberpunk", ThemePresets.Cyberpunk),
-    ROSE_PINE("Rose Pine", ThemePresets.RosePine),
-    FOREST("Forest", ThemePresets.Forest),
-    SYNTHWAVE("Synthwave", ThemePresets.Synthwave),
-    CUSTOM("Custom", ThemePresets.Custom)
+enum class AppThemeEnum(val preset: ThemePreset) {
+    PURPLE(ThemePresets.Purple),
+    MARCESCENCE(ThemePresets.Marcescence),
+    GREEN(ThemePresets.Green),
+    RED(ThemePresets.Red),
+    PINK(ThemePresets.Pink),
+    MONOCHROME(ThemePresets.Monochrome),
+    OCEAN(ThemePresets.Ocean),
+    HALLOWEEN(ThemePresets.Halloween),
+    SUNSET(ThemePresets.Sunset),
+    AMBER(ThemePresets.Amber),
+    MIDNIGHT(ThemePresets.Midnight),
+    NORD(ThemePresets.Nord),
+    DRACULA(ThemePresets.Dracula),
+    CHRISTMAS(ThemePresets.Christmas),
+    SOLARIZED(ThemePresets.Solarized),
+    GRUVBOX(ThemePresets.Gruvbox),
+    CATPPUCCIN(ThemePresets.Catppuccin),
+    TOKYO_NIGHT(ThemePresets.TokyoNight),
+    CYBERPUNK(ThemePresets.Cyberpunk),
+    ROSE_PINE(ThemePresets.RosePine),
+    FOREST(ThemePresets.Forest),
+    SYNTHWAVE(ThemePresets.Synthwave),
+    CUSTOM(ThemePresets.Custom)
 }
 
 val DEFAULT_THEME = AppThemeEnum.AMBER

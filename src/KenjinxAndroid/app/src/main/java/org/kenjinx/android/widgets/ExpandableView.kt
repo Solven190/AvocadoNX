@@ -1,5 +1,7 @@
 package org.kenjinx.android.widgets
 
+import org.kenjinx.android.R
+
 import android.annotation.SuppressLint
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.MutableTransitionState
@@ -32,6 +34,7 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import org.kenjinx.android.views.SettingViews.Companion.EXPANSTION_TRANSITION_DURATION
+import androidx.compose.ui.res.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -109,7 +112,7 @@ fun ExpandableView(
 
                     Icon(
                         Icons.Filled.KeyboardArrowUp,
-                        contentDescription = "Expandable Arrow",
+                        contentDescription = stringResource(R.string.content_description_expandable_arrow),
                         modifier = Modifier.rotate(arrowRotationDegree)
                     )
                 }

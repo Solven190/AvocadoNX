@@ -1,5 +1,7 @@
 package org.kenjinx.android.views
 
+import org.kenjinx.android.R
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -61,6 +63,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.ui.platform.LocalConfiguration
 import org.kenjinx.android.viewmodels.QuickSettings.VirtualControllerPreset
 import androidx.core.net.toUri
+import androidx.compose.ui.res.stringResource
 
 
 class GameViews {
@@ -151,7 +154,8 @@ class GameViews {
                 val showMore = remember { mutableStateOf(false) }
                 val showLoading = remember { mutableStateOf(true) }
                 val progressValue = remember { mutableFloatStateOf(0.0f) }
-                val progress = remember { mutableStateOf("Loading") }
+                val loadingText = stringResource(R.string.dialog_loading)
+                val progress = remember { mutableStateOf(loadingText) }
 
                 // --- Read overlay settings
                 val overlayPositionState = remember {
@@ -174,8 +178,9 @@ class GameViews {
                 }
 
                 // helper: slot label
+                @Composable
                 fun qsLabel(name: String?, slot: Int): String =
-                    if (name.isNullOrBlank()) "Slot $slot" else name
+                    if (name.isNullOrBlank()) stringResource(R.string.amiibo_slot, slot) else name
 
                 if (showStats.value) {
                     GameStats(mainViewModel)
@@ -248,7 +253,7 @@ class GameViews {
                         }) {
                             Icon(
                                 imageVector = CssGgIcons.ToolbarBottom,
-                                contentDescription = "Open Panel"
+                                contentDescription = stringResource(R.string.game_open_panel_desc)
                             )
                         }
                     }
@@ -276,7 +281,7 @@ class GameViews {
                                             Icon(
                                                 imageVector = Icons.videoGame(),
                                                 tint = if (showController.value) Color.Green else Color.Red,
-                                                contentDescription = "Toggle Virtual Pad"
+                                                contentDescription = stringResource(R.string.game_toggle_virtual_pad_desc)
                                             )
                                         }
                                         IconButton(modifier = Modifier.padding(4.dp), onClick = {
@@ -293,7 +298,7 @@ class GameViews {
                                             Icon(
                                                 imageVector = Icons.vSync(),
                                                 tint = if (vSyncMode.value == VSyncMode.Switch) Color.Green else Color.Red,
-                                                contentDescription = "Toggle VSync"
+                                                contentDescription = stringResource(R.string.game_toggle_vsync_desc)
                                             )
                                         }
                                         IconButton(modifier = Modifier.padding(4.dp), onClick = {
@@ -310,7 +315,7 @@ class GameViews {
                                             Icon(
                                                 imageVector = Icons.motionSensor(),
                                                 tint = if (enableMotion.value) Color.Green else Color.Red,
-                                                contentDescription = "Toggle Motion Sensor"
+                                                contentDescription = stringResource(R.string.game_toggle_motion_sensor_desc)
                                             )
                                         }
                                         IconButton(modifier = Modifier.padding(4.dp), onClick = {
@@ -320,67 +325,67 @@ class GameViews {
                                             Icon(
                                                 imageVector = Icons.barChart(),
                                                 tint = if (showStats.value) Color.Green else Color.Red,
-                                                contentDescription = "Toggle Game Stats"
+                                                contentDescription = stringResource(R.string.game_toggle_stats_desc)
                                             )
                                         }
                                     }
 
                                     // MINIMAL ADD: Amiibo slot buttons
                                     Column(modifier = Modifier.padding(bottom = 8.dp)) {
-                                        Text(text = "Amiibo Slots")
+                                        Text(text = stringResource(R.string.game_amiibo_slots_title))
 
                                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                             androidx.compose.material3.Button(onClick = {
                                                 val qs = QuickSettings(mainViewModel.activity)
                                                 val u = qs.amiibo1Uri
-                                                val name = qs.amiibo1Name ?: "Slot 1"
+                                                val name = qs.amiibo1Name ?: mainViewModel.activity.getString(R.string.amiibo_slot_1)
                                                 if (u.isNullOrEmpty()) {
-                                                    Toast.makeText(mainViewModel.activity, "Slot 1 is empty.", Toast.LENGTH_SHORT).show()
+                                                    Toast.makeText(mainViewModel.activity, mainViewModel.activity.getString(R.string.amiibo_slot_1_empty), Toast.LENGTH_SHORT).show()
                                                 } else {
                                                     try {
                                                         val bytes = mainViewModel.activity.contentResolver.openInputStream(u.toUri())?.use { it.readBytes() }
                                                         if (bytes != null && bytes.isNotEmpty()) {
                                                             val ok = KenjinxNative.amiiboLoadBin(bytes, bytes.size)
-                                                            if (ok) Toast.makeText(mainViewModel.activity, "Loaded: $name", Toast.LENGTH_SHORT).show()
-                                                            else     Toast.makeText(mainViewModel.activity, "Load failed (check log)", Toast.LENGTH_SHORT).show()
-                                                        } else Toast.makeText(mainViewModel.activity, "File not readable.", Toast.LENGTH_SHORT).show()
-                                                    } catch (t: Throwable) { Toast.makeText(mainViewModel.activity, "Error: ${t.message}", Toast.LENGTH_SHORT).show() }
+                                                            if (ok) Toast.makeText(mainViewModel.activity, mainViewModel.activity.getString(R.string.loaded_name, name), Toast.LENGTH_SHORT).show()
+                                                            else     Toast.makeText(mainViewModel.activity, mainViewModel.activity.getString(R.string.amiibo_load_failed), Toast.LENGTH_SHORT).show()
+                                                        } else Toast.makeText(mainViewModel.activity, mainViewModel.activity.getString(R.string.amiibo_file_not_readable), Toast.LENGTH_SHORT).show()
+                                                    } catch (t: Throwable) { Toast.makeText(mainViewModel.activity, mainViewModel.activity.getString(R.string.error_with_message, t.message), Toast.LENGTH_SHORT).show() }
                                                 }
                                             }) { Text(qsLabel(QuickSettings(mainViewModel.activity).amiibo1Name, 1)) }
 
                                             androidx.compose.material3.Button(onClick = {
                                                 val qs = QuickSettings(mainViewModel.activity)
                                                 val u = qs.amiibo2Uri
-                                                val name = qs.amiibo2Name ?: "Slot 2"
+                                                val name = qs.amiibo2Name ?: mainViewModel.activity.getString(R.string.amiibo_slot_2)
                                                 if (u.isNullOrEmpty()) {
-                                                    Toast.makeText(mainViewModel.activity, "Slot 2 is empty.", Toast.LENGTH_SHORT).show()
+                                                    Toast.makeText(mainViewModel.activity, mainViewModel.activity.getString(R.string.amiibo_slot_2_empty), Toast.LENGTH_SHORT).show()
                                                 } else {
                                                     try {
                                                         val bytes = mainViewModel.activity.contentResolver.openInputStream(u.toUri())?.use { it.readBytes() }
                                                         if (bytes != null && bytes.isNotEmpty()) {
                                                             val ok = KenjinxNative.amiiboLoadBin(bytes, bytes.size)
-                                                            if (ok) Toast.makeText(mainViewModel.activity, "Loaded: $name", Toast.LENGTH_SHORT).show()
-                                                            else     Toast.makeText(mainViewModel.activity, "Load failed (check log)", Toast.LENGTH_SHORT).show()
-                                                        } else Toast.makeText(mainViewModel.activity, "File not readable.", Toast.LENGTH_SHORT).show()
-                                                    } catch (t: Throwable) { Toast.makeText(mainViewModel.activity, "Error: ${t.message}", Toast.LENGTH_SHORT).show() }
+                                                            if (ok) Toast.makeText(mainViewModel.activity, mainViewModel.activity.getString(R.string.loaded_name, name), Toast.LENGTH_SHORT).show()
+                                                            else     Toast.makeText(mainViewModel.activity, mainViewModel.activity.getString(R.string.amiibo_load_failed), Toast.LENGTH_SHORT).show()
+                                                        } else Toast.makeText(mainViewModel.activity, mainViewModel.activity.getString(R.string.amiibo_file_not_readable), Toast.LENGTH_SHORT).show()
+                                                    } catch (t: Throwable) { Toast.makeText(mainViewModel.activity, mainViewModel.activity.getString(R.string.error_with_message, t.message), Toast.LENGTH_SHORT).show() }
                                                 }
                                             }) { Text(qsLabel(QuickSettings(mainViewModel.activity).amiibo2Name, 2)) }
 
                                             androidx.compose.material3.Button(onClick = {
                                                 val qs = QuickSettings(mainViewModel.activity)
                                                 val u = qs.amiibo3Uri
-                                                val name = qs.amiibo3Name ?: "Slot 3"
+                                                val name = qs.amiibo3Name ?: mainViewModel.activity.getString(R.string.amiibo_slot_3)
                                                 if (u.isNullOrEmpty()) {
-                                                    Toast.makeText(mainViewModel.activity, "Slot 3 is empty.", Toast.LENGTH_SHORT).show()
+                                                    Toast.makeText(mainViewModel.activity, mainViewModel.activity.getString(R.string.amiibo_slot_3_empty), Toast.LENGTH_SHORT).show()
                                                 } else {
                                                     try {
                                                         val bytes = mainViewModel.activity.contentResolver.openInputStream(u.toUri())?.use { it.readBytes() }
                                                         if (bytes != null && bytes.isNotEmpty()) {
                                                             val ok = KenjinxNative.amiiboLoadBin(bytes, bytes.size)
-                                                            if (ok) Toast.makeText(mainViewModel.activity, "Loaded: $name", Toast.LENGTH_SHORT).show()
-                                                            else     Toast.makeText(mainViewModel.activity, "Load failed (check log)", Toast.LENGTH_SHORT).show()
-                                                        } else Toast.makeText(mainViewModel.activity, "File not readable.", Toast.LENGTH_SHORT).show()
-                                                    } catch (t: Throwable) { Toast.makeText(mainViewModel.activity, "Error: ${t.message}", Toast.LENGTH_SHORT).show() }
+                                                            if (ok) Toast.makeText(mainViewModel.activity, mainViewModel.activity.getString(R.string.loaded_name, name), Toast.LENGTH_SHORT).show()
+                                                            else     Toast.makeText(mainViewModel.activity, mainViewModel.activity.getString(R.string.amiibo_load_failed), Toast.LENGTH_SHORT).show()
+                                                        } else Toast.makeText(mainViewModel.activity, mainViewModel.activity.getString(R.string.amiibo_file_not_readable), Toast.LENGTH_SHORT).show()
+                                                    } catch (t: Throwable) { Toast.makeText(mainViewModel.activity, mainViewModel.activity.getString(R.string.error_with_message, t.message), Toast.LENGTH_SHORT).show() }
                                                 }
                                             }) { Text(qsLabel(QuickSettings(mainViewModel.activity).amiibo3Name, 3)) }
                                         }
@@ -389,43 +394,43 @@ class GameViews {
                                             androidx.compose.material3.Button(onClick = {
                                                 val qs = QuickSettings(mainViewModel.activity)
                                                 val u = qs.amiibo4Uri
-                                                val name = qs.amiibo4Name ?: "Slot 4"
+                                                val name = qs.amiibo4Name ?: mainViewModel.activity.getString(R.string.amiibo_slot_4)
                                                 if (u.isNullOrEmpty()) {
-                                                    Toast.makeText(mainViewModel.activity, "Slot 4 is empty.", Toast.LENGTH_SHORT).show()
+                                                    Toast.makeText(mainViewModel.activity, mainViewModel.activity.getString(R.string.amiibo_slot_4_empty), Toast.LENGTH_SHORT).show()
                                                 } else {
                                                     try {
                                                         val bytes = mainViewModel.activity.contentResolver.openInputStream(u.toUri())?.use { it.readBytes() }
                                                         if (bytes != null && bytes.isNotEmpty()) {
                                                             val ok = KenjinxNative.amiiboLoadBin(bytes, bytes.size)
-                                                            if (ok) Toast.makeText(mainViewModel.activity, "Loaded: $name", Toast.LENGTH_SHORT).show()
-                                                            else     Toast.makeText(mainViewModel.activity, "Load failed (check log)", Toast.LENGTH_SHORT).show()
-                                                        } else Toast.makeText(mainViewModel.activity, "File not readable.", Toast.LENGTH_SHORT).show()
-                                                    } catch (t: Throwable) { Toast.makeText(mainViewModel.activity, "Error: ${t.message}", Toast.LENGTH_SHORT).show() }
+                                                            if (ok) Toast.makeText(mainViewModel.activity, mainViewModel.activity.getString(R.string.loaded_name, name), Toast.LENGTH_SHORT).show()
+                                                            else     Toast.makeText(mainViewModel.activity, mainViewModel.activity.getString(R.string.amiibo_load_failed), Toast.LENGTH_SHORT).show()
+                                                        } else Toast.makeText(mainViewModel.activity, mainViewModel.activity.getString(R.string.amiibo_file_not_readable), Toast.LENGTH_SHORT).show()
+                                                    } catch (t: Throwable) { Toast.makeText(mainViewModel.activity, mainViewModel.activity.getString(R.string.error_with_message, t.message), Toast.LENGTH_SHORT).show() }
                                                 }
                                             }) { Text(qsLabel(QuickSettings(mainViewModel.activity).amiibo4Name, 4)) }
 
                                             androidx.compose.material3.Button(onClick = {
                                                 val qs = QuickSettings(mainViewModel.activity)
                                                 val u = qs.amiibo5Uri
-                                                val name = qs.amiibo5Name ?: "Slot 5"
+                                                val name = qs.amiibo5Name ?: mainViewModel.activity.getString(R.string.amiibo_slot_5)
                                                 if (u.isNullOrEmpty()) {
-                                                    Toast.makeText(mainViewModel.activity, "Slot 5 is empty.", Toast.LENGTH_SHORT).show()
+                                                    Toast.makeText(mainViewModel.activity, mainViewModel.activity.getString(R.string.amiibo_slot_5_empty), Toast.LENGTH_SHORT).show()
                                                 } else {
                                                     try {
                                                         val bytes = mainViewModel.activity.contentResolver.openInputStream(u.toUri())?.use { it.readBytes() }
                                                         if (bytes != null && bytes.isNotEmpty()) {
                                                             val ok = KenjinxNative.amiiboLoadBin(bytes, bytes.size)
-                                                            if (ok) Toast.makeText(mainViewModel.activity, "Loaded: $name", Toast.LENGTH_SHORT).show()
-                                                            else     Toast.makeText(mainViewModel.activity, "Load failed (check log)", Toast.LENGTH_SHORT).show()
-                                                        } else Toast.makeText(mainViewModel.activity, "File not readable.", Toast.LENGTH_SHORT).show()
-                                                    } catch (t: Throwable) { Toast.makeText(mainViewModel.activity, "Error: ${t.message}", Toast.LENGTH_SHORT).show() }
+                                                            if (ok) Toast.makeText(mainViewModel.activity, mainViewModel.activity.getString(R.string.loaded_name, name), Toast.LENGTH_SHORT).show()
+                                                            else     Toast.makeText(mainViewModel.activity, mainViewModel.activity.getString(R.string.amiibo_load_failed), Toast.LENGTH_SHORT).show()
+                                                        } else Toast.makeText(mainViewModel.activity, mainViewModel.activity.getString(R.string.amiibo_file_not_readable), Toast.LENGTH_SHORT).show()
+                                                    } catch (t: Throwable) { Toast.makeText(mainViewModel.activity, mainViewModel.activity.getString(R.string.error_with_message, t.message), Toast.LENGTH_SHORT).show() }
                                                 }
                                             }) { Text(qsLabel(QuickSettings(mainViewModel.activity).amiibo5Name, 5)) }
 
                                             androidx.compose.material3.OutlinedButton(onClick = {
                                                 KenjinxNative.amiiboClear()
-                                                Toast.makeText(mainViewModel.activity, "Amiibo cleared", Toast.LENGTH_SHORT).show()
-                                            }) { Text("Clear") }
+                                                Toast.makeText(mainViewModel.activity, mainViewModel.activity.getString(R.string.amiibo_cleared), Toast.LENGTH_SHORT).show()
+                                            }) { Text(stringResource(R.string.game_amiibo_clear)) }
                                         }
                                     }
                                 }
@@ -454,10 +459,10 @@ class GameViews {
 
                 SimpleAlertDialog.Confirmation(
                     showDialog = showBackNotice,
-                    title = "Exit Game",
-                    message = "Are you sure you want to exit the game? All unsaved data will be lost!",
-                    confirmText = "Exit Game",
-                    dismissText = "Dismiss",
+                    title = stringResource(R.string.game_exit_game),
+                    message = stringResource(R.string.game_exit_message),
+                    confirmText = stringResource(R.string.game_exit_game),
+                    dismissText = stringResource(R.string.common_dismiss),
                     onConfirm = {
                         mainViewModel.closeGame()
                         mainViewModel.navController?.popBackStack()
@@ -497,7 +502,7 @@ class GameViews {
                                         if (i < frequencies.size) {
                                             val t = frequencies[i]
                                             Row {
-                                                Text(modifier = Modifier.padding(2.dp), text = "CPU $i")
+                                                Text(modifier = Modifier.padding(2.dp), text = stringResource(R.string.cpu_core_label, i))
                                                 Spacer(Modifier.weight(1f))
                                                 Text(text = "$t MHz")
                                             }
@@ -505,12 +510,12 @@ class GameViews {
                                     }
                                 }
                                 Row {
-                                    Text(modifier = Modifier.padding(2.dp), text = "Used")
+                                    Text(modifier = Modifier.padding(2.dp), text = stringResource(R.string.stats_used))
                                     Spacer(Modifier.weight(1f))
                                     Text(text = "${usedMem.intValue} MB")
                                 }
                                 Row {
-                                    Text(modifier = Modifier.padding(2.dp), text = "Total")
+                                    Text(modifier = Modifier.padding(2.dp), text = stringResource(R.string.stats_total))
                                     Spacer(Modifier.weight(1f))
                                     Text(text = "${totalMem.intValue} MB")
                                 }
