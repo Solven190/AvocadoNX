@@ -3,7 +3,6 @@ package org.kenjinx.android
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.os.Bundle
-import android.os.Environment
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.WindowManager
@@ -321,11 +320,6 @@ class MainActivity : BaseActivity() {
         motionSensorManager = MotionSensorManager(this)
         Thread.setDefaultUncaughtExceptionHandler(crashHandler)
 
-        if (!Environment.isExternalStorageManager()
-        ) {
-            storageHelper?.storage?.requestFullStorageAccess()
-        }
-
         AppPath = this.getExternalFilesDir(null)!!.absolutePath
 
         coldResetIfZombie("onCreate")
@@ -443,6 +437,7 @@ class MainActivity : BaseActivity() {
     override fun onResume() {
         super.onResume()
         isActive = true
+        mainViewModel?.let { it.resumeTick++ }
         setAudioForegroundState(true)
 
         coldResetIfZombie("onResume")

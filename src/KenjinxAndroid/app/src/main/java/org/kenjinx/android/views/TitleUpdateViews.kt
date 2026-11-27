@@ -59,19 +59,6 @@ class TitleUpdateViews {
                     textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth()
                 )
-                // Actions
-                ManageDialogActions(
-                    onAdd = { viewModel.add() },
-                    addLabel = stringResource(R.string.action_add),
-                    onSave = {
-                        canClose.value = true
-                        viewModel.save(selectedIndex, openDialog)
-                    },
-                    saveLabel = stringResource(R.string.common_save),
-                    onRemove = { viewModel.remove(selectedIndex) },
-                    removeLabel = stringResource(R.string.action_remove),
-                    removeEnabled = selectedIndex != 0,
-                )
                 // List (the "None" row is always present, so this list is
                 // never empty)
                 ManageListPanel(
@@ -124,6 +111,19 @@ class TitleUpdateViews {
                         }
                     }
                 }
+                // Actions
+                ManageDialogActions(
+                    onAdd = { viewModel.add() },
+                    addLabel = stringResource(R.string.action_add),
+                    onSave = {
+                        canClose.value = true
+                        viewModel.save(selectedIndex, openDialog)
+                    },
+                    saveLabel = stringResource(R.string.common_save),
+                    onRemove = { viewModel.remove(selectedIndex) },
+                    removeLabel = stringResource(R.string.action_remove),
+                    removeEnabled = selectedIndex != 0,
+                )
             }
         }
     }

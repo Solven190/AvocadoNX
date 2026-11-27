@@ -1,5 +1,6 @@
 package org.kenjinx.android.views
 
+import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.animateColorAsState
@@ -17,11 +18,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -29,10 +30,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.FolderOpen
-import androidx.compose.material.icons.filled.GridView
+import androidx.compose.material.icons.filled.FolderShared
 import androidx.compose.material.icons.filled.VpnKey
 import androidx.compose.material.icons.outlined.Memory
-import androidx.compose.material.icons.outlined.VideogameAsset
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -44,7 +44,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -61,10 +60,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import android.content.Context
+import android.os.Build
+import android.os.Environment
 import androidx.core.content.edit
 import androidx.navigation.NavHostController
 import androidx.preference.PreferenceManager
-import kotlinx.coroutines.launch
 import org.kenjinx.android.MainActivity
 import org.kenjinx.android.R
 import org.kenjinx.android.ui.theme.glassPanel
@@ -92,14 +92,17 @@ private fun finishAndGoHome(navController: NavHostController, context: Context) 
     }
 }
 
+// All-files access (Android 11+); below that, storage works without it.
+private fun hasFileAccess(): Boolean =
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) Environment.isExternalStorageManager()
+    else true
+
 class WelcomeViews {
     companion object {
         @Composable
         fun Main(navController: NavHostController, mainViewModel: MainViewModel) {
             val context = LocalContext.current
-            val scope = rememberCoroutineScope()
-            val pagerState = rememberPagerState(initialPage = 0, pageCount = { PAGE_COUNT })
-            val currentPage = pagerState.currentPage
+            var currentPage by remember { mutableIntStateOf(0) }
             val isLastPage = currentPage == PAGE_COUNT - 1
 
             // Install step: a fresh SettingsViewModel, the same one Settings
@@ -108,6 +111,7 @@ class WelcomeViews {
             val keysRefresh = remember { mutableIntStateOf(0) }
             val firmwareVersion = remember { mutableStateOf(mainViewModel.firmwareVersion) }
             val gamesRefresh = remember { mutableIntStateOf(0) }
+            val accessGranted = remember(mainViewModel.resumeTick) { hasFileAccess() }
             val showKeyDialog = remember { mutableStateOf(false) }
             val showFirmwareDialog = remember { mutableStateOf(false) }
 
@@ -126,91 +130,137 @@ class WelcomeViews {
                 },
             )
 
-            Column(
+            Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .statusBarsPadding()
-                    .navigationBarsPadding()
-                    .displayCutoutPadding()
-                    .padding(horizontal = 24.dp),
+                    .background(
+                        Brush.verticalGradient(
+                            colors = listOf(
+                                MaterialTheme.colorScheme.primary.copy(alpha = 0.16f),
+                                MaterialTheme.colorScheme.background,
+                                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.38f)
+                            )
+                        )
+                    ),
             ) {
-                // Skip for now (top-right, like the reference flow)
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End,
-                ) {
-                    if (!isLastPage) {
-                        TextButton(
-                            onClick = { finishAndGoHome(navController, context) },
-                            modifier = Modifier.defaultMinSize(minHeight = 48.dp),
-                        ) {
-                            Text(text = stringResource(R.string.welcome_skip))
-                        }
-                    } else {
-                        Spacer(modifier = Modifier.height(48.dp))
-                    }
-                }
-                HorizontalPager(
-                    state = pagerState,
+                // Decorative orbs
+                Box(
                     modifier = Modifier
-                        .weight(1f)
-                        .fillMaxWidth(),
-                ) { page ->
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.TopCenter,
+                        .align(Alignment.TopStart)
+                        .offset((-40).dp, (-40).dp)
+                        .size(180.dp)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.09f))
+                )
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .offset(40.dp, 40.dp)
+                        .size(220.dp)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.tertiary.copy(alpha = 0.08f))
+                )
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .statusBarsPadding()
+                        .navigationBarsPadding()
+                        .displayCutoutPadding()
+                        .padding(horizontal = 24.dp),
+                ) {
+                    // Top row: back on the left, skip on the right
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        when (page) {
-                            0 -> WelcomePage()
-                            1 -> InstallPage(
-                                mainViewModel = mainViewModel,
-                                keysRefresh = keysRefresh.intValue,
-                                firmwareVersion = firmwareVersion.value,
-                                gamesRefresh = gamesRefresh.intValue,
-                                onInstallKeys = { showKeyDialog.value = true },
-                                onInstallFirmware = { showFirmwareDialog.value = true },
-                                onChooseGames = {
-                                    settingsViewModel.openGameFolder {
-                                        gamesRefresh.intValue++
-                                    }
-                                },
-                            )
-                            else -> FinishPage(
-                                keysInstalled = remember(keysRefresh.intValue) {
-                                    File(MainActivity.AppPath + "/system/prod.keys").exists()
-                                },
-                                firmwareVersion = firmwareVersion.value,
-                                gamesSet = remember(gamesRefresh.intValue) {
-                                    mainViewModel.defaultGameFolderUri != null
-                                },
-                            )
+                        if (currentPage > 0) {
+                            TextButton(
+                                onClick = { currentPage-- },
+                                modifier = Modifier.defaultMinSize(minHeight = 48.dp),
+                            ) {
+                                Text(text = stringResource(R.string.action_back))
+                            }
+                        } else {
+                            Spacer(modifier = Modifier.width(96.dp))
+                        }
+                        if (!isLastPage) {
+                            TextButton(
+                                onClick = { finishAndGoHome(navController, context) },
+                                modifier = Modifier.defaultMinSize(minHeight = 48.dp),
+                            ) {
+                                Text(text = stringResource(R.string.welcome_skip))
+                            }
+                        } else {
+                            Spacer(modifier = Modifier.height(48.dp))
                         }
                     }
+                    // Panel
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxWidth()
+                            .glassPanel(RoundedCornerShape(32.dp)),
+                    ) {
+                        Column(modifier = Modifier.fillMaxSize()) {
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxWidth(),
+                            ) {
+                                Crossfade(
+                                    targetState = currentPage,
+                                    animationSpec = tween(220),
+                                ) { page ->
+                                    when (page) {
+                                        0 -> WelcomePage()
+                                        1 -> InstallPage(
+                                            mainViewModel = mainViewModel,
+                                            keysRefresh = keysRefresh.intValue,
+                                            firmwareVersion = firmwareVersion.value,
+                                            gamesRefresh = gamesRefresh.intValue,
+                                            accessGranted = accessGranted,
+                                            onInstallKeys = { showKeyDialog.value = true },
+                                            onInstallFirmware = { showFirmwareDialog.value = true },
+                                            onChooseGames = {
+                                                settingsViewModel.openGameFolder {
+                                                    gamesRefresh.intValue++
+                                                }
+                                            },
+                                            onGrantAccess = {
+                                                mainViewModel.activity.storageHelper?.storage?.requestFullStorageAccess()
+                                            },
+                                        )
+                                        else -> FinishPage(
+                                            keysInstalled = remember(keysRefresh.intValue) {
+                                                File(MainActivity.AppPath + "/system/prod.keys").exists()
+                                            },
+                                            firmwareVersion = firmwareVersion.value,
+                                            gamesSet = remember(gamesRefresh.intValue) {
+                                                mainViewModel.defaultGameFolderUri != null
+                                            },
+                                            accessGranted = accessGranted,
+                                        )
+                                    }
+                                }
+                            }
+                            PageIndicator(currentPage, PAGE_COUNT)
+                            Spacer(modifier = Modifier.height(16.dp))
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(16.dp))
+                    WelcomeActions(
+                        isLastPage = isLastPage,
+                        onPrimary = {
+                            if (isLastPage) {
+                                finishAndGoHome(navController, context)
+                            } else {
+                                currentPage++
+                            }
+                        },
+                    )
+                    Spacer(modifier = Modifier.height(16.dp))
                 }
-                PageIndicator(currentPage, PAGE_COUNT)
-                Spacer(modifier = Modifier.height(16.dp))
-                WelcomeActions(
-                    isLastPage = isLastPage,
-                    onPrimary = {
-                        if (isLastPage) {
-                            finishAndGoHome(navController, context)
-                        } else {
-                            scope.launch {
-                                pagerState.animateScrollToPage(currentPage + 1)
-                            }
-                        }
-                    },
-                    onBack = if (currentPage > 0) {
-                        {
-                            scope.launch {
-                                pagerState.animateScrollToPage(currentPage - 1)
-                            }
-                        }
-                    } else {
-                        null
-                    },
-                )
-                Spacer(modifier = Modifier.height(16.dp))
             }
         }
     }
@@ -357,66 +407,48 @@ private fun WelcomePage() {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState()),
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 28.dp, vertical = 32.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Spacer(modifier = Modifier.height(8.dp))
         ConsoleHero()
         Text(
-            text = stringResource(R.string.app_name),
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurface,
-        )
-        Text(
-            text = stringResource(R.string.welcome_tagline),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-        )
-        Text(
-            text = stringResource(R.string.welcome_page1_title),
+            text = stringResource(R.string.welcome_title),
             style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold,
+            fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center,
         )
         Text(
-            text = stringResource(R.string.welcome_page1_body),
+            text = stringResource(R.string.welcome_body),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
-        FeatureRow(
-            icon = Icons.Filled.GridView,
-            title = stringResource(R.string.welcome_feature_library),
-            description = stringResource(R.string.welcome_feature_library_desc),
+        Text(
+            text = stringResource(R.string.welcome_piracy),
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.error,
+            textAlign = TextAlign.Center,
         )
-        FeatureRow(
-            icon = Icons.Outlined.Memory,
-            title = stringResource(R.string.welcome_feature_performance),
-            description = stringResource(R.string.welcome_feature_performance_desc),
-        )
-        FeatureRow(
-            icon = Icons.Outlined.VideogameAsset,
-            title = stringResource(R.string.welcome_feature_controls),
-            description = stringResource(R.string.welcome_feature_controls_desc),
-        )
-        Spacer(modifier = Modifier.height(8.dp))
     }
 }
 
-// Page 2: install the required files, in order — keys, firmware, games.
+// Page 2: install the required files, in order — file access, keys,
+// firmware, games.
 @Composable
 private fun InstallPage(
     mainViewModel: MainViewModel,
     keysRefresh: Int,
     firmwareVersion: String,
     gamesRefresh: Int,
+    accessGranted: Boolean,
     onInstallKeys: () -> Unit,
     onInstallFirmware: () -> Unit,
     onChooseGames: () -> Unit,
+    onGrantAccess: () -> Unit,
 ) {
     val keysInstalled = remember(keysRefresh) {
         File(MainActivity.AppPath + "/system/prod.keys").exists()
@@ -427,15 +459,15 @@ private fun InstallPage(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 20.dp, vertical = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Spacer(modifier = Modifier.height(8.dp))
         Text(
             text = stringResource(R.string.welcome_page3_title),
-            style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold,
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center,
         )
@@ -447,6 +479,20 @@ private fun InstallPage(
         )
         InstallStepCard(
             step = 1,
+            icon = Icons.Filled.FolderShared,
+            title = stringResource(R.string.welcome_file_access),
+            description = stringResource(R.string.welcome_file_access_desc),
+            statusText = stringResource(
+                if (accessGranted) R.string.welcome_status_granted
+                else R.string.welcome_status_not_granted
+            ),
+            statusReady = accessGranted,
+            actionLabel = stringResource(R.string.welcome_grant_access),
+            onAction = onGrantAccess,
+            showAction = !accessGranted,
+        )
+        InstallStepCard(
+            step = 2,
             icon = Icons.Filled.VpnKey,
             title = stringResource(R.string.welcome_install_keys),
             description = stringResource(R.string.welcome_install_keys_desc),
@@ -459,7 +505,7 @@ private fun InstallPage(
             onAction = onInstallKeys,
         )
         InstallStepCard(
-            step = 2,
+            step = 3,
             icon = Icons.Outlined.Memory,
             title = stringResource(R.string.welcome_install_firmware),
             description = stringResource(R.string.welcome_install_firmware_desc),
@@ -473,7 +519,7 @@ private fun InstallPage(
             onAction = onInstallFirmware,
         )
         InstallStepCard(
-            step = 3,
+            step = 4,
             icon = Icons.Filled.FolderOpen,
             title = stringResource(R.string.welcome_choose_games),
             description = stringResource(R.string.welcome_choose_games_desc),
@@ -485,7 +531,6 @@ private fun InstallPage(
             actionLabel = stringResource(R.string.welcome_choose_folder),
             onAction = onChooseGames,
         )
-        Spacer(modifier = Modifier.height(8.dp))
     }
 }
 
@@ -501,12 +546,13 @@ private fun InstallStepCard(
     statusReady: Boolean,
     actionLabel: String,
     onAction: () -> Unit,
+    showAction: Boolean = true,
 ) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .glassPanel(RoundedCornerShape(20.dp))
-            .padding(16.dp)
+            .glassPanel(RoundedCornerShape(28.dp))
+            .padding(horizontal = 20.dp, vertical = 18.dp)
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(
@@ -537,7 +583,7 @@ private fun InstallStepCard(
                 Text(
                     text = title,
                     style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Medium,
+                    fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.weight(1f)
                 )
@@ -579,16 +625,18 @@ private fun InstallStepCard(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End,
-            ) {
-                Button(
-                    onClick = onAction,
-                    modifier = Modifier.defaultMinSize(minHeight = 48.dp),
-                    shape = RoundedCornerShape(24.dp),
+            if (showAction) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End,
                 ) {
-                    Text(text = actionLabel, maxLines = 1, softWrap = false)
+                    Button(
+                        onClick = onAction,
+                        modifier = Modifier.defaultMinSize(minHeight = 48.dp),
+                        shape = RoundedCornerShape(24.dp),
+                    ) {
+                        Text(text = actionLabel, maxLines = 1, softWrap = false)
+                    }
                 }
             }
         }
@@ -601,15 +649,16 @@ private fun FinishPage(
     keysInstalled: Boolean,
     firmwareVersion: String,
     gamesSet: Boolean,
+    accessGranted: Boolean,
 ) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState()),
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 28.dp, vertical = 32.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Spacer(modifier = Modifier.height(8.dp))
         // Done mark
         Box(
             modifier = Modifier
@@ -628,7 +677,7 @@ private fun FinishPage(
         Text(
             text = stringResource(R.string.welcome_finish_title),
             style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold,
+            fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center,
         )
@@ -642,10 +691,18 @@ private fun FinishPage(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .glassPanel(RoundedCornerShape(20.dp))
-                .padding(16.dp)
+                .glassPanel(RoundedCornerShape(28.dp))
+                .padding(horizontal = 20.dp, vertical = 18.dp)
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                FinishSummaryRow(
+                    label = stringResource(R.string.welcome_file_access),
+                    status = stringResource(
+                        if (accessGranted) R.string.welcome_status_granted
+                        else R.string.welcome_status_not_granted
+                    ),
+                    ready = accessGranted,
+                )
                 FinishSummaryRow(
                     label = stringResource(R.string.welcome_install_keys),
                     status = stringResource(
@@ -673,7 +730,6 @@ private fun FinishPage(
                 )
             }
         }
-        Spacer(modifier = Modifier.height(8.dp))
     }
 }
 
@@ -705,41 +761,6 @@ private fun FinishSummaryRow(label: String, status: String, ready: Boolean) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
         )
-    }
-}
-
-// Feature row with glass icon tile
-@Composable
-private fun FeatureRow(icon: ImageVector, title: String, description: String) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        Box(
-            modifier = Modifier
-                .size(48.dp)
-                .glassPanel(RoundedCornerShape(12.dp)),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurface,
-            )
-        }
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.Medium,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            Text(
-                text = description,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
     }
 }
 
@@ -783,12 +804,11 @@ private fun PageIndicator(currentPage: Int, pageCount: Int) {
     }
 }
 
-// Primary and secondary actions
+// Primary action
 @Composable
 private fun WelcomeActions(
     isLastPage: Boolean,
     onPrimary: () -> Unit,
-    onBack: (() -> Unit)?,
 ) {
     Button(
         onClick = onPrimary,
@@ -804,15 +824,5 @@ private fun WelcomeActions(
                 stringResource(R.string.welcome_next)
             },
         )
-    }
-    if (onBack != null) {
-        TextButton(
-            onClick = onBack,
-            modifier = Modifier
-                .fillMaxWidth()
-                .defaultMinSize(minHeight = 48.dp),
-        ) {
-            Text(text = stringResource(R.string.action_back))
-        }
     }
 }

@@ -4,7 +4,10 @@ import android.annotation.SuppressLint
 import android.net.Uri
 import android.os.SystemClock
 import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.navigation.NavHostController
 import androidx.preference.PreferenceManager
 import com.anggrayudi.storage.extension.launchOnUiThread
@@ -45,6 +48,7 @@ class MainViewModel(val activity: MainActivity) {
     val userViewModel = UserViewModel()
     val logging = Logging(this)
     var firmwareVersion = ""
+    var resumeTick by mutableIntStateOf(0)
     private var gameTimeState: MutableState<Double>? = null
     private var gameFpsState: MutableState<Double>? = null
     private var fifoState: MutableState<Double>? = null

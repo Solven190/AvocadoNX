@@ -60,26 +60,6 @@ class VulkanDriverViews {
                     textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth()
                 )
-                // Actions
-                ManageDialogActions(
-                    onAdd = {
-                        driverViewModel.add(refresh)
-                        refresh.value = true
-                        selectedDriver.intValue = 0
-                        driverViewModel.selected = ""
-                    },
-                    addLabel = stringResource(R.string.action_add),
-                    onSave = {
-                        driverViewModel.saveSelected()
-                        openDialog.value = false
-                    },
-                    saveLabel = stringResource(R.string.common_save),
-                    onRemove = {
-                        driverViewModel.removeSelected()
-                        refresh.value = true
-                    },
-                    removeLabel = stringResource(R.string.action_remove),
-                )
                 // List (the "Default" row is always present)
                 ManageListPanel(
                     isEmpty = drivers.isEmpty(),
@@ -161,6 +141,26 @@ class VulkanDriverViews {
                         }
                     }
                 }
+                // Actions
+                ManageDialogActions(
+                    onAdd = {
+                        driverViewModel.add(refresh)
+                        refresh.value = true
+                        selectedDriver.intValue = 0
+                        driverViewModel.selected = ""
+                    },
+                    addLabel = stringResource(R.string.action_add),
+                    onSave = {
+                        driverViewModel.saveSelected()
+                        openDialog.value = false
+                    },
+                    saveLabel = stringResource(R.string.common_save),
+                    onRemove = {
+                        driverViewModel.removeSelected()
+                        refresh.value = true
+                    },
+                    removeLabel = stringResource(R.string.action_remove),
+                )
             }
         }
     }

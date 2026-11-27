@@ -32,12 +32,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.kenjinx.android.ui.theme.glassPanel
 
-// Labeled header actions for the manage dialogs (DLC, updates, drivers).
-// The old dialogs used bare icon buttons with no labels; these read clearly
-// and always meet the 48dp touch target.
+// Bottom actions for the manage dialogs (DLC, updates, drivers).
+// Primary action full width at the bottom; secondary actions share the
+// row above it, so every label fits in full.
 @Composable
 fun ManageDialogActions(
     onAdd: () -> Unit,
@@ -48,60 +49,67 @@ fun ManageDialogActions(
     removeLabel: String? = null,
     removeEnabled: Boolean = true,
 ) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    Column(
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        if (onRemove != null) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
             OutlinedButton(
-                onClick = onRemove,
-                enabled = removeEnabled,
+                onClick = onAdd,
                 modifier = Modifier
                     .weight(1f)
                     .defaultMinSize(minHeight = 48.dp),
                 shape = RoundedCornerShape(24.dp),
-                colors = ButtonDefaults.outlinedButtonColors(
-                    contentColor = MaterialTheme.colorScheme.error
-                ),
+                contentPadding = PaddingValues(horizontal = 12.dp),
             ) {
                 Icon(
-                    Icons.Filled.Delete,
+                    Icons.Filled.Add,
                     contentDescription = null,
-                    modifier = Modifier.size(18.dp)
+                    modifier = Modifier.size(16.dp)
                 )
-                Spacer(Modifier.width(8.dp))
-                Text(removeLabel ?: "", maxLines = 1, softWrap = false)
+                Spacer(Modifier.width(6.dp))
+                Text(addLabel, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
             }
-        }
-        OutlinedButton(
-            onClick = onAdd,
-            modifier = Modifier
-                .weight(1f)
-                .defaultMinSize(minHeight = 48.dp),
-            shape = RoundedCornerShape(24.dp),
-        ) {
-            Icon(
-                Icons.Filled.Add,
-                contentDescription = null,
-                modifier = Modifier.size(18.dp)
-            )
-            Spacer(Modifier.width(8.dp))
-            Text(addLabel, maxLines = 1, softWrap = false)
+            if (onRemove != null) {
+                OutlinedButton(
+                    onClick = onRemove,
+                    enabled = removeEnabled,
+                    modifier = Modifier
+                        .weight(1f)
+                        .defaultMinSize(minHeight = 48.dp),
+                    shape = RoundedCornerShape(24.dp),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        contentColor = MaterialTheme.colorScheme.error
+                    ),
+                    contentPadding = PaddingValues(horizontal = 12.dp),
+                ) {
+                    Icon(
+                        Icons.Filled.Delete,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text(removeLabel ?: "", maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                }
+            }
         }
         Button(
             onClick = onSave,
             modifier = Modifier
-                .weight(1f)
+                .fillMaxWidth()
                 .defaultMinSize(minHeight = 48.dp),
             shape = RoundedCornerShape(24.dp),
+            contentPadding = PaddingValues(horizontal = 12.dp),
         ) {
             Icon(
                 Icons.Filled.Edit,
                 contentDescription = null,
-                modifier = Modifier.size(18.dp)
+                modifier = Modifier.size(16.dp)
             )
-            Spacer(Modifier.width(8.dp))
-            Text(saveLabel, maxLines = 1, softWrap = false)
+            Spacer(Modifier.width(6.dp))
+            Text(saveLabel, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
         }
     }
 }

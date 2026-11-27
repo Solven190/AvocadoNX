@@ -49,16 +49,6 @@ class DlcViews {
                     textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth()
                 )
-                // Actions
-                ManageDialogActions(
-                    onAdd = { viewModel.add() },
-                    addLabel = stringResource(R.string.action_add),
-                    onSave = {
-                        canClose.value = true
-                        viewModel.save(openDialog)
-                    },
-                    saveLabel = stringResource(R.string.common_save),
-                )
                 // List
                 ManageListPanel(
                     isEmpty = dlcItems.isEmpty(),
@@ -97,6 +87,16 @@ class DlcViews {
                         }
                     }
                 }
+                // Actions
+                ManageDialogActions(
+                    onAdd = { viewModel.add() },
+                    addLabel = stringResource(R.string.action_add),
+                    onSave = {
+                        canClose.value = true
+                        viewModel.save(openDialog)
+                    },
+                    saveLabel = stringResource(R.string.common_save),
+                )
             }
         }
     }

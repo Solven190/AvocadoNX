@@ -13,13 +13,14 @@ object AppLocale {
     const val SYSTEM_DEFAULT = ""
     const val PREF_KEY = "app_language"
 
-    val supportedTags = listOf("en", "hi", "bn", "ur", "id", "fa", "vi", "nl", "ro", "cs", "sv")
+    val supportedTags = listOf("en", "hi", "bn", "ur", "ar", "id", "fa", "vi", "nl", "ro", "cs", "sv")
 
     fun nameKey(tag: String): Int = when (tag) {
         "en" -> R.string.language_name_en
         "hi" -> R.string.language_name_hi
         "bn" -> R.string.language_name_bn
         "ur" -> R.string.language_name_ur
+        "ar" -> R.string.language_name_ar
         "id" -> R.string.language_name_id
         "fa" -> R.string.language_name_fa
         "vi" -> R.string.language_name_vi
@@ -60,7 +61,7 @@ object AppLocale {
 
     fun setLocale(context: Context, tag: String) {
         if (tag == currentTag(context)) return
-        PreferenceManager.getDefaultSharedPreferences(context).edit().putString(PREF_KEY, tag).apply()
+        PreferenceManager.getDefaultSharedPreferences(context).edit().putString(PREF_KEY, tag).commit()
         applyTag(tag)
         // The new locale only reaches the UI through a fresh process: the
         // activity is recreated from a wrapped base context.
