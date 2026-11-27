@@ -109,7 +109,7 @@
     <string name="desc_use_switch_controller_layout">Use the standard Switch button arrangement.</string>
     <string name="desc_use_virtual_controller">Enable the on-screen overlay controller.</string>
     <string name="desc_vsync">Select the VSync mode.</string>
-    <string name="desc_warning_logs">Potential issues that don\\'t stop execution.</string>
+    <string name="desc_warning_logs">Potential issues that don\'t stop execution.</string>
     <string name="dialog_app_data_import_confirm">Current app data will be wiped and replaced. Do you want to continue?</string>
     <string name="dialog_app_data_import_done">Data import completed successfully.</string>
     <string name="dialog_app_data_import_select_file">Select a zip file to import bis, games, profiles and system folders from another Android installation.</string>

@@ -83,7 +83,7 @@
     <string name="desc_jit_cache_eviction">Verwijder oude JIT-gecompileerde code om geheugen te besparen.</string>
     <string name="desc_language">Taal die in de app-interface wordt gebruikt.</string>
     <string name="desc_low_power_pptc">Verlaag het CPU-gebruik voor PPTC ten koste van langzamer laden.</string>
-    <string name="desc_macro_hle">Schakelt high-level emulatie in voor bepaalde macro\\'s.</string>
+    <string name="desc_macro_hle">Schakelt high-level emulatie in voor bepaalde macro\'s.</string>
     <string name="desc_memory_manager_mode">Selecteer hoe geheugen naar de host wordt gemapt.</string>
     <string name="desc_motion_sensor">Schakel gyroscoop- en accelerometer-invoer in.</string>
     <string name="desc_nce">Voer vertaalde code native uit voor betere prestaties.</string>
@@ -142,7 +142,7 @@
     <string name="dram_size_4gib">4GiB</string>
     <string name="dram_size_6gib">6GiB</string>
     <string name="dram_size_8gib">8GiB</string>
-    <string name="driver_list_title">Lijst met stuurprogramma\\'s</string>
+    <string name="driver_list_title">Lijst met stuurprogramma\'s</string>
     <string name="error_file_type_not_supported">Bestandstype wordt niet ondersteund.</string>
     <string name="error_firmware_version_not_found">Versie niet gevonden in het geselecteerde bestand.</string>
     <string name="error_logs">Foutlogboeken</string>

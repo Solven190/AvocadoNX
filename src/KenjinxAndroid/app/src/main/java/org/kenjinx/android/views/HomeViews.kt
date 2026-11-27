@@ -918,7 +918,7 @@ class HomeViews {
                                     }
                                 } else {
                                     if (success == -2)
-                                        showError.value = act.getString(R.string.home_error_loading_update)
+                                        showError.value = act?.getString(R.string.home_error_loading_update) ?: ""
                                     viewModel.mainViewModel.loadGameModel.value!!.close()
                                 }
                                 showLoading.value = false
@@ -959,7 +959,7 @@ class HomeViews {
                                                     } else {
                                                         if (success == -2)
                                                             showError.value =
-                                                                act.getString(R.string.home_error_loading_update)
+                                                                act?.getString(R.string.home_error_loading_update) ?: ""
                                                         viewModel.mainViewModel.selected!!.close()
                                                     }
                                                     showLoading.value = false
@@ -999,7 +999,7 @@ class HomeViews {
                                                 enabledCheatKeys.value = CheatPrefs(act).getEnabled(titleId)
                                                 openCheatsDialog.value = true
                                             } else {
-                                                showError.value = act.getString(R.string.home_no_title_selected)
+                                                showError.value = act?.getString(R.string.home_no_title_selected) ?: ""
                                             }
                                         }
                                     ),
@@ -1016,7 +1016,7 @@ class HomeViews {
                                                 modsForSelected.value = listMods(act, titleId)
                                                 openModsDialog.value = true
                                             } else {
-                                                showError.value = act.getString(R.string.home_no_title_selected)
+                                                showError.value = act?.getString(R.string.home_no_title_selected) ?: ""
                                             }
                                         }
                                     ),
@@ -1474,7 +1474,7 @@ class HomeViews {
                                     } else {
                                         if (success == -2)
                                             showError.value =
-                                                act.getString(R.string.home_error_loading_update)
+                                                act?.getString(R.string.home_error_loading_update) ?: ""
                                         gameModel.close()
                                     }
                                     showLoading.value = false
@@ -1572,7 +1572,7 @@ class HomeViews {
                                     } else {
                                         if (success == -2)
                                             showError.value =
-                                                act.getString(R.string.home_error_loading_update)
+                                                act?.getString(R.string.home_error_loading_update) ?: ""
                                         gameModel.close()
                                     }
                                     showLoading.value = false
@@ -1903,7 +1903,7 @@ private fun LibraryShimmer(isGrid: Boolean) {
         .glassPanel(shape = RoundedCornerShape(16.dp))
         .alpha(alpha)
     if (isGrid) {
-        val size = GridImageSize / Resources.getSystem().displayMetrics.density
+        val size = HomeViews.GridImageSize / Resources.getSystem().displayMetrics.density
         LazyVerticalGrid(
             columns = GridCells.Adaptive(minSize = (size + 4).dp),
             modifier = Modifier
@@ -1930,7 +1930,7 @@ private fun LibraryShimmer(isGrid: Boolean) {
             }
         }
     } else {
-        val size = ListImageSize / Resources.getSystem().displayMetrics.density
+        val size = HomeViews.ListImageSize / Resources.getSystem().displayMetrics.density
         LazyColumn(Modifier.fillMaxSize()) {
             items(5) {
                 Row(

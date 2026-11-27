@@ -92,6 +92,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -108,7 +109,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collect
-import kotlinx.coroutines.flow.snapshotFlow
+import androidx.compose.runtime.snapshotFlow
 import kotlinx.coroutines.launch
 import kotlin.concurrent.thread
 import kotlin.math.roundToInt
@@ -1301,7 +1302,6 @@ class SettingViews {
             }
         }
 
-        @Composable
         // Counts the rows visible inside one card (for search) and across the
         // whole settings screen (for the no-results message).
         private val LocalCardMatches = staticCompositionLocalOf<MutableState<Int>?> { null }
@@ -1321,6 +1321,7 @@ class SettingViews {
             }
         }
 
+        @Composable
         fun SettingsCard(title: String, searchQuery: String = "", content: @Composable ColumnScope.() -> Unit) {
             val visibleCount = remember { mutableIntStateOf(0) }
             val collapsed = searchQuery.isNotEmpty() && visibleCount.intValue == 0
@@ -1395,7 +1396,7 @@ class SettingViews {
             description: String = "",
             selectedValue: T,
             options: List<T>,
-            getDisplayText: (T) -> String,
+            getDisplayText: @Composable (T) -> String,
             onOptionSelected: (T) -> Unit,
             searchQuery: String = ""
         ) {
@@ -1726,8 +1727,6 @@ class SettingViews {
             }
         }
 
-        @OptIn(ExperimentalMaterial3Api::class)
-        @Composable
         // Localized theme and mode names (the enums carry no display strings).
         @Composable
         private fun AppThemeEnum.localizedName(): String = when (this) {
