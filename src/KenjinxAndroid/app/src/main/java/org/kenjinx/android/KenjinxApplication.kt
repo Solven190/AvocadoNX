@@ -9,6 +9,11 @@ class KenjinxApplication : Application() {
         instance = this
     }
 
+    override fun onCreate() {
+        super.onCreate()
+        AppLocale.applySavedLocale(this)
+    }
+
     fun getPublicFilesDir(): File = getExternalFilesDir(null) ?: filesDir
 
     companion object {

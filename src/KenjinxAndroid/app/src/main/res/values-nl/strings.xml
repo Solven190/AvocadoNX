@@ -81,6 +81,7 @@
     <string name="desc_install_firmware">Installeer vanuit een zip- of xci-bestand.</string>
     <string name="desc_install_keys">Installeer prod.keys of title.keys.</string>
     <string name="desc_jit_cache_eviction">Verwijder oude JIT-gecompileerde code om geheugen te besparen.</string>
+    <string name="desc_language">Taal die in de app-interface wordt gebruikt.</string>
     <string name="desc_low_power_pptc">Verlaag het CPU-gebruik voor PPTC ten koste van langzamer laden.</string>
     <string name="desc_macro_hle">Schakelt high-level emulatie in voor bepaalde macro\\'s.</string>
     <string name="desc_memory_manager_mode">Selecteer hoe geheugen naar de host wordt gemapt.</string>
@@ -202,6 +203,19 @@
     <string name="lang_spanish">Spaans (EU)</string>
     <string name="lang_taiwanese">Chinees (Taiwan)</string>
     <string name="lang_traditional_chinese">Chinees (traditioneel)</string>
+    <string name="language_name_bn">বাংলা</string>
+    <string name="language_name_cs">Čeština</string>
+    <string name="language_name_en">English</string>
+    <string name="language_name_fa">فارسی</string>
+    <string name="language_name_hi">हिन्दी</string>
+    <string name="language_name_id">Bahasa Indonesia</string>
+    <string name="language_name_nl">Nederlands</string>
+    <string name="language_name_ro">Română</string>
+    <string name="language_name_sv">Svenska</string>
+    <string name="language_name_ur">اردو</string>
+    <string name="language_name_vi">Tiếng Việt</string>
+    <string name="language_system_default">Systeemstandaard</string>
+    <string name="language_title">Taal</string>
     <string name="library_clear_search_desc">Zoekopdracht wissen</string>
     <string name="library_empty_desc">Voeg je gamesmap toe om je bibliotheek hier te zien.</string>
     <string name="library_empty_title">Nog geen games</string>

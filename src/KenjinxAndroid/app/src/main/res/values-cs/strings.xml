@@ -81,6 +81,7 @@
     <string name="desc_install_firmware">Nainstalujte ze souboru zip nebo xci.</string>
     <string name="desc_install_keys">Nainstalujte prod.keys nebo title.keys.</string>
     <string name="desc_jit_cache_eviction">Odstraňte starý zkompilovaný kód JIT, abyste ušetřili paměť.</string>
+    <string name="desc_language">Jazyk používaný v rozhraní aplikace.</string>
     <string name="desc_low_power_pptc">Snižte využití CPU pro PPTC za cenu pomalejšího načítání.</string>
     <string name="desc_macro_hle">Povolí vysokoúrovňovou emulaci pro určitá makra.</string>
     <string name="desc_memory_manager_mode">Vyberte, jak se paměť mapuje na hostitele.</string>
@@ -202,6 +203,19 @@
     <string name="lang_spanish">Španělština (EU)</string>
     <string name="lang_taiwanese">Čínština (Tchaj-wan)</string>
     <string name="lang_traditional_chinese">Čínština (tradiční)</string>
+    <string name="language_name_bn">বাংলা</string>
+    <string name="language_name_cs">Čeština</string>
+    <string name="language_name_en">English</string>
+    <string name="language_name_fa">فارسی</string>
+    <string name="language_name_hi">हिन्दी</string>
+    <string name="language_name_id">Bahasa Indonesia</string>
+    <string name="language_name_nl">Nederlands</string>
+    <string name="language_name_ro">Română</string>
+    <string name="language_name_sv">Svenska</string>
+    <string name="language_name_ur">اردو</string>
+    <string name="language_name_vi">Tiếng Việt</string>
+    <string name="language_system_default">Výchozí nastavení systému</string>
+    <string name="language_title">Jazyk</string>
     <string name="library_clear_search_desc">Vymazat hledání</string>
     <string name="library_empty_desc">Přidejte složku s hrami, abyste zde viděli svou knihovnu.</string>
     <string name="library_empty_title">Zatím žádné hry</string>

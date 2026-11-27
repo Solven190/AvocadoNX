@@ -81,6 +81,7 @@
     <string name="desc_install_firmware">Instal dari file zip atau xci.</string>
     <string name="desc_install_keys">Instal prod.keys atau title.keys.</string>
     <string name="desc_jit_cache_eviction">Hapus kode JIT lama yang telah dikompilasi untuk menghemat memori.</string>
+    <string name="desc_language">Bahasa yang digunakan antarmuka aplikasi.</string>
     <string name="desc_low_power_pptc">Kurangi penggunaan CPU untuk PPTC dengan mengorbankan pemuatan yang lebih lambat.</string>
     <string name="desc_macro_hle">Mengaktifkan emulasi tingkat tinggi untuk makro tertentu.</string>
     <string name="desc_memory_manager_mode">Pilih cara memori dipetakan ke host.</string>
@@ -202,6 +203,19 @@
     <string name="lang_spanish">Spanyol (EU)</string>
     <string name="lang_taiwanese">Mandarin (Taiwan)</string>
     <string name="lang_traditional_chinese">Mandarin (Tradisional)</string>
+    <string name="language_name_bn">বাংলা</string>
+    <string name="language_name_cs">Čeština</string>
+    <string name="language_name_en">English</string>
+    <string name="language_name_fa">فارسی</string>
+    <string name="language_name_hi">हिन्दी</string>
+    <string name="language_name_id">Bahasa Indonesia</string>
+    <string name="language_name_nl">Nederlands</string>
+    <string name="language_name_ro">Română</string>
+    <string name="language_name_sv">Svenska</string>
+    <string name="language_name_ur">اردو</string>
+    <string name="language_name_vi">Tiếng Việt</string>
+    <string name="language_system_default">Default sistem</string>
+    <string name="language_title">Bahasa</string>
     <string name="library_clear_search_desc">Hapus pencarian</string>
     <string name="library_empty_desc">Tambahkan folder game Anda untuk melihat perpustakaan Anda di sini.</string>
     <string name="library_empty_title">Belum ada game</string>

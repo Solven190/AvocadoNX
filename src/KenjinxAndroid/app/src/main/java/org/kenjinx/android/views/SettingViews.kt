@@ -112,6 +112,7 @@ import kotlinx.coroutines.flow.snapshotFlow
 import kotlinx.coroutines.launch
 import kotlin.concurrent.thread
 import kotlin.math.roundToInt
+import org.kenjinx.android.AppLocale
 import org.kenjinx.android.MainActivity
 import org.kenjinx.android.providers.DocumentProvider
 import org.kenjinx.android.ui.theme.AppThemeEnum
@@ -1398,7 +1399,7 @@ class SettingViews {
             onOptionSelected: (T) -> Unit,
             searchQuery: String = ""
         ) {
-            val matchesSearch = searchQuery.isEmpty() || title.contains(searchQuery, true) || description.contains(searchQuery, true)
+            val matchesSearch = searchQuery.isEmpty() || title.contains(searchQuery, true) || description.contains(searchQuery, true) || options.any { getDisplayText(it).contains(searchQuery, true) }
             if (!matchesSearch) return
             RegisterSearchMatch()
 
@@ -1896,6 +1897,8 @@ class SettingViews {
             mainViewModel: MainViewModel,
             searchQuery: String
         ) {
+            val languageTag = remember { mutableStateOf(AppLocale.currentTag(mainViewModel.activity)) }
+
             SettingsCard(title = stringResource(R.string.settings_section_appearance), searchQuery = searchQuery) {
                 SettingSelectionItem(
                     title = stringResource(R.string.theme_mode_title),
@@ -1913,6 +1916,22 @@ class SettingViews {
                     selectedTheme = getSavedTheme(mainViewModel.activity),
                     onThemeSelected = { theme ->
                         saveThemePreference(mainViewModel.activity, theme)
+                    },
+                    searchQuery = searchQuery
+                )
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                SettingSelectionItem(
+                    title = stringResource(R.string.language_title),
+                    description = stringResource(R.string.desc_language),
+                    selectedValue = languageTag.value,
+                    options = listOf(AppLocale.SYSTEM_DEFAULT) + AppLocale.supportedTags,
+                    getDisplayText = { tag ->
+                        if (tag.isEmpty()) stringResource(R.string.language_system_default)
+                        else stringResource(AppLocale.nameKey(tag))
+                    },
+                    onOptionSelected = { tag ->
+                        languageTag.value = tag
+                        AppLocale.setLocale(mainViewModel.activity, tag)
                     },
                     searchQuery = searchQuery
                 )

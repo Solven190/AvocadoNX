@@ -81,6 +81,7 @@
     <string name="desc_install_firmware">از یک فایل zip یا xci نصب کنید.</string>
     <string name="desc_install_keys">prod.keys یا title.keys را نصب کنید.</string>
     <string name="desc_jit_cache_eviction">کد قدیمی کامپایل‌شده JIT را برای صرفه‌جویی در حافظه حذف کنید.</string>
+    <string name="desc_language">زبانی که در رابط کاربری برنامه استفاده می‌شود.</string>
     <string name="desc_low_power_pptc">با هزینه بارگذاری کندتر، مصرف CPU برای PPTC را کاهش دهید.</string>
     <string name="desc_macro_hle">شبیه‌سازی سطح بالا را برای برخی ماکروها فعال می‌کند.</string>
     <string name="desc_memory_manager_mode">انتخاب کنید حافظه چگونه به میزبان نگاشته شود.</string>
@@ -202,6 +203,19 @@
     <string name="lang_spanish">اسپانیایی (اروپا)</string>
     <string name="lang_taiwanese">چینی (تایوان)</string>
     <string name="lang_traditional_chinese">چینی (سنتی)</string>
+    <string name="language_name_bn">বাংলা</string>
+    <string name="language_name_cs">Čeština</string>
+    <string name="language_name_en">English</string>
+    <string name="language_name_fa">فارسی</string>
+    <string name="language_name_hi">हिन्दी</string>
+    <string name="language_name_id">Bahasa Indonesia</string>
+    <string name="language_name_nl">Nederlands</string>
+    <string name="language_name_ro">Română</string>
+    <string name="language_name_sv">Svenska</string>
+    <string name="language_name_ur">اردو</string>
+    <string name="language_name_vi">Tiếng Việt</string>
+    <string name="language_system_default">پیش‌فرض سیستم</string>
+    <string name="language_title">زبان</string>
     <string name="library_clear_search_desc">پاک کردن جستجو</string>
     <string name="library_empty_desc">برای دیدن کتابخانه خود در اینجا، پوشه بازی‌های خود را اضافه کنید.</string>
     <string name="library_empty_title">هنوز بازی‌ای نیست</string>

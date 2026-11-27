@@ -81,6 +81,7 @@
     <string name="desc_install_firmware">Installera från en zip- eller xci-fil.</string>
     <string name="desc_install_keys">Installera prod.keys eller title.keys.</string>
     <string name="desc_jit_cache_eviction">Ta bort gammal JIT-kompilerad kod för att spara minne.</string>
+    <string name="desc_language">Språket som används i appens gränssnitt.</string>
     <string name="desc_low_power_pptc">Minska CPU-användningen för PPTC till priset av långsammare laddning.</string>
     <string name="desc_macro_hle">Aktiverar högnivåemulering för vissa makron.</string>
     <string name="desc_memory_manager_mode">Välj hur minnet mappas till värden.</string>
@@ -202,6 +203,19 @@
     <string name="lang_spanish">Spanska (EU)</string>
     <string name="lang_taiwanese">Kinesiska (Taiwan)</string>
     <string name="lang_traditional_chinese">Kinesiska (traditionell)</string>
+    <string name="language_name_bn">বাংলা</string>
+    <string name="language_name_cs">Čeština</string>
+    <string name="language_name_en">English</string>
+    <string name="language_name_fa">فارسی</string>
+    <string name="language_name_hi">हिन्दी</string>
+    <string name="language_name_id">Bahasa Indonesia</string>
+    <string name="language_name_nl">Nederlands</string>
+    <string name="language_name_ro">Română</string>
+    <string name="language_name_sv">Svenska</string>
+    <string name="language_name_ur">اردو</string>
+    <string name="language_name_vi">Tiếng Việt</string>
+    <string name="language_system_default">Systemstandard</string>
+    <string name="language_title">Språk</string>
     <string name="library_clear_search_desc">Rensa sökning</string>
     <string name="library_empty_desc">Lägg till din spelmapp för att se ditt bibliotek här.</string>
     <string name="library_empty_title">Inga spel ännu</string>

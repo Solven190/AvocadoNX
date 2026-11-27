@@ -81,6 +81,7 @@
     <string name="desc_install_firmware">Install from a zip or xci file.</string>
     <string name="desc_install_keys">Install prod.keys or title.keys.</string>
     <string name="desc_jit_cache_eviction">Evict old JIT compiled code to save memory.</string>
+    <string name="desc_language">Language used by the app interface.</string>
     <string name="desc_low_power_pptc">Reduce CPU usage for PPTC at the cost of slower loading.</string>
     <string name="desc_macro_hle">Enables high-level emulation for certain macros.</string>
     <string name="desc_memory_manager_mode">Select how memory is mapped to the host.</string>
@@ -202,6 +203,19 @@
     <string name="lang_spanish">Spanish (EU)</string>
     <string name="lang_taiwanese">Chinese (Taiwan)</string>
     <string name="lang_traditional_chinese">Chinese (Traditional)</string>
+    <string name="language_name_bn">বাংলা</string>
+    <string name="language_name_cs">Čeština</string>
+    <string name="language_name_en">English</string>
+    <string name="language_name_fa">فارسی</string>
+    <string name="language_name_hi">हिन्दी</string>
+    <string name="language_name_id">Bahasa Indonesia</string>
+    <string name="language_name_nl">Nederlands</string>
+    <string name="language_name_ro">Română</string>
+    <string name="language_name_sv">Svenska</string>
+    <string name="language_name_ur">اردو</string>
+    <string name="language_name_vi">Tiếng Việt</string>
+    <string name="language_system_default">System default</string>
+    <string name="language_title">Language</string>
     <string name="library_clear_search_desc">Clear search</string>
     <string name="library_empty_desc">Add your games folder to see your library here.</string>
     <string name="library_empty_title">No games yet</string>

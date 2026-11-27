@@ -81,6 +81,7 @@
     <string name="desc_install_firmware">Cài đặt từ tệp zip hoặc xci.</string>
     <string name="desc_install_keys">Cài đặt prod.keys hoặc title.keys.</string>
     <string name="desc_jit_cache_eviction">Xóa mã JIT đã biên dịch cũ để tiết kiệm bộ nhớ.</string>
+    <string name="desc_language">Ngôn ngữ dùng trong giao diện ứng dụng.</string>
     <string name="desc_low_power_pptc">Giảm mức dùng CPU cho PPTC với chi phí tải chậm hơn.</string>
     <string name="desc_macro_hle">Bật mô phỏng cấp cao cho một số macro.</string>
     <string name="desc_memory_manager_mode">Chọn cách bộ nhớ được ánh xạ tới máy chủ.</string>
@@ -202,6 +203,19 @@
     <string name="lang_spanish">Tiếng Tây Ban Nha (EU)</string>
     <string name="lang_taiwanese">Tiếng Trung (Đài Loan)</string>
     <string name="lang_traditional_chinese">Tiếng Trung (Phồn thể)</string>
+    <string name="language_name_bn">বাংলা</string>
+    <string name="language_name_cs">Čeština</string>
+    <string name="language_name_en">English</string>
+    <string name="language_name_fa">فارسی</string>
+    <string name="language_name_hi">हिन्दी</string>
+    <string name="language_name_id">Bahasa Indonesia</string>
+    <string name="language_name_nl">Nederlands</string>
+    <string name="language_name_ro">Română</string>
+    <string name="language_name_sv">Svenska</string>
+    <string name="language_name_ur">اردو</string>
+    <string name="language_name_vi">Tiếng Việt</string>
+    <string name="language_system_default">Mặc định hệ thống</string>
+    <string name="language_title">Ngôn ngữ</string>
     <string name="library_clear_search_desc">Xóa tìm kiếm</string>
     <string name="library_empty_desc">Thêm thư mục trò chơi của bạn để xem thư viện tại đây.</string>
     <string name="library_empty_title">Chưa có trò chơi nào</string>

@@ -81,6 +81,7 @@
     <string name="desc_install_firmware">Instalează dintr-un fișier zip sau xci.</string>
     <string name="desc_install_keys">Instalează prod.keys sau title.keys.</string>
     <string name="desc_jit_cache_eviction">Elimină codul JIT vechi compilat pentru a economisi memorie.</string>
+    <string name="desc_language">Limba folosită de interfața aplicației.</string>
     <string name="desc_low_power_pptc">Reduce utilizarea CPU pentru PPTC cu prețul unei încărcări mai lente.</string>
     <string name="desc_macro_hle">Activează emularea de nivel înalt pentru anumite macrouri.</string>
     <string name="desc_memory_manager_mode">Selectează cum este mapată memoria către gazdă.</string>
@@ -202,6 +203,19 @@
     <string name="lang_spanish">Spaniolă (UE)</string>
     <string name="lang_taiwanese">Chineză (Taiwan)</string>
     <string name="lang_traditional_chinese">Chineză (tradițională)</string>
+    <string name="language_name_bn">বাংলা</string>
+    <string name="language_name_cs">Čeština</string>
+    <string name="language_name_en">English</string>
+    <string name="language_name_fa">فارسی</string>
+    <string name="language_name_hi">हिन्दी</string>
+    <string name="language_name_id">Bahasa Indonesia</string>
+    <string name="language_name_nl">Nederlands</string>
+    <string name="language_name_ro">Română</string>
+    <string name="language_name_sv">Svenska</string>
+    <string name="language_name_ur">اردو</string>
+    <string name="language_name_vi">Tiếng Việt</string>
+    <string name="language_system_default">Implicit de sistem</string>
+    <string name="language_title">Limbă</string>
     <string name="library_clear_search_desc">Șterge căutarea</string>
     <string name="library_empty_desc">Adaugă dosarul cu jocuri pentru a-ți vedea biblioteca aici.</string>
     <string name="library_empty_title">Niciun joc încă</string>
