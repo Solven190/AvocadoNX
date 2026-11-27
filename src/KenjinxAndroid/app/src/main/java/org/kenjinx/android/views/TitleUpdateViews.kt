@@ -35,9 +35,9 @@ class TitleUpdateViews {
         fun Main(titleId: String, name: String, openDialog: MutableState<Boolean>, canClose: MutableState<Boolean>) {
             val viewModel = TitleUpdateViewModel(titleId)
 
-            var selectedIndex by remember { mutableIntStateOf(0) }
-            viewModel.data?.apply {
-                selectedIndex = paths.indexOf(this.selected) + 1
+            // Saved selection, applied once.
+            var selectedIndex by remember {
+                mutableIntStateOf(viewModel.data?.let { it.paths.indexOf(it.selected) + 1 } ?: 0)
             }
 
             val paths = remember { mutableStateListOf<String>() }
@@ -120,7 +120,11 @@ class TitleUpdateViews {
                         viewModel.save(selectedIndex, openDialog)
                     },
                     saveLabel = stringResource(R.string.common_save),
-                    onRemove = { viewModel.remove(selectedIndex) },
+                    onRemove = {
+                        viewModel.remove(selectedIndex)
+                        // Back to None.
+                        selectedIndex = 0
+                    },
                     removeLabel = stringResource(R.string.action_remove),
                     removeEnabled = selectedIndex != 0,
                 )

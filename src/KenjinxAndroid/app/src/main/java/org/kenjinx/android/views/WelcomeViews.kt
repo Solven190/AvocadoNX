@@ -7,9 +7,11 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
@@ -28,6 +30,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.FolderShared
@@ -58,6 +61,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import android.content.Context
 import android.os.Build
@@ -279,7 +283,7 @@ private fun ConsoleHero(modifier: Modifier = Modifier) {
     }
     Box(
         modifier = modifier
-            .size(width = 208.dp, height = 148.dp)
+            .size(width = 224.dp, height = 172.dp)
             .graphicsLayer {
                 scaleX = scale.value
                 scaleY = scale.value
@@ -287,116 +291,133 @@ private fun ConsoleHero(modifier: Modifier = Modifier) {
             },
         contentAlignment = Alignment.Center,
     ) {
+        // Echo
+        Box(
+            modifier = Modifier
+                .size(width = 208.dp, height = 148.dp)
+                .offset(10.dp, 12.dp)
+                .graphicsLayer { rotationZ = -6f }
+                .clip(RoundedCornerShape(36.dp))
+                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.28f))
+        )
         // Body
         Box(
             modifier = Modifier
-                .fillMaxSize()
+                .size(width = 208.dp, height = 148.dp)
+                .graphicsLayer { rotationZ = -6f }
                 .shadow(16.dp, RoundedCornerShape(36.dp))
                 .clip(RoundedCornerShape(36.dp))
                 .background(
                     Brush.linearGradient(
                         colors = listOf(
-                            MaterialTheme.colorScheme.primary,
-                            MaterialTheme.colorScheme.primaryContainer
+                            MaterialTheme.colorScheme.surfaceVariant,
+                            MaterialTheme.colorScheme.surface
                         )
                     )
                 )
-        )
-        // Shoulder buttons
-        Box(
-            modifier = Modifier
-                .align(Alignment.TopStart)
-                .padding(top = 8.dp, start = 36.dp)
-                .size(width = 28.dp, height = 8.dp)
-                .clip(RoundedCornerShape(4.dp))
-                .background(MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.55f))
-        )
-        Box(
-            modifier = Modifier
-                .align(Alignment.TopEnd)
-                .padding(top = 8.dp, end = 36.dp)
-                .size(width = 28.dp, height = 8.dp)
-                .clip(RoundedCornerShape(4.dp))
-                .background(MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.55f))
-        )
-        // Screen
-        Box(
-            modifier = Modifier
-                .align(Alignment.TopCenter)
-                .padding(top = 20.dp)
-                .size(width = 88.dp, height = 60.dp)
-                .clip(RoundedCornerShape(12.dp))
-                .background(MaterialTheme.colorScheme.surface),
+                .border(
+                    1.dp,
+                    MaterialTheme.colorScheme.outline.copy(alpha = 0.4f),
+                    RoundedCornerShape(36.dp)
+                ),
             contentAlignment = Alignment.Center,
         ) {
-            // Plus on the screen
+            // Shoulder buttons
             Box(
                 modifier = Modifier
-                    .size(width = 8.dp, height = 28.dp)
-                    .clip(RoundedCornerShape(4.dp))
-                    .background(MaterialTheme.colorScheme.primary)
-            )
-            Box(
-                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .padding(top = 8.dp, start = 36.dp)
                     .size(width = 28.dp, height = 8.dp)
                     .clip(RoundedCornerShape(4.dp))
-                    .background(MaterialTheme.colorScheme.primary)
-            )
-        }
-        // D-pad
-        Box(
-            modifier = Modifier
-                .align(Alignment.CenterStart)
-                .padding(start = 18.dp),
-            contentAlignment = Alignment.Center,
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(width = 36.dp, height = 12.dp)
-                    .clip(RoundedCornerShape(4.dp))
-                    .background(MaterialTheme.colorScheme.onPrimary)
+                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.55f))
             )
             Box(
                 modifier = Modifier
-                    .size(width = 12.dp, height = 36.dp)
+                    .align(Alignment.TopEnd)
+                    .padding(top = 8.dp, end = 36.dp)
+                    .size(width = 28.dp, height = 8.dp)
                     .clip(RoundedCornerShape(4.dp))
-                    .background(MaterialTheme.colorScheme.onPrimary)
+                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.55f))
             )
-        }
-        // Action buttons
-        Column(
-            modifier = Modifier
-                .align(Alignment.CenterEnd)
-                .padding(end = 18.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            // Screen
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(top = 20.dp)
+                    .size(width = 96.dp, height = 64.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(MaterialTheme.colorScheme.primary),
+                contentAlignment = Alignment.Center,
+            ) {
+                // Plus on the screen
                 Box(
                     modifier = Modifier
-                        .size(12.dp)
-                        .clip(CircleShape)
+                        .size(width = 10.dp, height = 32.dp)
+                        .clip(RoundedCornerShape(4.dp))
                         .background(MaterialTheme.colorScheme.onPrimary)
                 )
                 Box(
                     modifier = Modifier
-                        .size(12.dp)
-                        .clip(CircleShape)
+                        .size(width = 32.dp, height = 10.dp)
+                        .clip(RoundedCornerShape(4.dp))
                         .background(MaterialTheme.colorScheme.onPrimary)
                 )
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            // D-pad
+            Box(
+                modifier = Modifier
+                    .align(Alignment.CenterStart)
+                    .padding(start = 18.dp),
+                contentAlignment = Alignment.Center,
+            ) {
                 Box(
                     modifier = Modifier
-                        .size(12.dp)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.onPrimary)
+                        .size(width = 36.dp, height = 12.dp)
+                        .clip(RoundedCornerShape(4.dp))
+                        .background(MaterialTheme.colorScheme.primary)
                 )
                 Box(
                     modifier = Modifier
-                        .size(12.dp)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.surface)
+                        .size(width = 12.dp, height = 36.dp)
+                        .clip(RoundedCornerShape(4.dp))
+                        .background(MaterialTheme.colorScheme.primary)
                 )
+            }
+            // Action buttons
+            Column(
+                modifier = Modifier
+                    .align(Alignment.CenterEnd)
+                    .padding(end = 18.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Box(
+                        modifier = Modifier
+                            .size(12.dp)
+                            .clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.primary)
+                    )
+                    Box(
+                        modifier = Modifier
+                            .size(12.dp)
+                            .clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.primary)
+                    )
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Box(
+                        modifier = Modifier
+                            .size(12.dp)
+                            .clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.primary)
+                    )
+                    Box(
+                        modifier = Modifier
+                            .size(12.dp)
+                            .clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.primary)
+                    )
+                }
             }
         }
     }
@@ -504,20 +525,23 @@ private fun InstallPage(
             statusReady = keysInstalled,
             actionLabel = stringResource(R.string.action_install),
             onAction = onInstallKeys,
+            showAction = !keysInstalled,
         )
         InstallStepCard(
             step = 3,
             icon = Icons.Outlined.Memory,
             title = stringResource(R.string.welcome_install_firmware),
             description = stringResource(R.string.welcome_install_firmware_desc),
+            // The chip shows the version alone.
             statusText = if (firmwareVersion.isNotEmpty()) {
-                stringResource(R.string.installed_firmware_version, firmwareVersion)
+                firmwareVersion
             } else {
                 stringResource(R.string.welcome_status_missing)
             },
             statusReady = firmwareVersion.isNotEmpty(),
             actionLabel = stringResource(R.string.action_install),
             onAction = onInstallFirmware,
+            showAction = firmwareVersion.isEmpty(),
         )
         InstallStepCard(
             step = 4,
@@ -531,6 +555,7 @@ private fun InstallPage(
             statusReady = gamesSet,
             actionLabel = stringResource(R.string.welcome_choose_folder),
             onAction = onChooseGames,
+            showAction = !gamesSet,
         )
     }
 }
@@ -586,6 +611,8 @@ private fun InstallStepCard(
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f)
                 )
                 // Status chip
@@ -617,6 +644,7 @@ private fun InstallStepCard(
                             color = if (statusReady) MaterialTheme.colorScheme.onPrimaryContainer
                             else MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                         )
                     }
                 }
@@ -811,19 +839,31 @@ private fun WelcomeActions(
     isLastPage: Boolean,
     onPrimary: () -> Unit,
 ) {
-    Button(
-        onClick = onPrimary,
-        modifier = Modifier
-            .fillMaxWidth()
-            .defaultMinSize(minHeight = 56.dp),
-        shape = RoundedCornerShape(28.dp),
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.End,
     ) {
-        Text(
-            text = if (isLastPage) {
-                stringResource(R.string.welcome_open_library)
-            } else {
-                stringResource(R.string.welcome_next)
-            },
-        )
+        Button(
+            onClick = onPrimary,
+            modifier = Modifier.defaultMinSize(minHeight = 48.dp),
+            shape = RoundedCornerShape(24.dp),
+            contentPadding = PaddingValues(horizontal = 20.dp),
+        ) {
+            Text(
+                text = if (isLastPage) {
+                    stringResource(R.string.welcome_open_library)
+                } else {
+                    stringResource(R.string.welcome_next)
+                },
+                maxLines = 1,
+                softWrap = false,
+            )
+            Spacer(Modifier.width(8.dp))
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                contentDescription = null,
+                modifier = Modifier.size(18.dp)
+            )
+        }
     }
 }
