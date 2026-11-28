@@ -799,12 +799,9 @@ namespace Ryujinx.HLE.HOS.Kernel.Process
 
             totalCapacity += _imageSize + _mainThreadStackSize;
 
-            if (totalCapacity <= _memoryUsageCapacity)
-            {
-                return totalCapacity;
-            }
+            ulong capacity = Math.Min(totalCapacity, _memoryUsageCapacity);
 
-            return _memoryUsageCapacity;
+            return Math.Min(capacity, KernelContext.Memory.Size);
         }
 
         public ulong GetMemoryUsage()
