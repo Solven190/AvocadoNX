@@ -6,12 +6,14 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
@@ -147,11 +149,14 @@ fun MeloLayoutEditor(
         exportLauncher.launch(MeloLayoutStore.exportFileName(gameId))
     }
 
-    Box(
+    BoxWithConstraints(
         Modifier
             .fillMaxSize()
             .background(Color.Black.copy(alpha = 0.85f))
     ) {
+        // Keep the inspector short enough that the bottom clusters stay
+        // visible in landscape; it scrolls internally for the rest.
+        val inspectorMaxHeight = maxHeight * 0.42f
         // Controller preview in edit mode
         MeloControllerView(
             layout = layout,
@@ -203,28 +208,28 @@ fun MeloLayoutEditor(
                     Row(
                         Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                            .padding(horizontal = 12.dp, vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(16.dp)
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         TextButton(onClick = { showEditControls = false }) {
-                            Text(stringResource(R.string.melo_hide))
+                            Text(stringResource(R.string.melo_hide), maxLines = 1)
                         }
                         TextButton(onClick = { showOptions = true }) {
-                            Text(stringResource(R.string.melo_options))
+                            Text(stringResource(R.string.melo_options), maxLines = 1)
                         }
                         TextButton(
                             onClick = { showResetAlert = true },
                             colors = ButtonDefaults.textButtonColors(contentColor = Color(0xFFFF9500))
                         ) {
-                            Text(stringResource(R.string.melo_reset_all))
+                            Text(stringResource(R.string.melo_reset_all), maxLines = 1)
                         }
                         Spacer(Modifier.weight(1f))
                         Button(onClick = {
                             onDone(layout)
                             onDismiss()
                         }) {
-                            Text(stringResource(R.string.melo_done))
+                            Text(stringResource(R.string.melo_done), maxLines = 1)
                         }
                     }
                 }
@@ -235,7 +240,9 @@ fun MeloLayoutEditor(
                 ) {
                     // Inspector
                     Card(
-                        modifier = Modifier.widthIn(max = 360.dp),
+                        modifier = Modifier
+                            .widthIn(max = 320.dp)
+                            .heightIn(max = inspectorMaxHeight),
                         colors = CardDefaults.cardColors(
                             containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.75f)
                         ),
