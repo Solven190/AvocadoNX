@@ -97,35 +97,41 @@ private fun Modifier.meloEditGesture(
                 down.consume()
                 var totalDrag = Offset.Zero
                 var dragging = false
+                var ended = false
                 val slop = viewConfiguration.touchSlop
-                var done = false
-                while (!done) {
-                    val event = awaitPointerEvent()
-                    val change = event.changes.firstOrNull { it.id == down.id } ?: continue
-                    when (event.type) {
-                        PointerEventType.Move -> {
-                            val delta = change.position - change.previousPosition
-                            totalDrag += delta
-                            if (!dragging && totalDrag.getDistance() > slop) {
-                                dragging = true
-                                latestOnDragStart()
+                // PointerEventType has no Cancel value: a cancelled gesture
+                // ends the await as a coroutine cancellation, so the finally
+                // below reports a mid-drag end instead of leaving the
+                // element visually offset.
+                try {
+                    var done = false
+                    while (!done) {
+                        val event = awaitPointerEvent()
+                        val change = event.changes.firstOrNull { it.id == down.id } ?: continue
+                        when (event.type) {
+                            PointerEventType.Move -> {
+                                val delta = change.position - change.previousPosition
+                                totalDrag += delta
+                                if (!dragging && totalDrag.getDistance() > slop) {
+                                    dragging = true
+                                    latestOnDragStart()
+                                }
+                                if (dragging) {
+                                    change.consume()
+                                    latestOnDrag(delta)
+                                }
                             }
-                            if (dragging) {
+                            PointerEventType.Release -> {
                                 change.consume()
-                                latestOnDrag(delta)
+                                done = true
+                                ended = true
+                                if (dragging) latestOnDragEnd(totalDrag) else latestOnTap()
                             }
+                            else -> {}
                         }
-                        PointerEventType.Release -> {
-                            change.consume()
-                            done = true
-                            if (dragging) latestOnDragEnd(totalDrag) else latestOnTap()
-                        }
-                        PointerEventType.Cancel -> {
-                            done = true
-                            if (dragging) latestOnDragEnd(totalDrag)
-                        }
-                        else -> {}
                     }
+                } finally {
+                    if (dragging && !ended) latestOnDragEnd(totalDrag)
                 }
             }
         }
