@@ -814,7 +814,9 @@ namespace Ryujinx.HLE.HOS.Kernel.Memory
                         return KernelResult.InvalidMemState;
                     }
 
-                    result = MapPages(_currentHeapAddr, pageList, KMemoryPermission.ReadAndWrite, MemoryMapFlags.Private, true, (byte)_heapFillValue);
+                    bool shouldFillPages = currentHeapSize != 0 || _heapFillValue != MemoryFillValue.Zero;
+
+                    result = MapPages(_currentHeapAddr, pageList, KMemoryPermission.ReadAndWrite, MemoryMapFlags.Private, shouldFillPages, (byte)_heapFillValue);
 
                     if (result != Result.Success)
                     {
