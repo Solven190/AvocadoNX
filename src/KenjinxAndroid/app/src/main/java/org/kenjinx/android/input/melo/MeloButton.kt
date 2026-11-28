@@ -346,15 +346,21 @@ fun MeloButton(
                             val event = awaitPointerEvent()
                             when (event.type) {
                                 PointerEventType.Press -> {
-                                    val change = event.changes.firstOrNull { it.pressed } ?: continue
-                                    // Circular hit-test: taps in the corners do not count
-                                    if (isCircular) {
-                                        val nx = (change.position.x - size.width / 2f) / (size.width / 2f)
-                                        val ny = (change.position.y - size.height / 2f) / (size.height / 2f)
-                                        if (hypot(nx, ny) > 1f) continue
+                                    // Only the finger that just went down: an
+                                    // event can also carry a finger already
+                                    // held on another button, and taking it
+                                    // would steal that button's press.
+                                    for (change in event.changes) {
+                                        if (!change.changedToDown()) continue
+                                        // Circular hit-test: taps in the corners do not count
+                                        if (isCircular) {
+                                            val nx = (change.position.x - size.width / 2f) / (size.width / 2f)
+                                            val ny = (change.position.y - size.height / 2f) / (size.height / 2f)
+                                            if (hypot(nx, ny) > 1f) continue
+                                        }
+                                        change.consume()
+                                        router.press(change.id, def.id)
                                     }
-                                    change.consume()
-                                    router.press(change.id, def.id)
                                 }
                                 PointerEventType.Move -> {
                                     for (change in event.changes) {
