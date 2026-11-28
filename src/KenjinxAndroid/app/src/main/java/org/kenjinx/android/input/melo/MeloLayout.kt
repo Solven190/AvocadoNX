@@ -100,7 +100,10 @@ object MeloLayoutStore {
                             x = off?.optDouble("width", 0.0)?.toFloat() ?: 0f,
                             y = off?.optDouble("height", 0.0)?.toFloat() ?: 0f
                         ),
-                        scale = o.optDouble("scale", 1.0).toFloat(),
+                        // A stored scale outside the editor range can only
+                        // come from a corrupt file; ignore it (full size)
+                        // instead of letting a bad file shrink a button.
+                        scale = o.optDouble("scale", 1.0).toFloat().let { if (it in 0.5f..2.0f) it else 1f },
                         hidden = o.optBoolean("hidden", false),
                         toggle = o.optBoolean("toggle", false)
                     )
@@ -119,7 +122,7 @@ object MeloLayoutStore {
                             x = off?.optDouble("width", 0.0)?.toFloat() ?: 0f,
                             y = off?.optDouble("height", 0.0)?.toFloat() ?: 0f
                         ),
-                        scale = o.optDouble("scale", 1.0).toFloat(),
+                        scale = o.optDouble("scale", 1.0).toFloat().let { if (it in 0.5f..2.0f) it else 1f },
                         hide = o.optBoolean("hide", true),
                         background = o.optBoolean("background", false),
                         hidden = o.optBoolean("hidden", false)

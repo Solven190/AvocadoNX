@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -349,13 +350,23 @@ fun MeloControllerView(
 
         @Composable
         fun shoulderRow(left: Boolean) {
-            Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-                if (left) {
-                    button(MeloButtonById.getValue("leftTrigger"))
-                    button(MeloButtonById.getValue("leftShoulder"))
-                } else {
-                    button(MeloButtonById.getValue("rightShoulder"))
-                    button(MeloButtonById.getValue("rightTrigger"))
+            // MeloNX frames the shoulder row at 160x20 (the 40-tall triggers
+            // overflow it); the 20-tall frame is what sets the vertical gap
+            // to the stick cluster below.
+            Box(
+                Modifier
+                    .width((160f * globalScale).dp)
+                    .height((20f * globalScale).dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+                    if (left) {
+                        button(MeloButtonById.getValue("leftTrigger"))
+                        button(MeloButtonById.getValue("leftShoulder"))
+                    } else {
+                        button(MeloButtonById.getValue("rightShoulder"))
+                        button(MeloButtonById.getValue("rightTrigger"))
+                    }
                 }
             }
         }

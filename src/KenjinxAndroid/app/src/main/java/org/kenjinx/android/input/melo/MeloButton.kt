@@ -4,6 +4,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -210,29 +211,21 @@ private fun MeloButtonIcon(def: MeloButtonDef, sizeDp: Float) {
             )
         }
         MeloButtonKind.StickPress -> {
+            // Ring comes from the disc layer; the glyph is only the dot
             Box(
-                Modifier.size((sizeDp * 0.66f).dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Box(
-                    Modifier
-                        .size((sizeDp * 0.66f).dp)
-                        .border(2.dp, Color.White.copy(alpha = 0.9f), CircleShape)
-                )
-                Box(
-                    Modifier
-                        .size((sizeDp * 0.24f).dp)
-                        .background(dark, CircleShape)
-                )
-            }
+                Modifier
+                    .size((sizeDp * 0.24f).dp)
+                    .background(dark, CircleShape)
+            )
         }
     }
 }
 
 // One on-screen button. Handles its own touch (circular hit-test for round
 // buttons), toggle latching, slide/roll via the shared router, and the
-// D-pad-as-stick routing. Rendering matches MeloNX: a grey disc behind a
-// white glyph, dimmer while pressed.
+// D-pad-as-stick routing. Rendering matches MeloNX: a light disc behind a
+// dark glyph, dimmer while pressed. The touch layer is 1.25x the button,
+// like MeloNX where the touch view is 1.25x, so the whole disc is tappable.
 @Composable
 fun MeloButton(
     def: MeloButtonDef,
@@ -313,6 +306,9 @@ fun MeloButton(
     // The stored offset is in dp (MeloNX points); IntOffset takes pixels
     val density = LocalDensity.current
 
+    // Layout footprint is the 1.0x button size; the touch + visual layer
+    // inside is 1.25x and centred, so the whole disc is tappable without
+    // changing the spacing (MeloNX: layout frame 1.0x, touch view 1.25x).
     Box(
         modifier = modifier
             .size(sizeW.dp, sizeH.dp)
@@ -322,102 +318,86 @@ fun MeloButton(
                     with(density) { off.x.dp.toPx().toInt() },
                     with(density) { off.y.dp.toPx().toInt() }
                 )
-            }
-            .alpha(if (isHidden) 0f else 1f)
-            .onGloballyPositioned { coords ->
-                positionInRoot = coords.positionInRoot()
-                boundsInRoot = coords.boundsInRoot()
-                router.register(
-                    id = def.id,
-                    bounds = boundsInRoot,
-                    isCircular = isCircular,
-                    acceptsSlide = acceptsSlide,
-                    onPress = { handlePress() },
-                    onRelease = { handleRelease() }
-                )
-            }
-            .pointerInput(def.id, enabled, slideEnabled, isToggle, dpadAsStick) {
-                if (!enabled) return@pointerInput
-                awaitPointerEventScope {
-                    while (true) {
-                        val event = awaitPointerEvent()
-                        when (event.type) {
-                            PointerEventType.Press -> {
-                                val change = event.changes.firstOrNull { it.pressed } ?: continue
-                                // Circular hit-test: taps in the corners do not count
-                                if (isCircular) {
-                                    val nx = (change.position.x - size.width / 2f) / (size.width / 2f)
-                                    val ny = (change.position.y - size.height / 2f) / (size.height / 2f)
-                                    if (hypot(nx, ny) > 1f) continue
-                                }
-                                change.consume()
-                                router.press(change.id, def.id)
-                            }
-                            PointerEventType.Move -> {
-                                for (change in event.changes) {
-                                    if (!change.pressed) continue
-                                    if (!router.owns(change.id)) continue
-                                    val rootPos = positionInRoot + change.position
-                                    router.move(change.id, rootPos, slideEnabled)
-                                    change.consume()
-                                }
-                            }
-                            PointerEventType.Release -> {
-                                for (change in event.changes) {
-                                    if (!router.owns(change.id)) continue
-                                    router.release(change.id)
-                                    change.consume()
-                                }
-                            }
-                            else -> {}
-                        }
-                    }
-                }
             },
         contentAlignment = Alignment.Center
     ) {
-        // Background disc / glyph, 1.25x the button size. Light disc, dark
-        // glyph — the reference buttons are near-white.
-        val disc = Color.White.copy(alpha = 0.9f)
-        when {
-            def.trigger -> {
-                Box(
-                    Modifier
-                        .size((sizeW * 1.25f).dp, (sizeH * 1.25f).dp)
-                        .background(disc, RoundedCornerShape(8.dp))
-                )
-            }
-            def.kind == MeloButtonKind.StickPress -> {
-                Box(
-                    Modifier.size((sizeW * 1.25f).dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Box(
-                        Modifier
-                            .size((sizeW * 1.25f).dp)
-                            .border(2.dp, disc, CircleShape)
-                    )
-                    Box(
-                        Modifier
-                            .size((sizeW * 0.42f).dp)
-                            .background(disc, CircleShape)
+        Box(
+            Modifier
+                .size((sizeW * 1.25f).dp, (sizeH * 1.25f).dp)
+                .alpha(if (isHidden) 0f else 1f)
+                .onGloballyPositioned { coords ->
+                    positionInRoot = coords.positionInRoot()
+                    boundsInRoot = coords.boundsInRoot()
+                    router.register(
+                        id = def.id,
+                        bounds = boundsInRoot,
+                        isCircular = isCircular,
+                        acceptsSlide = acceptsSlide,
+                        onPress = { handlePress() },
+                        onRelease = { handleRelease() }
                     )
                 }
-            }
-            else -> {
-                Box(
-                    Modifier
-                        .size((sizeW * 1.25f).dp, (sizeH * 1.25f).dp)
-                        .background(disc, CircleShape)
-                )
-            }
-        }
-        // Glyph, dimmer while pressed
-        Box(
-            Modifier.alpha(if (isPressed) 0.6f else 0.8f),
+                .pointerInput(def.id, enabled, slideEnabled, isToggle, dpadAsStick) {
+                    if (!enabled) return@pointerInput
+                    awaitPointerEventScope {
+                        while (true) {
+                            val event = awaitPointerEvent()
+                            when (event.type) {
+                                PointerEventType.Press -> {
+                                    val change = event.changes.firstOrNull { it.pressed } ?: continue
+                                    // Circular hit-test: taps in the corners do not count
+                                    if (isCircular) {
+                                        val nx = (change.position.x - size.width / 2f) / (size.width / 2f)
+                                        val ny = (change.position.y - size.height / 2f) / (size.height / 2f)
+                                        if (hypot(nx, ny) > 1f) continue
+                                    }
+                                    change.consume()
+                                    router.press(change.id, def.id)
+                                }
+                                PointerEventType.Move -> {
+                                    for (change in event.changes) {
+                                        if (!change.pressed) continue
+                                        if (!router.owns(change.id)) continue
+                                        val rootPos = positionInRoot + change.position
+                                        router.move(change.id, rootPos, slideEnabled)
+                                        change.consume()
+                                    }
+                                }
+                                PointerEventType.Release -> {
+                                    for (change in event.changes) {
+                                        if (!router.owns(change.id)) continue
+                                        router.release(change.id)
+                                        change.consume()
+                                    }
+                                }
+                                else -> {}
+                            }
+                        }
+                    }
+                },
             contentAlignment = Alignment.Center
         ) {
-            MeloButtonIcon(def, if (def.trigger) sizeH else sizeW)
+            // Disc, light like the reference. Stick-press is a ring only;
+            // the dot comes from the glyph below.
+            val disc = Color.White.copy(alpha = 0.9f)
+            when {
+                def.trigger -> {
+                    Box(Modifier.fillMaxSize().background(disc, RoundedCornerShape(8.dp)))
+                }
+                def.kind == MeloButtonKind.StickPress -> {
+                    Box(Modifier.fillMaxSize().border(2.dp, disc, CircleShape))
+                }
+                else -> {
+                    Box(Modifier.fillMaxSize().background(disc, CircleShape))
+                }
+            }
+            // Glyph, dimmer while pressed
+            Box(
+                Modifier.alpha(if (isPressed) 0.6f else 0.8f),
+                contentAlignment = Alignment.Center
+            ) {
+                MeloButtonIcon(def, if (def.trigger) sizeH else sizeW)
+            }
         }
     }
 }
