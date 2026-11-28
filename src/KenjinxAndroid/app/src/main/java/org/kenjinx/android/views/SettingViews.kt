@@ -1828,12 +1828,13 @@ class SettingViews {
             // --- Default controller layout editor ---
             if (showMeloEditor.value) {
                 val context = LocalContext.current
+                val initialLayout = remember { MeloLayoutStore.load(context, null) }
                 Dialog(
                     onDismissRequest = { showMeloEditor.value = false },
                     properties = DialogProperties(usePlatformDefaultWidth = false)
                 ) {
                     MeloLayoutEditor(
-                        initialLayout = MeloLayoutStore.load(context, null),
+                        initialLayout = initialLayout,
                         gameId = null,
                         gameName = null,
                         globalScale = meloControllerScale.value,

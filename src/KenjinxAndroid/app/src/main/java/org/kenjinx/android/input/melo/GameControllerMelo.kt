@@ -3,8 +3,10 @@ package org.kenjinx.android.input.melo
 import android.app.Activity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import org.kenjinx.android.IGameController
 import org.kenjinx.android.KenjinxNative
@@ -65,10 +67,18 @@ class GameControllerMelo(var activity: Activity) : IGameController {
 
             val qs = QuickSettings(viewModel.activity)
             val gameId = viewModel.loadGameModel.value?.titleId
-            val layout = MeloLayoutStore.load(context, gameId)
+            var layout by remember(gameId) { mutableStateOf(MeloLayoutStore.load(context, gameId)) }
             val router = remember { MeloTouchRouter() }
             val dpadPoint = remember(controller) {
                 MeloDpadPoint(onStick = { x, y -> controller.setStick(false, x, y) })
+            }
+
+            // Reload the layout when the controller becomes visible, so
+            // edits saved from Settings apply without restarting the game.
+            LaunchedEffect(controller.isVisible) {
+                if (controller.isVisible) {
+                    layout = MeloLayoutStore.load(context, gameId)
+                }
             }
 
             if (!controller.isVisible) return

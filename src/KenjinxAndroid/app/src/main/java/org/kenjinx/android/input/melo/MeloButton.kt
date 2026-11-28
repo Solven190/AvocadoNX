@@ -6,6 +6,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -207,11 +208,11 @@ private fun MeloButtonIcon(def: MeloButtonDef, sizeDp: Float) {
         MeloButtonKind.Trigger -> {
             BasicText(
                 text = def.label,
-                style = TextStyle(color = dark, fontSize = (sizeDp * 0.3f).sp, fontWeight = FontWeight.Bold)
+                style = TextStyle(color = dark, fontSize = (sizeDp * 0.45f).sp, fontWeight = FontWeight.Bold)
             )
         }
         MeloButtonKind.StickPress -> {
-            // Ring comes from the disc layer; the glyph is only the dot
+            // Disc is filled; the glyph is only the dot
             Box(
                 Modifier
                     .size((sizeDp * 0.24f).dp)
@@ -309,9 +310,10 @@ fun MeloButton(
     // Layout footprint is the 1.0x button size; the touch + visual layer
     // inside is 1.25x and centred, so the whole disc is tappable without
     // changing the spacing (MeloNX: layout frame 1.0x, touch view 1.25x).
+    // requiredSize keeps the natural size inside tight parents.
     Box(
         modifier = modifier
-            .size(sizeW.dp, sizeH.dp)
+            .requiredSize(sizeW.dp, sizeH.dp)
             .offset {
                 val off = layout?.offset ?: MeloOffset()
                 androidx.compose.ui.unit.IntOffset(
@@ -323,7 +325,7 @@ fun MeloButton(
     ) {
         Box(
             Modifier
-                .size((sizeW * 1.25f).dp, (sizeH * 1.25f).dp)
+                .requiredSize((sizeW * 1.25f).dp, (sizeH * 1.25f).dp)
                 .alpha(if (isHidden) 0f else 1f)
                 .onGloballyPositioned { coords ->
                     positionInRoot = coords.positionInRoot()
@@ -377,18 +379,20 @@ fun MeloButton(
                 },
             contentAlignment = Alignment.Center
         ) {
-            // Disc, light like the reference. Stick-press is a ring only;
-            // the dot comes from the glyph below.
+            // Disc, light like the reference, with a dark outline like the
+            // reference buttons. Stick-press is a filled disc; the dot
+            // comes from the glyph below.
             val disc = Color.White.copy(alpha = 0.9f)
+            val outline = Color.Black.copy(alpha = 0.6f)
             when {
                 def.trigger -> {
-                    Box(Modifier.fillMaxSize().background(disc, RoundedCornerShape(8.dp)))
+                    Box(Modifier.fillMaxSize().background(disc, RoundedCornerShape(12.dp)).border(2.dp, outline, RoundedCornerShape(12.dp)))
                 }
                 def.kind == MeloButtonKind.StickPress -> {
-                    Box(Modifier.fillMaxSize().border(2.dp, disc, CircleShape))
+                    Box(Modifier.fillMaxSize().background(disc, CircleShape).border(2.dp, outline, CircleShape))
                 }
                 else -> {
-                    Box(Modifier.fillMaxSize().background(disc, CircleShape))
+                    Box(Modifier.fillMaxSize().background(disc, CircleShape).border(2.dp, outline, CircleShape))
                 }
             }
             // Glyph, dimmer while pressed
