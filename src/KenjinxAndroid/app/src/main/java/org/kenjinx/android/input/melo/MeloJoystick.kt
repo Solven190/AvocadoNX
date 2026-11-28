@@ -170,7 +170,7 @@ fun MeloJoystick(
             Modifier
                 .fillMaxSize()
                 .alpha(backgroundAlpha.value)
-                .background(Color.Gray.copy(alpha = 0.4f), CircleShape)
+                .background(Color.White.copy(alpha = 0.3f), CircleShape)
         )
         // Knob ring
         Box(
@@ -181,7 +181,7 @@ fun MeloJoystick(
                 }
                 .size(knobDp * 1.25f)
                 .scale(ringScale.value)
-                .background(Color.Gray.copy(alpha = 0.3f), CircleShape)
+                .background(Color.White.copy(alpha = 0.4f), CircleShape)
         )
         // Knob
         Box(
@@ -193,7 +193,7 @@ fun MeloJoystick(
                 .size(knobDp)
                 .scale(knobScale.value)
                 .shadow(4.dp, CircleShape)
-                .background(Color.White.copy(alpha = 0.5f), CircleShape)
+                .background(Color.White.copy(alpha = 0.75f), CircleShape)
         )
     }
 }

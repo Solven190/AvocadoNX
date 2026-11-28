@@ -27,6 +27,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -153,27 +154,29 @@ class MeloDpadPoint(
     }
 }
 
-// The glyph drawn on a button
+// The glyph drawn on a button. Matches the MeloNX reference: a light disc
+// behind a dark glyph (the reference buttons are near-white with dark
+// letters and triangles, not dark discs with white glyphs).
 @Composable
 private fun MeloButtonIcon(def: MeloButtonDef, sizeDp: Float) {
-    val white = Color.White
+    val dark = Color.Black.copy(alpha = 0.85f)
     when (def.kind) {
         MeloButtonKind.Letter -> {
             BasicText(
                 text = def.label,
-                style = TextStyle(color = white, fontSize = (sizeDp * 0.52f).sp, fontWeight = FontWeight.Bold)
+                style = TextStyle(color = dark, fontSize = (sizeDp * 0.52f).sp, fontWeight = FontWeight.Bold)
             )
         }
         MeloButtonKind.Minus -> {
             BasicText(
                 text = def.label,
-                style = TextStyle(color = white, fontSize = (sizeDp * 0.62f).sp, fontWeight = FontWeight.Bold)
+                style = TextStyle(color = dark, fontSize = (sizeDp * 0.62f).sp, fontWeight = FontWeight.Bold)
             )
         }
         MeloButtonKind.Plus -> {
             BasicText(
                 text = def.label,
-                style = TextStyle(color = white, fontSize = (sizeDp * 0.62f).sp, fontWeight = FontWeight.Bold)
+                style = TextStyle(color = dark, fontSize = (sizeDp * 0.62f).sp, fontWeight = FontWeight.Bold)
             )
         }
         MeloButtonKind.Dpad -> {
@@ -197,21 +200,14 @@ private fun MeloButtonIcon(def: MeloButtonDef, sizeDp: Float) {
                         null -> {}
                     }
                 }
-                drawPath(path, white)
+                drawPath(path, dark)
             }
         }
         MeloButtonKind.Trigger -> {
-            Box(
-                Modifier
-                    .size((sizeDp * 0.72f).dp, (sizeDp * 0.42f).dp)
-                    .border(1.5.dp, white, RoundedCornerShape(4.dp)),
-                contentAlignment = Alignment.Center
-            ) {
-                BasicText(
-                    text = def.label,
-                    style = TextStyle(color = white, fontSize = (sizeDp * 0.3f).sp, fontWeight = FontWeight.Bold)
-                )
-            }
+            BasicText(
+                text = def.label,
+                style = TextStyle(color = dark, fontSize = (sizeDp * 0.3f).sp, fontWeight = FontWeight.Bold)
+            )
         }
         MeloButtonKind.StickPress -> {
             Box(
@@ -221,12 +217,12 @@ private fun MeloButtonIcon(def: MeloButtonDef, sizeDp: Float) {
                 Box(
                     Modifier
                         .size((sizeDp * 0.66f).dp)
-                        .border(2.dp, white, CircleShape)
+                        .border(2.dp, Color.White.copy(alpha = 0.9f), CircleShape)
                 )
                 Box(
                     Modifier
                         .size((sizeDp * 0.24f).dp)
-                        .background(white, CircleShape)
+                        .background(dark, CircleShape)
                 )
             }
         }
@@ -314,6 +310,8 @@ fun MeloButton(
 
     val isCircular = !def.trigger
     val acceptsSlide = slideEnabled && !isToggle
+    // The stored offset is in dp (MeloNX points); IntOffset takes pixels
+    val density = LocalDensity.current
 
     Box(
         modifier = modifier
@@ -321,8 +319,8 @@ fun MeloButton(
             .offset {
                 val off = layout?.offset ?: MeloOffset()
                 androidx.compose.ui.unit.IntOffset(
-                    off.x.toInt(),
-                    off.y.toInt()
+                    with(density) { off.x.dp.toPx().toInt() },
+                    with(density) { off.y.dp.toPx().toInt() }
                 )
             }
             .alpha(if (isHidden) 0f else 1f)
@@ -378,13 +376,15 @@ fun MeloButton(
             },
         contentAlignment = Alignment.Center
     ) {
-        // Background disc / glyph, 1.25x the button size
+        // Background disc / glyph, 1.25x the button size. Light disc, dark
+        // glyph — the reference buttons are near-white.
+        val disc = Color.White.copy(alpha = 0.9f)
         when {
             def.trigger -> {
                 Box(
                     Modifier
                         .size((sizeW * 1.25f).dp, (sizeH * 1.25f).dp)
-                        .background(Color.Gray.copy(alpha = 0.4f), RoundedCornerShape(8.dp))
+                        .background(disc, RoundedCornerShape(8.dp))
                 )
             }
             def.kind == MeloButtonKind.StickPress -> {
@@ -395,12 +395,12 @@ fun MeloButton(
                     Box(
                         Modifier
                             .size((sizeW * 1.25f).dp)
-                            .border(2.dp, Color.Gray.copy(alpha = 0.4f), CircleShape)
+                            .border(2.dp, disc, CircleShape)
                     )
                     Box(
                         Modifier
                             .size((sizeW * 0.42f).dp)
-                            .background(Color.Gray.copy(alpha = 0.4f), CircleShape)
+                            .background(disc, CircleShape)
                     )
                 }
             }
@@ -408,7 +408,7 @@ fun MeloButton(
                 Box(
                     Modifier
                         .size((sizeW * 1.25f).dp, (sizeH * 1.25f).dp)
-                        .background(Color.Gray.copy(alpha = 0.4f), CircleShape)
+                        .background(disc, CircleShape)
                 )
             }
         }

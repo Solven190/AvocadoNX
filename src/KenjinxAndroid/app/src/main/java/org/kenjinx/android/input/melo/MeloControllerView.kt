@@ -5,15 +5,14 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -25,6 +24,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,15 +34,15 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import android.content.res.Configuration
 
 // Selection ring drawn around an element in edit mode
 @Composable
@@ -74,6 +74,64 @@ private fun MeloSelectionRing(
     }
 }
 
+// One pointerInput that decides tap vs drag on its own: a tap selects, a
+// drag (past touch slop) moves. A single detector avoids the two-detector
+// race between a tap handler and a drag handler on the same element.
+// The callbacks are read through rememberUpdatedState so the detector
+// (keyed on Unit, never restarted) always calls the latest one.
+@Composable
+private fun Modifier.meloEditGesture(
+    onTap: () -> Unit,
+    onDragStart: () -> Unit,
+    onDrag: (Offset) -> Unit,
+    onDragEnd: (Offset) -> Unit
+): Modifier {
+    val latestOnTap by rememberUpdatedState(onTap)
+    val latestOnDragStart by rememberUpdatedState(onDragStart)
+    val latestOnDrag by rememberUpdatedState(onDrag)
+    val latestOnDragEnd by rememberUpdatedState(onDragEnd)
+    return pointerInput(Unit) {
+        awaitPointerEventScope {
+            while (true) {
+                val down = awaitFirstDown()
+                down.consume()
+                var totalDrag = Offset.Zero
+                var dragging = false
+                val slop = viewConfiguration.touchSlop
+                var done = false
+                while (!done) {
+                    val event = awaitPointerEvent()
+                    val change = event.changes.firstOrNull { it.id == down.id } ?: continue
+                    when (event.type) {
+                        PointerEventType.Move -> {
+                            val delta = change.position - change.previousPosition
+                            totalDrag += delta
+                            if (!dragging && totalDrag.getDistance() > slop) {
+                                dragging = true
+                                latestOnDragStart()
+                            }
+                            if (dragging) {
+                                change.consume()
+                                latestOnDrag(delta)
+                            }
+                        }
+                        PointerEventType.Release -> {
+                            change.consume()
+                            done = true
+                            if (dragging) latestOnDragEnd(totalDrag) else latestOnTap()
+                        }
+                        PointerEventType.Cancel -> {
+                            done = true
+                            if (dragging) latestOnDragEnd(totalDrag)
+                        }
+                        else -> {}
+                    }
+                }
+            }
+        }
+    }
+}
+
 // Edit-mode wrapper for a button: tap to select, drag to move. The button
 // itself renders disabled (no game input) underneath.
 @Composable
@@ -92,25 +150,18 @@ private fun MeloEditableButton(
             .offset { IntOffset(dragOffset.x.toInt(), dragOffset.y.toInt()) }
             .scale(if (isSelected) 1.06f else 1f)
             .alpha(if (layout?.hidden == true) 0.35f else 1f)
-            .pointerInput(def.id) {
-                detectTapGestures(onTap = {
+            .meloEditGesture(
+                onTap = {
                     onSelect()
                     MeloHaptics.light(context)
-                })
-            }
-            .pointerInput(def.id) {
-                detectDragGestures(
-                    onDragStart = { onSelect() },
-                    onDrag = { _, dragAmount ->
-                        dragOffset += dragAmount
-                    },
-                    onDragEnd = {
-                        onMove(dragOffset)
-                        dragOffset = Offset.Zero
-                    },
-                    onDragCancel = { dragOffset = Offset.Zero }
-                )
-            },
+                },
+                onDragStart = { onSelect() },
+                onDrag = { dragAmount -> dragOffset += dragAmount },
+                onDragEnd = { total ->
+                    onMove(total)
+                    dragOffset = Offset.Zero
+                }
+            ),
         contentAlignment = Alignment.Center
     ) {
         MeloSelectionRing(
@@ -135,6 +186,7 @@ private fun MeloEditableStick(
     onMove: (Offset) -> Unit
 ) {
     val context = LocalContext.current
+    val density = LocalDensity.current
     var dragOffset by remember(isRight) { mutableStateOf(Offset.Zero) }
     val frameDp = 160f * globalScale * layout.scale
     Box(
@@ -143,31 +195,24 @@ private fun MeloEditableStick(
             .offset {
                 val base = layout.offset
                 IntOffset(
-                    (base.x + dragOffset.x).toInt(),
-                    (base.y + dragOffset.y).toInt()
+                    with(density) { base.x.dp.toPx().toInt() } + dragOffset.x.toInt(),
+                    with(density) { base.y.dp.toPx().toInt() } + dragOffset.y.toInt()
                 )
             }
             .scale(if (isSelected) 1.04f else 1f)
             .alpha(if (layout.hidden) 0.35f else 1f)
-            .pointerInput(isRight) {
-                detectTapGestures(onTap = {
+            .meloEditGesture(
+                onTap = {
                     onSelect()
                     MeloHaptics.light(context)
-                })
-            }
-            .pointerInput(isRight) {
-                detectDragGestures(
-                    onDragStart = { onSelect() },
-                    onDrag = { _, dragAmount ->
-                        dragOffset += dragAmount
-                    },
-                    onDragEnd = {
-                        onMove(dragOffset)
-                        dragOffset = Offset.Zero
-                    },
-                    onDragCancel = { dragOffset = Offset.Zero }
-                )
-            },
+                },
+                onDragStart = { onSelect() },
+                onDrag = { dragAmount -> dragOffset += dragAmount },
+                onDragEnd = { total ->
+                    onMove(total)
+                    dragOffset = Offset.Zero
+                }
+            ),
         contentAlignment = Alignment.Center
     ) {
         MeloSelectionRing(
@@ -208,10 +253,13 @@ private fun MeloEditableStick(
     }
 }
 
-// The on-screen controller overlay: portrait bottom-cluster and landscape
-// split-cluster layouts, with the D-pad / ABXY clusters overlaid on the
-// sticks and fading out while a stick is in use. In edit mode the elements
-// render disabled and can be tapped to select and dragged to move.
+// The on-screen controller overlay. Structure follows the MeloNX
+// ControllerView exactly: a bottom-anchored stack (Spacer on top, 16dp
+// padding) with a portrait two-column layout and a landscape split-cluster
+// layout, the D-pad / ABXY clusters overlaid on the sticks and fading out
+// while a stick is in use. Orientation comes from the real layout size
+// (BoxWithConstraints), not the configuration flag, because the activity
+// handles configuration changes itself and the flag can go stale.
 @Composable
 fun MeloControllerView(
     modifier: Modifier = Modifier,
@@ -235,236 +283,265 @@ fun MeloControllerView(
     onButtonMoved: (String, Offset) -> Unit = { _, _ -> },
     onJoystickMoved: (String, Offset) -> Unit = { _, _ -> }
 ) {
-    val configuration = LocalConfiguration.current
-    val isPortrait = configuration.orientation == Configuration.ORIENTATION_PORTRAIT
-    var leftStickActive by remember { mutableStateOf(false) }
-    var rightStickActive by remember { mutableStateOf(false) }
+    BoxWithConstraints(
+        modifier = modifier
+            .fillMaxSize()
+            .alpha(opacity)
+    ) {
+        val isPortrait = maxHeight > maxWidth
+        var leftStickActive by remember { mutableStateOf(false) }
+        var rightStickActive by remember { mutableStateOf(false) }
 
-    val leftStickLayout = layout.joysticks["leftJoystick"] ?: MeloJoystickLayout()
-    val rightStickLayout = layout.joysticks["rightJoystick"] ?: MeloJoystickLayout()
+        val leftStickLayout = layout.joysticks["leftJoystick"] ?: MeloJoystickLayout()
+        val rightStickLayout = layout.joysticks["rightJoystick"] ?: MeloJoystickLayout()
 
-    fun buttonLayout(id: String): MeloButtonLayout? = layout.buttons[id]
+        fun buttonLayout(id: String): MeloButtonLayout? = layout.buttons[id]
 
-    @Composable
-    fun button(def: MeloButtonDef, enabled: Boolean = true) {
-        if (isEditing) {
-            MeloEditableButton(
-                def = def,
-                layout = buttonLayout(def.id),
-                isSelected = selectedButton == def.id,
-                onSelect = {
-                    onSelectButton(if (selectedButton == def.id) null else def.id)
-                    onSelectJoystick(null)
-                },
-                onMove = { drag -> onButtonMoved(def.id, drag) }
-            ) {
+        @Composable
+        fun button(def: MeloButtonDef, enabled: Boolean = true) {
+            if (isEditing) {
+                MeloEditableButton(
+                    def = def,
+                    layout = buttonLayout(def.id),
+                    isSelected = selectedButton == def.id,
+                    onSelect = {
+                        onSelectButton(if (selectedButton == def.id) null else def.id)
+                        onSelectJoystick(null)
+                    },
+                    onMove = { drag -> onButtonMoved(def.id, drag) }
+                ) {
+                    MeloButton(
+                        def = def,
+                        layout = buttonLayout(def.id),
+                        globalScale = globalScale,
+                        enabled = false,
+                        slideEnabled = false,
+                        dpadAsStick = false,
+                        dpadPoint = dpadPoint,
+                        router = router,
+                        onPress = {},
+                        onRelease = {},
+                        onHapticSoft = {}
+                    )
+                }
+            } else {
                 MeloButton(
                     def = def,
                     layout = buttonLayout(def.id),
                     globalScale = globalScale,
-                    enabled = false,
-                    slideEnabled = false,
-                    dpadAsStick = false,
+                    enabled = enabled,
+                    slideEnabled = slideEnabled,
+                    dpadAsStick = dpadAsStick,
                     dpadPoint = dpadPoint,
                     router = router,
-                    onPress = {},
-                    onRelease = {},
-                    onHapticSoft = {}
+                    onPress = onButtonPress,
+                    onRelease = onButtonRelease,
+                    onHapticSoft = onHapticSoft
                 )
             }
-        } else {
-            MeloButton(
-                def = def,
-                layout = buttonLayout(def.id),
-                globalScale = globalScale,
-                enabled = enabled,
-                slideEnabled = slideEnabled,
-                dpadAsStick = dpadAsStick,
-                dpadPoint = dpadPoint,
-                router = router,
-                onPress = onButtonPress,
-                onRelease = onButtonRelease,
-                onHapticSoft = onHapticSoft
-            )
         }
-    }
 
-    @Composable
-    fun shoulderRow(left: Boolean) {
-        Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-            if (left) {
-                button(MeloButtonById.getValue("leftShoulder"))
-                button(MeloButtonById.getValue("leftTrigger"))
-            } else {
-                button(MeloButtonById.getValue("rightShoulder"))
-                button(MeloButtonById.getValue("rightTrigger"))
-            }
-        }
-    }
-
-    @Composable
-    fun dpadCluster() {
-        val hidden = !isEditing && leftStickActive && leftStickLayout.hide
-        val targetAlpha = if (hidden) 0f else 1f
-        val alpha by animateFloatAsState(targetValue = targetAlpha, animationSpec = tween(200), label = "dpadFade")
-        Box(
-            Modifier
-                .size((145f * globalScale).dp)
-                .alpha(alpha),
-            contentAlignment = Alignment.Center
-        ) {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(7.dp)
-            ) {
-                button(MeloButtonById.getValue("dPadUp"), enabled = !hidden)
-                Row(horizontalArrangement = Arrangement.spacedBy(22.dp)) {
-                    button(MeloButtonById.getValue("dPadLeft"), enabled = !hidden)
-                    Spacer(Modifier.width(22.dp))
-                    button(MeloButtonById.getValue("dPadRight"), enabled = !hidden)
+        @Composable
+        fun shoulderRow(left: Boolean) {
+            Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+                if (left) {
+                    button(MeloButtonById.getValue("leftTrigger"))
+                    button(MeloButtonById.getValue("leftShoulder"))
+                } else {
+                    button(MeloButtonById.getValue("rightShoulder"))
+                    button(MeloButtonById.getValue("rightTrigger"))
                 }
-                button(MeloButtonById.getValue("dPadDown"), enabled = !hidden)
             }
         }
-    }
 
-    @Composable
-    fun abxyCluster() {
-        val hidden = !isEditing && rightStickActive && rightStickLayout.hide
-        val targetAlpha = if (hidden) 0f else 1f
-        val alpha by animateFloatAsState(targetValue = targetAlpha, animationSpec = tween(200), label = "abxyFade")
-        Box(
-            Modifier
-                .size((145f * globalScale).dp)
-                .alpha(alpha),
-            contentAlignment = Alignment.Center
-        ) {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(7.dp)
+        @Composable
+        fun dpadCluster() {
+            val hidden = !isEditing && leftStickActive && leftStickLayout.hide
+            val targetAlpha = if (hidden) 0f else 1f
+            val alpha by animateFloatAsState(targetValue = targetAlpha, animationSpec = tween(200), label = "dpadFade")
+            Box(
+                Modifier
+                    .size((145f * globalScale).dp)
+                    .alpha(alpha),
+                contentAlignment = Alignment.Center
             ) {
-                button(MeloButtonById.getValue("X"), enabled = !hidden)
-                Row(horizontalArrangement = Arrangement.spacedBy(22.dp)) {
-                    button(MeloButtonById.getValue("Y"), enabled = !hidden)
-                    Spacer(Modifier.width(22.dp))
-                    button(MeloButtonById.getValue("A"), enabled = !hidden)
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(7.dp)
+                ) {
+                    button(MeloButtonById.getValue("dPadUp"), enabled = !hidden)
+                    Row(horizontalArrangement = Arrangement.spacedBy(22.dp)) {
+                        button(MeloButtonById.getValue("dPadLeft"), enabled = !hidden)
+                        Spacer(Modifier.width(22.dp))
+                        button(MeloButtonById.getValue("dPadRight"), enabled = !hidden)
+                    }
+                    button(MeloButtonById.getValue("dPadDown"), enabled = !hidden)
                 }
-                button(MeloButtonById.getValue("B"), enabled = !hidden)
             }
         }
-    }
 
-    @Composable
-    fun stickCluster(isRight: Boolean) {
-        val stickLayout = if (isRight) rightStickLayout else leftStickLayout
-        val stickId = if (isRight) "rightJoystick" else "leftJoystick"
-        val frameDp = 160f * globalScale * stickLayout.scale
-        Box(
-            Modifier
-                .size(frameDp.dp)
-                .offset {
-                    IntOffset(stickLayout.offset.x.toInt(), stickLayout.offset.y.toInt())
-                },
-            contentAlignment = Alignment.Center
-        ) {
-            if (isEditing) {
-                MeloEditableStick(
-                    isRight = isRight,
-                    layout = stickLayout,
-                    globalScale = globalScale,
-                    isSelected = selectedJoystick == stickId,
-                    onSelect = {
-                        onSelectJoystick(if (selectedJoystick == stickId) null else stickId)
-                        onSelectButton(null)
+        @Composable
+        fun abxyCluster() {
+            val hidden = !isEditing && rightStickActive && rightStickLayout.hide
+            val targetAlpha = if (hidden) 0f else 1f
+            val alpha by animateFloatAsState(targetValue = targetAlpha, animationSpec = tween(200), label = "abxyFade")
+            Box(
+                Modifier
+                    .size((145f * globalScale).dp)
+                    .alpha(alpha),
+                contentAlignment = Alignment.Center
+            ) {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(7.dp)
+                ) {
+                    button(MeloButtonById.getValue("X"), enabled = !hidden)
+                    Row(horizontalArrangement = Arrangement.spacedBy(22.dp)) {
+                        button(MeloButtonById.getValue("Y"), enabled = !hidden)
+                        Spacer(Modifier.width(22.dp))
+                        button(MeloButtonById.getValue("A"), enabled = !hidden)
+                    }
+                    button(MeloButtonById.getValue("B"), enabled = !hidden)
+                }
+            }
+        }
+
+        @Composable
+        fun stickCluster(isRight: Boolean) {
+            val stickLayout = if (isRight) rightStickLayout else leftStickLayout
+            val stickId = if (isRight) "rightJoystick" else "leftJoystick"
+            val frameDp = 160f * globalScale * stickLayout.scale
+            Box(
+                Modifier
+                    .size(frameDp.dp)
+                    .offset {
+                        IntOffset(
+                            stickLayout.offset.x.dp.toPx().toInt(),
+                            stickLayout.offset.y.dp.toPx().toInt()
+                        )
                     },
-                    onMove = { drag -> onJoystickMoved(stickId, drag) }
-                )
-            } else if (!stickLayout.hidden) {
-                MeloJoystick(
-                    modifier = Modifier.fillMaxSize(),
-                    alwaysShowBackground = stickLayout.background,
-                    onPositionChanged = { x, y -> onStickPosition(isRight, x, y) },
-                    onActiveChanged = { active ->
-                        if (isRight) rightStickActive = active else leftStickActive = active
-                    }
-                )
-            }
-            if (isRight) abxyCluster() else dpadCluster()
-        }
-    }
-
-    @Composable
-    fun minusPlusRow() {
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(60.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                if (stickButtons) button(MeloButtonById.getValue("leftStick"))
-                button(MeloButtonById.getValue("back"))
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                button(MeloButtonById.getValue("start"))
-                if (stickButtons) button(MeloButtonById.getValue("rightStick"))
-            }
-        }
-    }
-
-    Box(
-        modifier = modifier
-            .fillMaxSize()
-            .alpha(opacity),
-        contentAlignment = Alignment.BottomCenter
-    ) {
-        if (isPortrait) {
-            Column(
-                modifier = Modifier.padding(bottom = 16.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(20.dp)
+                contentAlignment = Alignment.Center
             ) {
-                Row(horizontalArrangement = Arrangement.spacedBy(30.dp)) {
-                    Column(verticalArrangement = Arrangement.spacedBy(15.dp)) {
-                        shoulderRow(left = true)
-                        stickCluster(isRight = false)
-                    }
-                    Column(verticalArrangement = Arrangement.spacedBy(15.dp)) {
-                        shoulderRow(left = false)
-                        stickCluster(isRight = true)
-                    }
+                if (isEditing) {
+                    MeloEditableStick(
+                        isRight = isRight,
+                        layout = stickLayout,
+                        globalScale = globalScale,
+                        isSelected = selectedJoystick == stickId,
+                        onSelect = {
+                            onSelectJoystick(if (selectedJoystick == stickId) null else stickId)
+                            onSelectButton(null)
+                        },
+                        onMove = { drag -> onJoystickMoved(stickId, drag) }
+                    )
+                } else if (!stickLayout.hidden) {
+                    MeloJoystick(
+                        modifier = Modifier.fillMaxSize(),
+                        alwaysShowBackground = stickLayout.background,
+                        onPositionChanged = { x, y -> onStickPosition(isRight, x, y) },
+                        onActiveChanged = { active ->
+                            if (isRight) rightStickActive = active else leftStickActive = active
+                        }
+                    )
                 }
-                minusPlusRow()
+                if (isRight) abxyCluster() else dpadCluster()
             }
-        } else {
+        }
+
+        @Composable
+        fun minusPlusRow() {
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
-                verticalAlignment = Alignment.Bottom
+                horizontalArrangement = Arrangement.spacedBy(60.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
-                    shoulderRow(left = true)
-                    stickCluster(isRight = false)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    if (stickButtons) {
+                        Box(Modifier.padding(16.dp)) {
+                            button(MeloButtonById.getValue("leftStick"))
+                        }
+                    }
+                    button(MeloButtonById.getValue("back"))
                 }
-                Spacer(Modifier.weight(1f))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    button(MeloButtonById.getValue("start"))
+                    if (stickButtons) {
+                        Box(Modifier.padding(16.dp)) {
+                            button(MeloButtonById.getValue("rightStick"))
+                        }
+                    }
+                }
+            }
+        }
+
+        @Composable
+        fun centerButtons() {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                if (stickButtons) {
+                    Row(
+                        modifier = Modifier.padding(top = 30.dp),
+                        horizontalArrangement = Arrangement.spacedBy(50.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Box(Modifier.padding(16.dp)) {
+                            button(MeloButtonById.getValue("leftStick"))
+                        }
+                        Box(Modifier.padding(16.dp)) {
+                            button(MeloButtonById.getValue("rightStick"))
+                        }
+                    }
+                }
+                Row(
+                    modifier = Modifier.padding(bottom = 20.dp),
+                    horizontalArrangement = Arrangement.spacedBy(50.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    button(MeloButtonById.getValue("back"))
+                    button(MeloButtonById.getValue("start"))
+                }
+            }
+        }
+
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Spacer(Modifier.weight(1f))
+            if (isPortrait) {
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(20.dp)
                 ) {
-                    if (stickButtons) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(50.dp)) {
-                            button(MeloButtonById.getValue("leftStick"))
-                            button(MeloButtonById.getValue("rightStick"))
+                    Row(horizontalArrangement = Arrangement.spacedBy(30.dp)) {
+                        Column(verticalArrangement = Arrangement.spacedBy(15.dp)) {
+                            shoulderRow(left = true)
+                            stickCluster(isRight = false)
+                        }
+                        Column(verticalArrangement = Arrangement.spacedBy(15.dp)) {
+                            shoulderRow(left = false)
+                            stickCluster(isRight = true)
                         }
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(50.dp)) {
-                        button(MeloButtonById.getValue("back"))
-                        button(MeloButtonById.getValue("start"))
-                    }
+                    minusPlusRow()
                 }
-                Spacer(Modifier.weight(1f))
-                Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
-                    shoulderRow(left = false)
-                    stickCluster(isRight = true)
+            } else {
+                Row(
+                    verticalAlignment = Alignment.Bottom
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
+                        shoulderRow(left = true)
+                        stickCluster(isRight = false)
+                    }
+                    Spacer(Modifier.weight(1f))
+                    centerButtons()
+                    Spacer(Modifier.weight(1f))
+                    Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
+                        shoulderRow(left = false)
+                        stickCluster(isRight = true)
+                    }
                 }
             }
         }

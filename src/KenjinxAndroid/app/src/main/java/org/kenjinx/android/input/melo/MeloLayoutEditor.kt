@@ -41,6 +41,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -87,6 +88,8 @@ fun MeloLayoutEditor(
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
+    // The drag delta arrives in pixels; the stored offset is in dp
+    val density = LocalDensity.current
     var layout by remember { mutableStateOf(initialLayout) }
     var selectedButton by remember { mutableStateOf<String?>(null) }
     var selectedJoystick by remember { mutableStateOf<String?>(null) }
@@ -170,12 +173,16 @@ fun MeloLayoutEditor(
             onSelectJoystick = { selectedJoystick = it },
             onButtonMoved = { id, drag ->
                 updateButton(id) { current ->
-                    current.copy(offset = MeloOffset(current.offset.x + drag.x, current.offset.y + drag.y))
+                    with(density) {
+                        current.copy(offset = MeloOffset(current.offset.x + drag.x.toDp().value, current.offset.y + drag.y.toDp().value))
+                    }
                 }
             },
             onJoystickMoved = { id, drag ->
                 updateJoystick(id) { current ->
-                    current.copy(offset = MeloOffset(current.offset.x + drag.x, current.offset.y + drag.y))
+                    with(density) {
+                        current.copy(offset = MeloOffset(current.offset.x + drag.x.toDp().value, current.offset.y + drag.y.toDp().value))
+                    }
                 }
             }
         )
