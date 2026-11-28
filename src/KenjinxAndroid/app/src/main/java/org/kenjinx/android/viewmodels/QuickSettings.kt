@@ -26,7 +26,7 @@ class QuickSettings(val activity: Activity) {
 
     // --- Virtual Controller Preset
     enum class VirtualControllerPreset {
-        Default, Layout2, Layout3, Layout4, Layout5, Layout6
+        Default, Layout2, Layout3, Layout4, Layout5, Layout6, Layout7
     }
 
     var virtualControllerPreset: VirtualControllerPreset
@@ -75,6 +75,13 @@ class QuickSettings(val activity: Activity) {
 
     // --- Controller Scale (0.5f..1.5f, Default 1.0f)
     var controllerScale: Float
+
+    // --- Default controller (MeloNX-style) settings
+    var meloControllerScale: Float
+    var meloControllerOpacity: Float
+    var meloStickButtons: Boolean
+    var meloButtonSlide: Boolean
+    var meloJoystickDpad: Boolean
 
     var enableStubLogs: Boolean
     var enableInfoLogs: Boolean
@@ -144,6 +151,13 @@ class QuickSettings(val activity: Activity) {
         // --- Reload: Controller Scale
         controllerScale = sharedPref.getFloat("controllerScale", 1.0f).coerceIn(0.5f, 1.5f)
 
+        // --- Reload: Default controller settings
+        meloControllerScale = sharedPref.getFloat("meloControllerScale", 1.0f).coerceIn(0.1f, 3.0f)
+        meloControllerOpacity = sharedPref.getFloat("meloControllerOpacity", 1.0f).coerceIn(0.05f, 1.0f)
+        meloStickButtons = sharedPref.getBoolean("meloStickButtons", false)
+        meloButtonSlide = sharedPref.getBoolean("meloButtonSlide", true)
+        meloJoystickDpad = sharedPref.getBoolean("meloJoystickDpad", false)
+
         enableStubLogs = sharedPref.getBoolean("enableStubLogs", false)
         enableInfoLogs = sharedPref.getBoolean("enableInfoLogs", true)
         enableWarningLogs = sharedPref.getBoolean("enableWarningLogs", true)
@@ -205,6 +219,13 @@ class QuickSettings(val activity: Activity) {
 
             // --- Save Controller Scale
             putFloat("controllerScale", controllerScale.coerceIn(0.5f, 1.5f))
+
+            // --- Save Default controller settings
+            putFloat("meloControllerScale", meloControllerScale.coerceIn(0.1f, 3.0f))
+            putFloat("meloControllerOpacity", meloControllerOpacity.coerceIn(0.05f, 1.0f))
+            putBoolean("meloStickButtons", meloStickButtons)
+            putBoolean("meloButtonSlide", meloButtonSlide)
+            putBoolean("meloJoystickDpad", meloJoystickDpad)
 
             putBoolean("enableStubLogs", enableStubLogs)
             putBoolean("enableInfoLogs", enableInfoLogs)

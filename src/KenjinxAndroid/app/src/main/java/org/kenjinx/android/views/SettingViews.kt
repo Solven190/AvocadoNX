@@ -134,6 +134,8 @@ import org.kenjinx.android.widgets.SimpleAlertDialog
 
 // >>> QuickSettings + OrientationPreference
 import org.kenjinx.android.viewmodels.QuickSettings
+import org.kenjinx.android.input.melo.MeloLayoutEditor
+import org.kenjinx.android.input.melo.MeloLayoutStore
 import org.kenjinx.android.viewmodels.QuickSettings.OrientationPreference
 import org.kenjinx.android.viewmodels.QuickSettings.OverlayMenuPosition // ← NEU
 
@@ -199,6 +201,23 @@ class SettingViews {
             // --- Controller Scale (0.5 .. 1.5), loaded directly from QuickSettings
             val controllerScale = remember {
                 mutableFloatStateOf(QuickSettings(mainViewModel.activity).controllerScale)
+            }
+
+            // --- Default controller settings, loaded directly from QuickSettings
+            val meloControllerScale = remember {
+                mutableFloatStateOf(QuickSettings(mainViewModel.activity).meloControllerScale)
+            }
+            val meloControllerOpacity = remember {
+                mutableFloatStateOf(QuickSettings(mainViewModel.activity).meloControllerOpacity)
+            }
+            val meloStickButtons = remember {
+                mutableStateOf(QuickSettings(mainViewModel.activity).meloStickButtons)
+            }
+            val meloButtonSlide = remember {
+                mutableStateOf(QuickSettings(mainViewModel.activity).meloButtonSlide)
+            }
+            val meloJoystickDpad = remember {
+                mutableStateOf(QuickSettings(mainViewModel.activity).meloJoystickDpad)
             }
 
             val enableStubLogs = remember { mutableStateOf(true) }
@@ -522,7 +541,9 @@ class SettingViews {
                             3 -> InputTab(
                                 useVirtualController, useSwitchLayout, vcPreset,
                                 controllerScale, controllerStickSensitivity, enableDocked,
-                                enableMotion, mainViewModel, searchQuery
+                                enableMotion, mainViewModel, searchQuery,
+                                meloControllerScale, meloControllerOpacity, meloStickButtons,
+                                meloButtonSlide, meloJoystickDpad
                             )
                             4 -> UserInterfaceTab(
                                 orientationPref, overlayMenuPosition, overlayOpacity,
@@ -1616,8 +1637,25 @@ class SettingViews {
             enableDocked: MutableState<Boolean>,
             enableMotion: MutableState<Boolean>,
             mainViewModel: MainViewModel,
-            searchQuery: String
+            searchQuery: String,
+            meloControllerScale: MutableState<Float>,
+            meloControllerOpacity: MutableState<Float>,
+            meloStickButtons: MutableState<Boolean>,
+            meloButtonSlide: MutableState<Boolean>,
+            meloJoystickDpad: MutableState<Boolean>
         ) {
+            val showMeloEditor = remember { mutableStateOf(false) }
+
+            fun persistMeloSettings() {
+                val qs = QuickSettings(mainViewModel.activity)
+                qs.meloControllerScale = meloControllerScale.value
+                qs.meloControllerOpacity = meloControllerOpacity.value
+                qs.meloStickButtons = meloStickButtons.value
+                qs.meloButtonSlide = meloButtonSlide.value
+                qs.meloJoystickDpad = meloJoystickDpad.value
+                qs.save()
+            }
+
             SettingsCard(title = stringResource(R.string.settings_section_virtual_controller), searchQuery = searchQuery) {
                 SettingSwitchItem(
                     title = stringResource(R.string.use_virtual_controller),
@@ -1647,7 +1685,8 @@ class SettingViews {
                             VirtualControllerPreset.Layout3,
                             VirtualControllerPreset.Layout4,
                             VirtualControllerPreset.Layout5,
-                            VirtualControllerPreset.Layout6
+                            VirtualControllerPreset.Layout6,
+                            VirtualControllerPreset.Layout7
                         ),
                         getDisplayText = { opt ->
                             when (opt) {
@@ -1657,6 +1696,7 @@ class SettingViews {
                                 VirtualControllerPreset.Layout4 -> stringResource(R.string.controller_layout_4)
                                 VirtualControllerPreset.Layout5 -> stringResource(R.string.controller_layout_5)
                                 VirtualControllerPreset.Layout6 -> stringResource(R.string.controller_layout_6)
+                                VirtualControllerPreset.Layout7 -> stringResource(R.string.controller_layout_7)
                             }
                         },
                         onOptionSelected = { preset ->
@@ -1668,45 +1708,146 @@ class SettingViews {
                         searchQuery = searchQuery
                     )
 
-                    // --- Controller Scale Slider (0.5x .. 1.5x) ---
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-                    SettingSliderItem(
-                        title = stringResource(R.string.settings_controller_scale_title),
-                        description = stringResource(R.string.desc_controller_scale),
-                        value = controllerScale.value,
-                        valueRange = 0.5f..1.5f,
-                        steps = 19,
-                        onValueChange = { v ->
-                            val clamped = v.coerceIn(0.5f, 1.5f)
-                            controllerScale.value = clamped
-                            // Apply live to the active virtual controller (via reflection)
-                            mainViewModel.controller?.let { c ->
-                                try {
-                                    val m = c::class.java.getMethod("setScale", Float::class.javaPrimitiveType)
-                                    m.invoke(c, clamped)
-                                } catch (_: Throwable) { /* Ignore if layout is without setScale */ }
-                            }
-                        },
-                        valueText = { "${(it * 100f).roundToInt()}%" },
-                        onValueChangeFinished = {
-                            // Persist
-                            val qs = QuickSettings(mainViewModel.activity)
-                            qs.controllerScale = controllerScale.value.coerceIn(0.5f, 1.5f)
-                            qs.save()
-                        },
-                        searchQuery = searchQuery
-                    )
+                    if (vcPreset.value == VirtualControllerPreset.Default) {
+                        // --- Default controller: edit layout, scale, opacity, toggles ---
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                        Button(
+                            onClick = { showMeloEditor.value = true },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 8.dp)
+                        ) {
+                            Text(stringResource(R.string.melo_edit_layout))
+                        }
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                        SettingSliderItem(
+                            title = stringResource(R.string.melo_controller_size),
+                            description = stringResource(R.string.desc_melo_controller_size),
+                            value = meloControllerScale.value,
+                            valueRange = 0.1f..3.0f,
+                            steps = 57,
+                            onValueChange = { v ->
+                                meloControllerScale.value = v.coerceIn(0.1f, 3.0f)
+                            },
+                            valueText = { "%.2f×".format(it) },
+                            onValueChangeFinished = { persistMeloSettings() },
+                            searchQuery = searchQuery
+                        )
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                        SettingSliderItem(
+                            title = stringResource(R.string.melo_controller_opacity),
+                            description = stringResource(R.string.desc_melo_controller_opacity),
+                            value = meloControllerOpacity.value,
+                            valueRange = 0.05f..1.0f,
+                            steps = 18,
+                            onValueChange = { v ->
+                                meloControllerOpacity.value = v.coerceIn(0.05f, 1.0f)
+                            },
+                            valueText = { "${(it * 100f).roundToInt()}%" },
+                            onValueChangeFinished = { persistMeloSettings() },
+                            searchQuery = searchQuery
+                        )
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                        SettingSwitchItem(
+                            title = stringResource(R.string.melo_show_stick_buttons),
+                            description = stringResource(R.string.desc_melo_show_stick_buttons),
+                            isChecked = meloStickButtons.value,
+                            onCheckedChange = {
+                                meloStickButtons.value = it
+                                persistMeloSettings()
+                            },
+                            searchQuery = searchQuery
+                        )
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                        SettingSwitchItem(
+                            title = stringResource(R.string.melo_roll_between_buttons),
+                            description = stringResource(R.string.desc_melo_roll_between_buttons),
+                            isChecked = meloButtonSlide.value,
+                            onCheckedChange = {
+                                meloButtonSlide.value = it
+                                persistMeloSettings()
+                            },
+                            searchQuery = searchQuery
+                        )
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                        SettingSwitchItem(
+                            title = stringResource(R.string.melo_dpad_as_stick),
+                            description = stringResource(R.string.desc_melo_dpad_as_stick),
+                            isChecked = meloJoystickDpad.value,
+                            onCheckedChange = {
+                                meloJoystickDpad.value = it
+                                persistMeloSettings()
+                            },
+                            searchQuery = searchQuery
+                        )
+                    } else {
+                        // --- Controller Scale Slider (0.5x .. 1.5x) ---
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                        SettingSliderItem(
+                            title = stringResource(R.string.settings_controller_scale_title),
+                            description = stringResource(R.string.desc_controller_scale),
+                            value = controllerScale.value,
+                            valueRange = 0.5f..1.5f,
+                            steps = 19,
+                            onValueChange = { v ->
+                                val clamped = v.coerceIn(0.5f, 1.5f)
+                                controllerScale.value = clamped
+                                // Apply live to the active virtual controller (via reflection)
+                                mainViewModel.controller?.let { c ->
+                                    try {
+                                        val m = c::class.java.getMethod("setScale", Float::class.javaPrimitiveType)
+                                        m.invoke(c, clamped)
+                                    } catch (_: Throwable) { /* Ignore if layout is without setScale */ }
+                                }
+                            },
+                            valueText = { "${(it * 100f).roundToInt()}%" },
+                            onValueChangeFinished = {
+                                // Persist
+                                val qs = QuickSettings(mainViewModel.activity)
+                                qs.controllerScale = controllerScale.value.coerceIn(0.5f, 1.5f)
+                                qs.save()
+                            },
+                            searchQuery = searchQuery
+                        )
 
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-                    SettingSliderItem(
-                        title = stringResource(R.string.setting_stick_sensitivity),
-                        description = stringResource(R.string.desc_controller_stick_sensitivity),
-                        value = controllerStickSensitivity.value,
-                        valueRange = 0.1f..2f,
-                        steps = 20,
-                        onValueChange = { controllerStickSensitivity.value = it },
-                        valueText = { "%.2f".format(it) },
-                        searchQuery = searchQuery
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                        SettingSliderItem(
+                            title = stringResource(R.string.setting_stick_sensitivity),
+                            description = stringResource(R.string.desc_controller_stick_sensitivity),
+                            value = controllerStickSensitivity.value,
+                            valueRange = 0.1f..2f,
+                            steps = 20,
+                            onValueChange = { controllerStickSensitivity.value = it },
+                            valueText = { "%.2f".format(it) },
+                            searchQuery = searchQuery
+                        )
+                    }
+                }
+            }
+
+            // --- Default controller layout editor ---
+            if (showMeloEditor.value) {
+                val context = LocalContext.current
+                Dialog(
+                    onDismissRequest = { showMeloEditor.value = false },
+                    properties = DialogProperties(usePlatformDefaultWidth = false)
+                ) {
+                    MeloLayoutEditor(
+                        initialLayout = MeloLayoutStore.load(context, null),
+                        gameId = null,
+                        gameName = null,
+                        globalScale = meloControllerScale.value,
+                        onGlobalScaleChange = { meloControllerScale.value = it },
+                        slideEnabled = meloButtonSlide.value,
+                        onSlideEnabledChange = { meloButtonSlide.value = it },
+                        dpadAsStick = meloJoystickDpad.value,
+                        onDpadAsStickChange = { meloJoystickDpad.value = it },
+                        stickButtons = meloStickButtons.value,
+                        onDone = { layout ->
+                            MeloLayoutStore.save(context, layout, null)
+                            persistMeloSettings()
+                        },
+                        onDismiss = { showMeloEditor.value = false }
                     )
                 }
             }

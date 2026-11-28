@@ -1,0 +1,422 @@
+package org.kenjinx.android.input.melo
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.PointerId
+import androidx.compose.ui.input.pointer.awaitPointerEventScope
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlin.math.hypot
+import kotlin.math.max
+
+// Central touch router. Owns the press for each active pointer and, while a
+// finger slides, moves the press to the nearest eligible button under it.
+class MeloTouchRouter {
+    private class Target(
+        val id: String,
+        var bounds: Rect,
+        val isCircular: Boolean,
+        val acceptsSlide: Boolean,
+        val onPress: () -> Unit,
+        val onRelease: () -> Unit
+    )
+
+    private val targets = mutableMapOf<String, Target>()
+    private val owners = mutableMapOf<PointerId, String>()
+    private val tracked = mutableSetOf<PointerId>()
+
+    fun register(
+        id: String,
+        bounds: Rect,
+        isCircular: Boolean,
+        acceptsSlide: Boolean,
+        onPress: () -> Unit,
+        onRelease: () -> Unit
+    ) {
+        val existing = targets[id]
+        if (existing != null) {
+            existing.bounds = bounds
+        } else {
+            targets[id] = Target(id, bounds, isCircular, acceptsSlide, onPress, onRelease)
+        }
+    }
+
+    fun unregister(id: String) {
+        targets.remove(id)
+        for ((pointer, owner) in owners.toList()) {
+            if (owner == id) owners.remove(pointer)
+        }
+    }
+
+    fun press(pointerId: PointerId, id: String) {
+        owners[pointerId]?.let { current ->
+            if (current != id) targets[current]?.onRelease?.invoke()
+        }
+        owners[pointerId] = id
+        tracked.add(pointerId)
+        targets[id]?.onPress?.invoke()
+    }
+
+    fun move(pointerId: PointerId, positionInRoot: Offset, slideEnabled: Boolean) {
+        if (!slideEnabled || !tracked.contains(pointerId)) return
+        val current = owners[pointerId]
+        val next = targetAt(positionInRoot)
+        if (next != null && next != current) {
+            if (current != null) targets[current]?.onRelease?.invoke()
+            owners[pointerId] = next
+            targets[next]?.onPress?.invoke()
+        }
+    }
+
+    fun release(pointerId: PointerId) {
+        tracked.remove(pointerId)
+        owners.remove(pointerId)?.let { targets[it]?.onRelease?.invoke() }
+    }
+
+    fun owns(pointerId: PointerId): Boolean = tracked.contains(pointerId)
+
+    private fun targetAt(position: Offset): String? {
+        var best: String? = null
+        var bestScore = Float.MAX_VALUE
+        for ((id, target) in targets) {
+            if (!target.acceptsSlide) continue
+            val b = target.bounds
+            if (b.width <= 0f || b.height <= 0f) continue
+            val nx = (position.x - b.center.x) / (b.width / 2f)
+            val ny = (position.y - b.center.y) / (b.height / 2f)
+            val score = if (target.isCircular) hypot(nx, ny) else max(kotlin.math.abs(nx), kotlin.math.abs(ny))
+            if (score <= 1f && score < bestScore) {
+                bestScore = score
+                best = id
+            }
+        }
+        return best
+    }
+}
+
+// Tracks the D-pad buttons currently held while D-pad-as-stick is on and
+// emits the resulting left-stick vector at full deflection.
+class MeloDpadPoint(
+    private val onStick: (Float, Float) -> Unit
+) {
+    private val pressed = mutableSetOf<MeloDpadDirection>()
+
+    fun pressed(direction: MeloDpadDirection) {
+        pressed.add(direction)
+        recompute()
+    }
+
+    fun released(direction: MeloDpadDirection) {
+        pressed.remove(direction)
+        recompute()
+    }
+
+    fun contains(direction: MeloDpadDirection): Boolean = pressed.contains(direction)
+
+    private fun recompute() {
+        val y = when {
+            pressed.contains(MeloDpadDirection.Up) -> -1f
+            pressed.contains(MeloDpadDirection.Down) -> 1f
+            else -> 0f
+        }
+        val x = when {
+            pressed.contains(MeloDpadDirection.Left) -> -1f
+            pressed.contains(MeloDpadDirection.Right) -> 1f
+            else -> 0f
+        }
+        onStick(x, y)
+    }
+}
+
+// The glyph drawn on a button
+@Composable
+private fun MeloButtonIcon(def: MeloButtonDef, sizeDp: Float) {
+    val white = Color.White
+    when (def.kind) {
+        MeloButtonKind.Letter -> {
+            BasicText(
+                text = def.label,
+                style = TextStyle(color = white, fontSize = (sizeDp * 0.52f).sp, fontWeight = FontWeight.Bold)
+            )
+        }
+        MeloButtonKind.Minus -> {
+            BasicText(
+                text = def.label,
+                style = TextStyle(color = white, fontSize = (sizeDp * 0.62f).sp, fontWeight = FontWeight.Bold)
+            )
+        }
+        MeloButtonKind.Plus -> {
+            BasicText(
+                text = def.label,
+                style = TextStyle(color = white, fontSize = (sizeDp * 0.62f).sp, fontWeight = FontWeight.Bold)
+            )
+        }
+        MeloButtonKind.Dpad -> {
+            Canvas(Modifier.size((sizeDp * 0.62f).dp)) {
+                val w = size.width
+                val h = size.height
+                val path = Path().apply {
+                    when (def.dpadDirection) {
+                        MeloDpadDirection.Up -> {
+                            moveTo(w / 2f, 0f); lineTo(w, h); lineTo(0f, h); close()
+                        }
+                        MeloDpadDirection.Down -> {
+                            moveTo(0f, 0f); lineTo(w, 0f); lineTo(w / 2f, h); close()
+                        }
+                        MeloDpadDirection.Left -> {
+                            moveTo(w, 0f); lineTo(w, h); lineTo(0f, h / 2f); close()
+                        }
+                        MeloDpadDirection.Right -> {
+                            moveTo(0f, 0f); lineTo(w, h / 2f); lineTo(0f, h); close()
+                        }
+                        null -> {}
+                    }
+                }
+                drawPath(path, white)
+            }
+        }
+        MeloButtonKind.Trigger -> {
+            Box(
+                Modifier
+                    .size((sizeDp * 0.72f).dp, (sizeDp * 0.42f).dp)
+                    .border(1.5.dp, white, RoundedCornerShape(4.dp)),
+                contentAlignment = Alignment.Center
+            ) {
+                BasicText(
+                    text = def.label,
+                    style = TextStyle(color = white, fontSize = (sizeDp * 0.3f).sp, fontWeight = FontWeight.Bold)
+                )
+            }
+        }
+        MeloButtonKind.StickPress -> {
+            Box(
+                Modifier.size((sizeDp * 0.66f).dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Box(
+                    Modifier
+                        .size((sizeDp * 0.66f).dp)
+                        .border(2.dp, white, CircleShape)
+                )
+                Box(
+                    Modifier
+                        .size((sizeDp * 0.24f).dp)
+                        .background(white, CircleShape)
+                )
+            }
+        }
+    }
+}
+
+// One on-screen button. Handles its own touch (circular hit-test for round
+// buttons), toggle latching, slide/roll via the shared router, and the
+// D-pad-as-stick routing. Rendering matches MeloNX: a grey disc behind a
+// white glyph, dimmer while pressed.
+@Composable
+fun MeloButton(
+    def: MeloButtonDef,
+    modifier: Modifier = Modifier,
+    layout: MeloButtonLayout?,
+    globalScale: Float,
+    enabled: Boolean,
+    slideEnabled: Boolean,
+    dpadAsStick: Boolean,
+    dpadPoint: MeloDpadPoint,
+    router: MeloTouchRouter,
+    onPress: (MeloButtonDef) -> Unit,
+    onRelease: (MeloButtonDef) -> Unit,
+    onHapticSoft: () -> Unit
+) {
+    val (baseW, baseH) = def.baseSizeDp()
+    val elementScale = layout?.scale ?: 1f
+    val sizeW = baseW * globalScale * elementScale
+    val sizeH = baseH * globalScale * elementScale
+    val isToggle = layout?.toggle ?: false
+    val isHidden = layout?.hidden ?: false
+
+    var isPressed by remember(def.id) { mutableStateOf(false) }
+    var toggleState by remember(def.id) { mutableStateOf(false) }
+    var positionInRoot by remember(def.id) { mutableStateOf(Offset.Zero) }
+    var boundsInRoot by remember(def.id) { mutableStateOf(Rect.Zero) }
+
+    fun sendPress() {
+        if (dpadAsStick && def.isDpad() && def.dpadDirection != null) {
+            dpadPoint.pressed(def.dpadDirection)
+        } else {
+            onPress(def)
+        }
+    }
+
+    fun sendRelease() {
+        if (def.isDpad() && def.dpadDirection != null && dpadPoint.contains(def.dpadDirection)) {
+            dpadPoint.released(def.dpadDirection)
+        } else {
+            onRelease(def)
+        }
+    }
+
+    fun handlePress() {
+        if (isToggle || toggleState) {
+            toggleState = !toggleState
+            isPressed = toggleState
+            if (toggleState) sendPress() else sendRelease()
+            onHapticSoft()
+        } else {
+            if (isPressed) return
+            isPressed = true
+            sendPress()
+            onHapticSoft()
+        }
+    }
+
+    fun handleRelease() {
+        if (toggleState || !isPressed) return
+        isPressed = false
+        sendRelease()
+    }
+
+    // Release a latched toggle if the button leaves the composition
+    androidx.compose.runtime.DisposableEffect(def.id) {
+        onDispose {
+            if (toggleState) {
+                toggleState = false
+                isPressed = false
+                sendRelease()
+            }
+            router.unregister(def.id)
+        }
+    }
+
+    val isCircular = !def.trigger
+    val acceptsSlide = slideEnabled && !isToggle
+
+    Box(
+        modifier = modifier
+            .size(sizeW.dp, sizeH.dp)
+            .offset {
+                val off = layout?.offset ?: MeloOffset()
+                androidx.compose.ui.unit.IntOffset(
+                    off.x.toInt(),
+                    off.y.toInt()
+                )
+            }
+            .alpha(if (isHidden) 0f else 1f)
+            .onGloballyPositioned { coords ->
+                positionInRoot = coords.positionInRoot()
+                boundsInRoot = coords.boundsInRoot()
+                router.register(
+                    id = def.id,
+                    bounds = boundsInRoot,
+                    isCircular = isCircular,
+                    acceptsSlide = acceptsSlide,
+                    onPress = { handlePress() },
+                    onRelease = { handleRelease() }
+                )
+            }
+            .pointerInput(def.id, enabled, slideEnabled, isToggle, dpadAsStick) {
+                if (!enabled) return@pointerInput
+                awaitPointerEventScope {
+                    while (true) {
+                        val event = awaitPointerEvent()
+                        when (event.type) {
+                            PointerEventType.Press -> {
+                                val change = event.changes.firstOrNull { it.pressed } ?: continue
+                                // Circular hit-test: taps in the corners do not count
+                                if (isCircular) {
+                                    val nx = (change.position.x - size.width / 2f) / (size.width / 2f)
+                                    val ny = (change.position.y - size.height / 2f) / (size.height / 2f)
+                                    if (hypot(nx, ny) > 1f) continue
+                                }
+                                change.consume()
+                                router.press(change.id, def.id)
+                            }
+                            PointerEventType.Move -> {
+                                for (change in event.changes) {
+                                    if (!change.pressed) continue
+                                    if (!router.owns(change.id)) continue
+                                    val rootPos = positionInRoot + change.position
+                                    router.move(change.id, rootPos, slideEnabled)
+                                    change.consume()
+                                }
+                            }
+                            PointerEventType.Release -> {
+                                for (change in event.changes) {
+                                    if (!router.owns(change.id)) continue
+                                    router.release(change.id)
+                                    change.consume()
+                                }
+                            }
+                            else -> {}
+                        }
+                    }
+                }
+            },
+        contentAlignment = Alignment.Center
+    ) {
+        // Background disc / glyph, 1.25x the button size
+        when {
+            def.trigger -> {
+                Box(
+                    Modifier
+                        .size((sizeW * 1.25f).dp, (sizeH * 1.25f).dp)
+                        .background(Color.Gray.copy(alpha = 0.4f), RoundedCornerShape(8.dp))
+                )
+            }
+            def.kind == MeloButtonKind.StickPress -> {
+                Box(
+                    Modifier.size((sizeW * 1.25f).dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Box(
+                        Modifier
+                            .size((sizeW * 1.25f).dp)
+                            .border(2.dp, Color.Gray.copy(alpha = 0.4f), CircleShape)
+                    )
+                    Box(
+                        Modifier
+                            .size((sizeW * 0.42f).dp)
+                            .background(Color.Gray.copy(alpha = 0.4f), CircleShape)
+                    )
+                }
+            }
+            else -> {
+                Box(
+                    Modifier
+                        .size((sizeW * 1.25f).dp, (sizeH * 1.25f).dp)
+                        .background(Color.Gray.copy(alpha = 0.4f), CircleShape)
+                )
+            }
+        }
+        // Glyph, dimmer while pressed
+        Box(
+            Modifier.alpha(if (isPressed) 0.6f else 0.8f),
+            contentAlignment = Alignment.Center
+        ) {
+            MeloButtonIcon(def, if (def.trigger) sizeH else sizeW)
+        }
+    }
+}
