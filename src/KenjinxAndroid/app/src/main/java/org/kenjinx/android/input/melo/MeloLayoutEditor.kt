@@ -3,6 +3,7 @@ package org.kenjinx.android.input.melo
 import android.content.Context
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -439,7 +440,7 @@ fun MeloLayoutEditor(
                     OutlinedButton(
                         onClick = {
                             showOptions = false
-                            importLauncher.launch(arrayOf("application/json", "text/plain", "*/*"))
+                            importLauncher.launch("*/*")
                         },
                         modifier = Modifier.fillMaxWidth()
                     ) {
