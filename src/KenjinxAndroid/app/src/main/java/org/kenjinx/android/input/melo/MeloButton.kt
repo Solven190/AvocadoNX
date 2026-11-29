@@ -351,7 +351,7 @@ fun MeloButton(
                                     // held on another button, and taking it
                                     // would steal that button's press.
                                     for (change in event.changes) {
-                                        if (!change.changedToDown()) continue
+                                        if (!change.pressed || change.previousPressed) continue
                                         // Circular hit-test: taps in the corners do not count
                                         if (isCircular) {
                                             val nx = (change.position.x - size.width / 2f) / (size.width / 2f)

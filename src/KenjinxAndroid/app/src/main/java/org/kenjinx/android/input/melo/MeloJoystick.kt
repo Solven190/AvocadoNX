@@ -134,7 +134,7 @@ fun MeloJoystick(
                         when (event.type) {
                             PointerEventType.Press -> {
                                 if (activePointerId == null) {
-                                    val change = event.changes.firstOrNull { it.changedToDown() }
+                                    val change = event.changes.firstOrNull { it.pressed && !it.previousPressed }
                                     if (change != null) {
                                         activePointerId = change.id
                                         change.consume()
