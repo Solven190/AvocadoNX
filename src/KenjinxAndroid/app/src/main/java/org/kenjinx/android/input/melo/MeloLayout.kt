@@ -27,14 +27,14 @@ data class MeloLayoutConfig(
     val joysticks: Map<String, MeloJoystickLayout> = emptyMap()
 )
 
-// JSON layout storage. Files live in <files>/controller_layouts/:
+// JSON layout storage. Files live in <no-backup-files>/controller_layouts/ (never backed up):
 // default.json for the global layout, <titleId>.json per game. The JSON shape
 // matches the MeloNX .meloLayout format so layouts can be shared with it.
 object MeloLayoutStore {
     private const val DIR_NAME = "controller_layouts"
     const val FILE_TYPE = "meloLayout"
 
-    fun dir(context: Context): File = File(context.filesDir, DIR_NAME)
+    fun dir(context: Context): File = File(context.noBackupFilesDir, DIR_NAME)
 
     fun file(context: Context, gameId: String?): File {
         val name = if (!gameId.isNullOrEmpty()) "$gameId.json" else "default.json"

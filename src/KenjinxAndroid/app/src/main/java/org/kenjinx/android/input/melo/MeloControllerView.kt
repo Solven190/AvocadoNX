@@ -99,7 +99,7 @@ private fun Modifier.meloEditGesture(
                     try {
                         while (true) {
                             val event = awaitPointerEvent()
-                            val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                            val change = event.changes.firstOrNull { it.id == down.id } ?: continue
                             if (!change.pressed) break
                             val delta = change.position - change.previousPosition
                             if (delta != Offset.Zero) {
@@ -425,14 +425,7 @@ fun MeloControllerView(
             val stickId = if (isRight) "rightJoystick" else "leftJoystick"
             val frameDp = 160f * scale * stickLayout.scale
             Box(
-                Modifier
-                    .size(frameDp.dp)
-                    .offset {
-                        IntOffset(
-                            stickLayout.offset.x.dp.toPx().toInt(),
-                            stickLayout.offset.y.dp.toPx().toInt()
-                        )
-                    },
+                Modifier.size(frameDp.dp),
                 contentAlignment = Alignment.Center
             ) {
                 if (isEditing) {
@@ -450,7 +443,12 @@ fun MeloControllerView(
                     )
                 } else if (!stickLayout.hidden) {
                     MeloJoystick(
-                        modifier = Modifier.fillMaxSize(),
+                        modifier = Modifier.fillMaxSize().offset {
+                            IntOffset(
+                                stickLayout.offset.x.dp.toPx().toInt(),
+                                stickLayout.offset.y.dp.toPx().toInt()
+                            )
+                        },
                         alwaysShowBackground = stickLayout.background,
                         onPositionChanged = { x, y -> onStickPosition(isRight, x, y) },
                         onActiveChanged = { active ->
