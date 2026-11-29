@@ -152,7 +152,7 @@ class QuickSettings(val activity: Activity) {
         controllerScale = sharedPref.getFloat("controllerScale", 1.0f).coerceIn(0.5f, 1.5f)
 
         // --- Reload: Default controller settings
-        meloControllerScale = sharedPref.getFloat("meloControllerScale", 1.0f).coerceIn(0.1f, 3.0f)
+        meloControllerScale = sharedPref.getFloat("meloControllerScale", 0.8f).coerceIn(0.1f, 3.0f)
         meloControllerOpacity = sharedPref.getFloat("meloControllerOpacity", 1.0f).coerceIn(0.05f, 1.0f)
         meloStickButtons = sharedPref.getBoolean("meloStickButtons", false)
         meloButtonSlide = sharedPref.getBoolean("meloButtonSlide", true)

@@ -271,7 +271,8 @@ fun MeloButton(
     router: MeloTouchRouter,
     onPress: (MeloButtonDef) -> Unit,
     onRelease: (MeloButtonDef) -> Unit,
-    onHapticSoft: () -> Unit
+    onHapticSoft: () -> Unit,
+    applyStoredOffset: Boolean = true
 ) {
     val (baseW, baseH) = def.baseSizeDp()
     val elementScale = layout?.scale ?: 1f
@@ -346,11 +347,18 @@ fun MeloButton(
         modifier = modifier
             .requiredSize(sizeW.dp, sizeH.dp)
             .offset {
-                val off = layout?.offset ?: MeloOffset()
-                androidx.compose.ui.unit.IntOffset(
-                    with(density) { off.x.dp.toPx().toInt() },
-                    with(density) { off.y.dp.toPx().toInt() }
-                )
+                // In edit mode the wrapper applies the combined
+                // saved + drag offset, so the stored offset must not
+                // be applied a second time here.
+                if (!applyStoredOffset) {
+                    androidx.compose.ui.unit.IntOffset.Zero
+                } else {
+                    val off = layout?.offset ?: MeloOffset()
+                    androidx.compose.ui.unit.IntOffset(
+                        with(density) { off.x.dp.toPx().toInt() },
+                        with(density) { off.y.dp.toPx().toInt() }
+                    )
+                }
             },
         contentAlignment = Alignment.Center
     ) {

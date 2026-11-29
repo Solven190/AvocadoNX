@@ -123,10 +123,19 @@ private fun MeloEditableButton(
     content: @Composable () -> Unit
 ) {
     val context = LocalContext.current
+    val density = LocalDensity.current
     var dragOffset by remember(def.id) { mutableStateOf(Offset.Zero) }
     Box(
         Modifier
-            .offset { IntOffset(dragOffset.x.toInt(), dragOffset.y.toInt()) }
+            // One combined offset, saved + live drag, exactly like the
+            // source: the gesture element and the visual offset are one.
+            .offset {
+                val base = layout?.offset ?: MeloOffset()
+                IntOffset(
+                    with(density) { base.x.dp.toPx().toInt() } + dragOffset.x.toInt(),
+                    with(density) { base.y.dp.toPx().toInt() } + dragOffset.y.toInt()
+                )
+            }
             .scale(if (isSelected) 1.06f else 1f)
             .alpha(if (layout?.hidden == true) 0.35f else 1f)
             .meloEditGesture(
@@ -311,7 +320,8 @@ fun MeloControllerView(
                         router = router,
                         onPress = {},
                         onRelease = {},
-                        onHapticSoft = {}
+                        onHapticSoft = {},
+                        applyStoredOffset = false
                     )
                 }
             } else {
