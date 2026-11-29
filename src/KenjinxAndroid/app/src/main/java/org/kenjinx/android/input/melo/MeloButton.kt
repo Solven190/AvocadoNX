@@ -22,6 +22,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerId
@@ -161,7 +162,7 @@ class MeloDpadPoint(
 // letters and triangles, not dark discs with white glyphs).
 @Composable
 private fun MeloButtonIcon(def: MeloButtonDef, sizeDp: Float) {
-    val dark = Color.Black.copy(alpha = 0.85f)
+    val dark = Color.Black.copy(alpha = 0.75f)
     when (def.kind) {
         MeloButtonKind.Letter -> {
             BasicText(
@@ -182,7 +183,7 @@ private fun MeloButtonIcon(def: MeloButtonDef, sizeDp: Float) {
             )
         }
         MeloButtonKind.Dpad -> {
-            Canvas(Modifier.size((sizeDp * 0.62f).dp)) {
+            Canvas(Modifier.size((sizeDp * 0.75f).dp)) {
                 val w = size.width
                 val h = size.height
                 val path = Path().apply {
@@ -218,6 +219,36 @@ private fun MeloButtonIcon(def: MeloButtonDef, sizeDp: Float) {
                     .size((sizeDp * 0.24f).dp)
                     .background(dark, CircleShape)
             )
+        }
+    }
+}
+
+// Arched trigger outline: ZL/ZR arch on top, L/R arch on bottom.
+private fun meloTriggerPath(w: Float, h: Float, inset: Float, r: Float, topArch: Boolean): Path {
+    val left = inset
+    val top = inset
+    val right = w - inset
+    val bottom = h - inset
+    val k = r * 4f / 3f
+    return Path().apply {
+        if (topArch) {
+            moveTo(left, bottom - r)
+            quadraticTo(left, bottom, left + r, bottom)
+            lineTo(right - r, bottom)
+            quadraticTo(right, bottom, right, bottom - r)
+            lineTo(right, top + r)
+            cubicTo(right, top + r - k, left, top + r - k, left, top + r)
+            lineTo(left, bottom - r)
+            close()
+        } else {
+            moveTo(left, top + r)
+            quadraticTo(left, top, left + r, top)
+            lineTo(right - r, top)
+            quadraticTo(right, top, right, top + r)
+            lineTo(right, bottom - r)
+            cubicTo(right, bottom - r + k, left, bottom - r + k, left, bottom - r)
+            lineTo(left, top + r)
+            close()
         }
     }
 }
@@ -396,18 +427,24 @@ fun MeloButton(
             // reference buttons. Stick-press is a filled disc; the dot
             // comes from the glyph below.
             val disc = Color.White.copy(alpha = 0.9f)
-            val outline = Color.Black.copy(alpha = 0.6f)
+            val triggerDisc = Color(0.77f, 0.77f, 0.77f)
+            val outline = Color.Black.copy(alpha = 0.8f)
             when {
                 def.trigger -> {
-                    // Narrower than the touch frame, like the reference:
-                    // the drawn trigger is 0.77x the touch width.
-                    Box(Modifier.size((sizeW * 1.25f * 0.77f).dp, (sizeH * 1.25f).dp).background(disc, RoundedCornerShape(12.dp)).border(2.dp, outline, RoundedCornerShape(12.dp)))
+                    // Arched like the reference: ZL/ZR arch on top, L/R on bottom.
+                    Canvas(Modifier.size((sizeW * 1.25f * 0.77f).dp, (sizeH * 1.25f).dp)) {
+                        val strokePx = 5.dp.toPx()
+                        val r = 14.dp.toPx()
+                        val path = meloTriggerPath(size.width, size.height, strokePx / 2f, r, def.label == "ZL" || def.label == "ZR")
+                        drawPath(path, triggerDisc)
+                        drawPath(path, outline, style = Stroke(width = strokePx))
+                    }
                 }
                 def.kind == MeloButtonKind.StickPress -> {
-                    Box(Modifier.fillMaxSize().background(disc, CircleShape).border(2.dp, outline, CircleShape))
+                    Box(Modifier.fillMaxSize().background(disc, CircleShape).border(5.dp, outline, CircleShape))
                 }
                 else -> {
-                    Box(Modifier.fillMaxSize().background(disc, CircleShape).border(2.dp, outline, CircleShape))
+                    Box(Modifier.fillMaxSize().background(disc, CircleShape).border(5.dp, outline, CircleShape))
                 }
             }
             // Glyph, dimmer while pressed

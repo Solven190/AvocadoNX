@@ -208,7 +208,7 @@ fun MeloJoystick(
                 .size(knobDp)
                 .scale(knobScale.value)
                 .shadow(4.dp, CircleShape)
-                .background(Color(0.72f, 0.72f, 0.72f), CircleShape)
+                .background(Color(0.76f, 0.76f, 0.76f), CircleShape)
                 .border(2.dp, Color.Black.copy(alpha = 0.6f), CircleShape)
         )
     }
