@@ -1838,11 +1838,11 @@ class SettingViews {
                         gameId = null,
                         gameName = null,
                         globalScale = meloControllerScale.value,
-                        onGlobalScaleChange = { meloControllerScale.value = it },
+                        onGlobalScaleChange = { meloControllerScale.value = it; persistMeloSettings() },
                         slideEnabled = meloButtonSlide.value,
-                        onSlideEnabledChange = { meloButtonSlide.value = it },
+                        onSlideEnabledChange = { meloButtonSlide.value = it; persistMeloSettings() },
                         dpadAsStick = meloJoystickDpad.value,
-                        onDpadAsStickChange = { meloJoystickDpad.value = it },
+                        onDpadAsStickChange = { meloJoystickDpad.value = it; persistMeloSettings() },
                         stickButtons = meloStickButtons.value,
                         onDone = { layout ->
                             MeloLayoutStore.save(context, layout, null)

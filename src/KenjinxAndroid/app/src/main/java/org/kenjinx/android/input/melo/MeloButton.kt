@@ -359,6 +359,10 @@ fun MeloButton(
                 .requiredSize((sizeW * 1.25f).dp, (sizeH * 1.25f).dp)
                 .alpha(if (isHidden) 0f else 1f)
                 .onGloballyPositioned { coords ->
+                    // Play mode only: in edit mode the router is unused, and
+                    // updating this state on every drag frame would thrash
+                    // the editor.
+                    if (!enabled) return@onGloballyPositioned
                     positionInRoot = coords.positionInRoot()
                     boundsInRoot = coords.boundsInRoot()
                     router.register(

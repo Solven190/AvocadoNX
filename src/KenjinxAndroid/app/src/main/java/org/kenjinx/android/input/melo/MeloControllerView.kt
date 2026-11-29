@@ -5,7 +5,8 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -35,7 +36,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -77,9 +77,9 @@ private fun MeloSelectionRing(
 
 // One pointerInput that decides tap vs drag on its own: a tap selects, a
 // drag (past touch slop) moves. A single detector avoids the two-detector
-// race between a tap handler and a drag handler on the same element.
-// The callbacks are read through rememberUpdatedState so the detector
-// (keyed on Unit, never restarted) always calls the latest one.
+// Tap to select, drag to move, using the framework detectors: the
+// hand-rolled pointer loop could miss a Release and leave the element
+// stuck with the editor unresponsive.
 @Composable
 private fun Modifier.meloEditGesture(
     onTap: () -> Unit,
@@ -92,57 +92,22 @@ private fun Modifier.meloEditGesture(
     val latestOnDrag by rememberUpdatedState(onDrag)
     val latestOnDragEnd by rememberUpdatedState(onDragEnd)
     return pointerInput(Unit) {
-        awaitPointerEventScope {
-            while (true) {
-                // Accept the down even if another node consumed it: in edit
-                // mode the button underneath is disabled and must not block
-                // the drag.
-                val down = awaitFirstDown(requireUnconsumed = false)
-                down.consume()
-                var totalDrag = Offset.Zero
-                var dragging = false
-                var ended = false
-                val slop = viewConfiguration.touchSlop
-                // PointerEventType has no Cancel value: a cancelled gesture
-                // ends the await as a coroutine cancellation, so the finally
-                // below reports a mid-drag end instead of leaving the
-                // element visually offset.
-                try {
-                    var done = false
-                    while (!done) {
-                        val event = awaitPointerEvent()
-                        val change = event.changes.firstOrNull { it.id == down.id } ?: continue
-                        when (event.type) {
-                            PointerEventType.Move -> {
-                                val delta = change.position - change.previousPosition
-                                totalDrag += delta
-                                if (!dragging && totalDrag.getDistance() > slop) {
-                                    dragging = true
-                                    latestOnDragStart()
-                                }
-                                if (dragging) {
-                                    change.consume()
-                                    latestOnDrag(delta)
-                                }
-                            }
-                            PointerEventType.Release -> {
-                                // Only our own finger lifting ends the
-                                // gesture: a Release event also carries the
-                                // fingers still held.
-                                if (change.pressed) continue
-                                change.consume()
-                                done = true
-                                ended = true
-                                if (dragging) latestOnDragEnd(totalDrag) else latestOnTap()
-                            }
-                            else -> {}
-                        }
-                    }
-                } finally {
-                    if (dragging && !ended) latestOnDragEnd(totalDrag)
-                }
+        detectTapGestures(onTap = { _ -> latestOnTap() })
+    }.pointerInput(Unit) {
+        var totalDrag = Offset.Zero
+        detectDragGestures(
+            onDragStart = {
+                totalDrag = Offset.Zero
+                latestOnDragStart()
+            },
+            onDragEnd = { latestOnDragEnd(totalDrag) },
+            onDragCancel = { latestOnDragEnd(totalDrag) },
+            onDrag = { change, dragAmount ->
+                change.consume()
+                totalDrag += dragAmount
+                latestOnDrag(dragAmount)
             }
-        }
+        )
     }
 }
 
