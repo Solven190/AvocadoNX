@@ -166,7 +166,7 @@ private fun MeloButtonIcon(def: MeloButtonDef, sizeDp: Float) {
         MeloButtonKind.Letter -> {
             BasicText(
                 text = def.label,
-                style = TextStyle(color = dark, fontSize = (sizeDp * 0.52f).sp, fontWeight = FontWeight.Bold)
+                style = TextStyle(color = dark, fontSize = (sizeDp * 0.6f).sp, fontWeight = FontWeight.Bold)
             )
         }
         MeloButtonKind.Minus -> {
@@ -208,7 +208,7 @@ private fun MeloButtonIcon(def: MeloButtonDef, sizeDp: Float) {
         MeloButtonKind.Trigger -> {
             BasicText(
                 text = def.label,
-                style = TextStyle(color = dark, fontSize = (sizeDp * 0.45f).sp, fontWeight = FontWeight.Bold)
+                style = TextStyle(color = dark, fontSize = (sizeDp * 0.55f).sp, fontWeight = FontWeight.Bold)
             )
         }
         MeloButtonKind.StickPress -> {
@@ -399,7 +399,9 @@ fun MeloButton(
             val outline = Color.Black.copy(alpha = 0.6f)
             when {
                 def.trigger -> {
-                    Box(Modifier.fillMaxSize().background(disc, RoundedCornerShape(8.dp)).border(2.dp, outline, RoundedCornerShape(8.dp)))
+                    // Narrower than the touch frame, like the reference:
+                    // the drawn trigger is 0.77x the touch width.
+                    Box(Modifier.size((sizeW * 1.25f * 0.77f).dp, (sizeH * 1.25f).dp).background(disc, RoundedCornerShape(12.dp)).border(2.dp, outline, RoundedCornerShape(12.dp)))
                 }
                 def.kind == MeloButtonKind.StickPress -> {
                     Box(Modifier.fillMaxSize().background(disc, CircleShape).border(2.dp, outline, CircleShape))

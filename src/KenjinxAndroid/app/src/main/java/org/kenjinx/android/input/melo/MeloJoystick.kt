@@ -5,6 +5,7 @@ import androidx.compose.animation.core.VectorConverter
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
@@ -121,7 +122,7 @@ fun MeloJoystick(
         }
     }
 
-    val knobDp = with(density) { (framePx * 0.2f).toDp() }
+    val knobDp = with(density) { (framePx * 0.28f).toDp() }
 
     Box(
         modifier = modifier
@@ -140,8 +141,8 @@ fun MeloJoystick(
                                     // taking it would steal that stick.
                                     val change = event.changes.firstOrNull { c ->
                                         c.pressed && !c.previousPressed &&
-                                            c.position.x in 0f..size.width &&
-                                            c.position.y in 0f..size.height
+                                            c.position.x in 0f..size.width.toFloat() &&
+                                            c.position.y in 0f..size.height.toFloat()
                                     }
                                     if (change != null) {
                                         activePointerId = change.id
@@ -195,7 +196,7 @@ fun MeloJoystick(
                 }
                 .size(knobDp * 1.25f)
                 .scale(ringScale.value)
-                .background(Color.White.copy(alpha = 0.4f), CircleShape)
+                .background(Color.White.copy(alpha = 0.15f), CircleShape)
         )
         // Knob
         Box(
@@ -207,7 +208,8 @@ fun MeloJoystick(
                 .size(knobDp)
                 .scale(knobScale.value)
                 .shadow(4.dp, CircleShape)
-                .background(Color.White.copy(alpha = 0.75f), CircleShape)
+                .background(Color(0.72f, 0.72f, 0.72f), CircleShape)
+                .border(2.dp, Color.Black.copy(alpha = 0.6f), CircleShape)
         )
     }
 }

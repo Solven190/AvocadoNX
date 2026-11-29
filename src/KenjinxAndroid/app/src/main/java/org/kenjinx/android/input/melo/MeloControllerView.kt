@@ -68,7 +68,7 @@ private fun MeloSelectionRing(
                     Modifier
                         .matchParentSize()
                         .padding((-7).dp)
-                        .border(2.5.dp, tint, RoundedCornerShape(8.dp))
+                        .border(2.5.dp, tint, RoundedCornerShape(12.dp))
                 )
             }
         }

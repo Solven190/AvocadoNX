@@ -80,7 +80,7 @@ class GameControllerMelo(var activity: Activity) : IGameController {
             LaunchedEffect(controller.isVisible) {
                 if (controller.isVisible) {
                     layout = MeloLayoutStore.load(context, gameId)
-                    scale = QuickSettings(context).meloControllerScale
+                    scale = QuickSettings(viewModel.activity).meloControllerScale
                 }
             }
 
