@@ -171,8 +171,10 @@ private fun MeloEditableButton(
                 },
                 onDragStart = { onSelect() },
                 onDrag = { dragAmount -> dragOffset += dragAmount },
-                onDragEnd = { total ->
-                    onMove(total)
+                onDragEnd = { _ ->
+                    // Commit the exact offset the button visibly moved, not a
+                    // separately accumulated total, so it cannot snap back.
+                    onMove(dragOffset)
                     dragOffset = Offset.Zero
                 }
             ),
@@ -222,8 +224,10 @@ private fun MeloEditableStick(
                 },
                 onDragStart = { onSelect() },
                 onDrag = { dragAmount -> dragOffset += dragAmount },
-                onDragEnd = { total ->
-                    onMove(total)
+                onDragEnd = { _ ->
+                    // Commit the exact offset the stick visibly moved, not a
+                    // separately accumulated total, so it cannot snap back.
+                    onMove(dragOffset)
                     dragOffset = Offset.Zero
                 }
             ),

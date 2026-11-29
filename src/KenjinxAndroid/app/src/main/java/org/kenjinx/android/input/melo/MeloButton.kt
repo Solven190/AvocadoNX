@@ -183,7 +183,7 @@ private fun MeloButtonIcon(def: MeloButtonDef, sizeDp: Float) {
             )
         }
         MeloButtonKind.Dpad -> {
-            Canvas(Modifier.size((sizeDp * 0.75f).dp)) {
+            Canvas(Modifier.size((sizeDp * 0.50f).dp, (sizeDp * 0.425f).dp)) {
                 val w = size.width
                 val h = size.height
                 val path = Path().apply {
@@ -428,12 +428,12 @@ fun MeloButton(
             // comes from the glyph below.
             val disc = Color.White.copy(alpha = 0.9f)
             val triggerDisc = Color(0.77f, 0.77f, 0.77f)
-            val outline = Color.Black.copy(alpha = 0.8f)
+            val outline = Color.Black.copy(alpha = 0.40f)
             when {
                 def.trigger -> {
                     // Arched like the reference: ZL/ZR arch on top, L/R on bottom.
                     Canvas(Modifier.size((sizeW * 1.25f * 0.77f).dp, (sizeH * 1.25f).dp)) {
-                        val strokePx = 5.dp.toPx()
+                        val strokePx = 2.dp.toPx()
                         val r = 14.dp.toPx()
                         val path = meloTriggerPath(size.width, size.height, strokePx / 2f, r, def.label == "ZL" || def.label == "ZR")
                         drawPath(path, triggerDisc)
@@ -441,10 +441,10 @@ fun MeloButton(
                     }
                 }
                 def.kind == MeloButtonKind.StickPress -> {
-                    Box(Modifier.fillMaxSize().background(disc, CircleShape).border(5.dp, outline, CircleShape))
+                    Box(Modifier.fillMaxSize().background(disc, CircleShape).border(2.dp, outline, CircleShape))
                 }
                 else -> {
-                    Box(Modifier.fillMaxSize().background(disc, CircleShape).border(5.dp, outline, CircleShape))
+                    Box(Modifier.fillMaxSize().background(disc, CircleShape).border(2.dp, outline, CircleShape))
                 }
             }
             // Glyph, dimmer while pressed

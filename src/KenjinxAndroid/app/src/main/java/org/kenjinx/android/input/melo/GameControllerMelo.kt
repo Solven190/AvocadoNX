@@ -68,7 +68,9 @@ class GameControllerMelo(var activity: Activity) : IGameController {
             val qs = QuickSettings(viewModel.activity)
             val gameId = viewModel.loadGameModel.value?.titleId
             var layout by remember(gameId) { mutableStateOf(MeloLayoutStore.load(context, gameId)) }
-            var scale by remember { mutableStateOf(qs.meloControllerScale) }
+            // Read the scale fresh every composition, so a size changed in
+            // Settings applies as soon as the game view recomposes.
+            val scale = qs.meloControllerScale
             val router = remember { MeloTouchRouter() }
             val dpadPoint = remember(controller) {
                 MeloDpadPoint(onStick = { x, y -> controller.setStick(false, x, y) })
@@ -80,7 +82,6 @@ class GameControllerMelo(var activity: Activity) : IGameController {
             LaunchedEffect(controller.isVisible) {
                 if (controller.isVisible) {
                     layout = MeloLayoutStore.load(context, gameId)
-                    scale = QuickSettings(viewModel.activity).meloControllerScale
                 }
             }
 
