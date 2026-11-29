@@ -68,16 +68,19 @@ class GameControllerMelo(var activity: Activity) : IGameController {
             val qs = QuickSettings(viewModel.activity)
             val gameId = viewModel.loadGameModel.value?.titleId
             var layout by remember(gameId) { mutableStateOf(MeloLayoutStore.load(context, gameId)) }
+            var scale by remember { mutableStateOf(qs.meloControllerScale) }
             val router = remember { MeloTouchRouter() }
             val dpadPoint = remember(controller) {
                 MeloDpadPoint(onStick = { x, y -> controller.setStick(false, x, y) })
             }
 
-            // Reload the layout when the controller becomes visible, so
-            // edits saved from Settings apply without restarting the game.
+            // Reload the layout and the scale when the controller becomes
+            // visible, so edits saved from Settings apply without
+            // restarting the game.
             LaunchedEffect(controller.isVisible) {
                 if (controller.isVisible) {
                     layout = MeloLayoutStore.load(context, gameId)
+                    scale = QuickSettings(context).meloControllerScale
                 }
             }
 
@@ -85,7 +88,7 @@ class GameControllerMelo(var activity: Activity) : IGameController {
 
             MeloControllerView(
                 layout = layout,
-                globalScale = qs.meloControllerScale,
+                globalScale = scale,
                 opacity = qs.meloControllerOpacity,
                 stickButtons = qs.meloStickButtons,
                 slideEnabled = qs.meloButtonSlide,

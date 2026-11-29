@@ -373,6 +373,13 @@ fun MeloButton(
                                 }
                                 PointerEventType.Release -> {
                                     for (change in event.changes) {
+                                        // Only a finger that actually lifted
+                                        // releases: a Release event also
+                                        // carries the fingers still held,
+                                        // and releasing them is what made a
+                                        // held button drop when a second
+                                        // finger touched.
+                                        if (change.pressed) continue
                                         if (!router.owns(change.id)) continue
                                         router.release(change.id)
                                         change.consume()
@@ -392,7 +399,7 @@ fun MeloButton(
             val outline = Color.Black.copy(alpha = 0.6f)
             when {
                 def.trigger -> {
-                    Box(Modifier.fillMaxSize().background(disc, RoundedCornerShape(12.dp)).border(2.dp, outline, RoundedCornerShape(12.dp)))
+                    Box(Modifier.fillMaxSize().background(disc, RoundedCornerShape(8.dp)).border(2.dp, outline, RoundedCornerShape(8.dp)))
                 }
                 def.kind == MeloButtonKind.StickPress -> {
                     Box(Modifier.fillMaxSize().background(disc, CircleShape).border(2.dp, outline, CircleShape))

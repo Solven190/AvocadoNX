@@ -68,7 +68,7 @@ private fun MeloSelectionRing(
                     Modifier
                         .matchParentSize()
                         .padding((-7).dp)
-                        .border(2.5.dp, tint, RoundedCornerShape(12.dp))
+                        .border(2.5.dp, tint, RoundedCornerShape(8.dp))
                 )
             }
         }
@@ -94,7 +94,10 @@ private fun Modifier.meloEditGesture(
     return pointerInput(Unit) {
         awaitPointerEventScope {
             while (true) {
-                val down = awaitFirstDown()
+                // Accept the down even if another node consumed it: in edit
+                // mode the button underneath is disabled and must not block
+                // the drag.
+                val down = awaitFirstDown(requireUnconsumed = false)
                 down.consume()
                 var totalDrag = Offset.Zero
                 var dragging = false
@@ -123,6 +126,10 @@ private fun Modifier.meloEditGesture(
                                 }
                             }
                             PointerEventType.Release -> {
+                                // Only our own finger lifting ends the
+                                // gesture: a Release event also carries the
+                                // fingers still held.
+                                if (change.pressed) continue
                                 change.consume()
                                 done = true
                                 ended = true
