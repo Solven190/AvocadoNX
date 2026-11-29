@@ -192,7 +192,8 @@ fun MeloLayoutEditor(
                         current.copy(offset = MeloOffset(current.offset.x + drag.x.toDp().value, current.offset.y + drag.y.toDp().value))
                     }
                 }
-            }
+            },
+            onEditEnd = { MeloLayoutStore.save(context, layout, gameId) }
         )
 
         if (showEditControls) {

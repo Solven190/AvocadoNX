@@ -75,17 +75,14 @@ private fun MeloSelectionRing(
     }
 }
 
-// One pointerInput that decides tap vs drag on its own: a tap selects, a
-// drag (past touch slop) moves. A single detector avoids the two-detector
-// Tap to select, drag to move, using the framework detectors: the
-// hand-rolled pointer loop could miss a Release and leave the element
-// stuck with the editor unresponsive.
+// Edit gesture: tap selects, drag moves. Each drag step writes straight
+// to the stored offset, so the element follows the finger and stays put.
 @Composable
 private fun Modifier.meloEditGesture(
     onTap: () -> Unit,
     onDragStart: () -> Unit,
     onDrag: (Offset) -> Unit,
-    onDragEnd: (Offset) -> Unit
+    onDragEnd: () -> Unit
 ): Modifier {
     val latestOnTap by rememberUpdatedState(onTap)
     val latestOnDragStart by rememberUpdatedState(onDragStart)
@@ -94,17 +91,12 @@ private fun Modifier.meloEditGesture(
     return pointerInput(Unit) {
         detectTapGestures(onTap = { _ -> latestOnTap() })
     }.pointerInput(Unit) {
-        var totalDrag = Offset.Zero
         detectDragGestures(
-            onDragStart = {
-                totalDrag = Offset.Zero
-                latestOnDragStart()
-            },
-            onDragEnd = { latestOnDragEnd(totalDrag) },
-            onDragCancel = { latestOnDragEnd(totalDrag) },
+            onDragStart = { latestOnDragStart() },
+            onDragEnd = { latestOnDragEnd() },
+            onDragCancel = { latestOnDragEnd() },
             onDrag = { change, dragAmount ->
                 change.consume()
-                totalDrag += dragAmount
                 latestOnDrag(dragAmount)
             }
         )
@@ -120,20 +112,19 @@ private fun MeloEditableButton(
     isSelected: Boolean,
     onSelect: () -> Unit,
     onMove: (Offset) -> Unit,
+    onEditEnd: () -> Unit,
     content: @Composable () -> Unit
 ) {
     val context = LocalContext.current
     val density = LocalDensity.current
-    var dragOffset by remember(def.id) { mutableStateOf(Offset.Zero) }
     Box(
         Modifier
-            // One combined offset, saved + live drag, exactly like the
-            // source: the gesture element and the visual offset are one.
+            // Position comes from the stored offset alone.
             .offset {
                 val base = layout?.offset ?: MeloOffset()
                 IntOffset(
-                    with(density) { base.x.dp.toPx().toInt() } + dragOffset.x.toInt(),
-                    with(density) { base.y.dp.toPx().toInt() } + dragOffset.y.toInt()
+                    with(density) { base.x.dp.toPx().toInt() },
+                    with(density) { base.y.dp.toPx().toInt() }
                 )
             }
             .scale(if (isSelected) 1.06f else 1f)
@@ -144,13 +135,8 @@ private fun MeloEditableButton(
                     MeloHaptics.light(context)
                 },
                 onDragStart = { onSelect() },
-                onDrag = { dragAmount -> dragOffset += dragAmount },
-                onDragEnd = { _ ->
-                    // Commit the exact offset the button visibly moved, not a
-                    // separately accumulated total, so it cannot snap back.
-                    onMove(dragOffset)
-                    dragOffset = Offset.Zero
-                }
+                onDrag = { dragAmount -> onMove(dragAmount) },
+                onDragEnd = { onEditEnd() }
             ),
         contentAlignment = Alignment.Center
     ) {
@@ -173,11 +159,11 @@ private fun MeloEditableStick(
     globalScale: Float,
     isSelected: Boolean,
     onSelect: () -> Unit,
-    onMove: (Offset) -> Unit
+    onMove: (Offset) -> Unit,
+    onEditEnd: () -> Unit
 ) {
     val context = LocalContext.current
     val density = LocalDensity.current
-    var dragOffset by remember(isRight) { mutableStateOf(Offset.Zero) }
     val frameDp = 160f * globalScale * layout.scale
     Box(
         Modifier
@@ -185,8 +171,8 @@ private fun MeloEditableStick(
             .offset {
                 val base = layout.offset
                 IntOffset(
-                    with(density) { base.x.dp.toPx().toInt() } + dragOffset.x.toInt(),
-                    with(density) { base.y.dp.toPx().toInt() } + dragOffset.y.toInt()
+                    with(density) { base.x.dp.toPx().toInt() },
+                    with(density) { base.y.dp.toPx().toInt() }
                 )
             }
             .scale(if (isSelected) 1.04f else 1f)
@@ -197,13 +183,8 @@ private fun MeloEditableStick(
                     MeloHaptics.light(context)
                 },
                 onDragStart = { onSelect() },
-                onDrag = { dragAmount -> dragOffset += dragAmount },
-                onDragEnd = { _ ->
-                    // Commit the exact offset the stick visibly moved, not a
-                    // separately accumulated total, so it cannot snap back.
-                    onMove(dragOffset)
-                    dragOffset = Offset.Zero
-                }
+                onDrag = { dragAmount -> onMove(dragAmount) },
+                onDragEnd = { onEditEnd() }
             ),
         contentAlignment = Alignment.Center
     ) {
@@ -273,7 +254,8 @@ fun MeloControllerView(
     onSelectButton: (String?) -> Unit = {},
     onSelectJoystick: (String?) -> Unit = {},
     onButtonMoved: (String, Offset) -> Unit = { _, _ -> },
-    onJoystickMoved: (String, Offset) -> Unit = { _, _ -> }
+    onJoystickMoved: (String, Offset) -> Unit = { _, _ -> },
+    onEditEnd: () -> Unit = {}
 ) {
     BoxWithConstraints(
         modifier = modifier
@@ -307,7 +289,8 @@ fun MeloControllerView(
                         onSelectButton(if (selectedButton == def.id) null else def.id)
                         onSelectJoystick(null)
                     },
-                    onMove = { drag -> onButtonMoved(def.id, drag) }
+                    onMove = { drag -> onButtonMoved(def.id, drag) },
+                    onEditEnd = onEditEnd
                 ) {
                     MeloButton(
                         def = def,
@@ -442,7 +425,8 @@ fun MeloControllerView(
                             onSelectJoystick(if (selectedJoystick == stickId) null else stickId)
                             onSelectButton(null)
                         },
-                        onMove = { drag -> onJoystickMoved(stickId, drag) }
+                        onMove = { drag -> onJoystickMoved(stickId, drag) },
+                        onEditEnd = onEditEnd
                     )
                 } else if (!stickLayout.hidden) {
                     MeloJoystick(
