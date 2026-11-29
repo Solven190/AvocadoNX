@@ -5,8 +5,8 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitTouchSlopOrCancellation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -75,7 +75,7 @@ private fun MeloSelectionRing(
     }
 }
 
-// Edit gesture: tap selects, drag moves
+// Edit gesture: one detector decides tap or drag, like the source
 @Composable
 private fun Modifier.meloEditGesture(
     onTap: () -> Unit,
@@ -88,17 +88,31 @@ private fun Modifier.meloEditGesture(
     val latestOnDrag by rememberUpdatedState(onDrag)
     val latestOnDragEnd by rememberUpdatedState(onDragEnd)
     return pointerInput(Unit) {
-        detectTapGestures(onTap = { _ -> latestOnTap() })
-    }.pointerInput(Unit) {
-        detectDragGestures(
-            onDragStart = { latestOnDragStart() },
-            onDragEnd = { latestOnDragEnd() },
-            onDragCancel = { latestOnDragEnd() },
-            onDrag = { change, dragAmount ->
-                change.consume()
-                latestOnDrag(dragAmount)
+        awaitPointerEventScope {
+            while (true) {
+                val down = awaitFirstDown(requireUnconsumed = false)
+                val slop = awaitTouchSlopOrCancellation(down.id) { _, _ -> }
+                if (slop == null) {
+                    latestOnTap()
+                } else {
+                    latestOnDragStart()
+                    try {
+                        while (true) {
+                            val event = awaitPointerEvent()
+                            val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                            if (!change.pressed) break
+                            val delta = change.position - change.previousPosition
+                            if (delta != Offset.Zero) {
+                                change.consume()
+                                latestOnDrag(delta)
+                            }
+                        }
+                    } finally {
+                        latestOnDragEnd()
+                    }
+                }
             }
-        )
+        }
     }
 }
 
