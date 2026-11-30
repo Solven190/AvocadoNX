@@ -185,8 +185,6 @@ fun MeloLayoutEditor(
                         current.copy(offset = MeloOffset(current.offset.x + drag.x.toDp().value, current.offset.y + drag.y.toDp().value))
                     }
                 }
-                val off = layout.buttons[id]?.offset
-                MeloDiagLog.log(context, "SAVE button=$id drag=${drag.x},${drag.y} offset=${off?.x},${off?.y}")
             },
             onJoystickMoved = { id, drag ->
                 updateJoystick(id) { current ->
@@ -194,8 +192,6 @@ fun MeloLayoutEditor(
                         current.copy(offset = MeloOffset(current.offset.x + drag.x.toDp().value, current.offset.y + drag.y.toDp().value))
                     }
                 }
-                val off = layout.joysticks[id]?.offset
-                MeloDiagLog.log(context, "SAVE stick=$id drag=${drag.x},${drag.y} offset=${off?.x},${off?.y}")
             },
             onEditEnd = { MeloLayoutStore.save(context, layout, gameId) }
         )

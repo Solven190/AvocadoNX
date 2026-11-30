@@ -1,13 +1,12 @@
 package org.kenjinx.android.input.melo
 
-import android.content.Context
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.awaitTouchSlopOrCancellation
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -18,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
@@ -38,28 +38,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import java.io.File
-
-// Temporary diagnostic logging
-internal object MeloDiagLog {
-    fun log(context: Context, msg: String) {
-        runCatching {
-            val dir = File(context.getExternalFilesDir(null), "Logs")
-            dir.mkdirs()
-            val time = java.text.SimpleDateFormat("HH:mm:ss.SSS", java.util.Locale.US).format(java.util.Date())
-            File(dir, "melo-diag.log").appendText("$time $msg\n")
-        }
-    }
-}
 
 // Selection ring drawn around an element in edit mode
 @Composable
@@ -89,52 +74,30 @@ private fun MeloSelectionRing(
     }
 }
 
-// Edit gesture: one detector decides tap or drag, like the source
+// Edit gesture: tap to select, drag to move
 @Composable
 private fun Modifier.meloEditGesture(
     onTap: () -> Unit,
     onDragStart: () -> Unit,
     onDrag: (Offset) -> Unit,
-    onDragEnd: () -> Unit,
-    onLog: (String) -> Unit = {}
+    onDragEnd: () -> Unit
 ): Modifier {
     val latestOnTap by rememberUpdatedState(onTap)
     val latestOnDragStart by rememberUpdatedState(onDragStart)
     val latestOnDrag by rememberUpdatedState(onDrag)
     val latestOnDragEnd by rememberUpdatedState(onDragEnd)
-    val latestOnLog by rememberUpdatedState(onLog)
-    return pointerInput(Unit) {
-        awaitPointerEventScope {
-            while (true) {
-                val down = awaitFirstDown(requireUnconsumed = false)
-                val slop = awaitTouchSlopOrCancellation(down.id) { _, _ -> }
-                if (slop == null) {
-                    latestOnTap()
-                } else {
-                    latestOnDragStart()
-                    var moves = 0
-                    var total = Offset.Zero
-                    try {
-                        while (true) {
-                            val event = awaitPointerEvent()
-                            val change = event.changes.firstOrNull { it.id == down.id } ?: continue
-                            if (!change.pressed) break
-                            val delta = change.position - change.previousPosition
-                            if (delta != Offset.Zero) {
-                                change.consume()
-                                moves++
-                                total += delta
-                                latestOnDrag(delta)
-                            }
-                        }
-                    } finally {
-                        latestOnLog("DRAG-END moves=$moves total=${total.x},${total.y}")
-                        latestOnDragEnd()
-                    }
-                }
-            }
+    return this
+        .pointerInput(Unit) {
+            detectTapGestures(onTap = { latestOnTap() })
         }
-    }
+        .pointerInput(Unit) {
+            detectDragGestures(
+                onDragStart = { latestOnDragStart() },
+                onDragEnd = { latestOnDragEnd() },
+                onDragCancel = { latestOnDragEnd() },
+                onDrag = { _, dragAmount -> latestOnDrag(dragAmount) }
+            )
+        }
 }
 
 // Edit-mode wrapper for a button: tap to select, drag to move. The button
@@ -143,6 +106,7 @@ private fun Modifier.meloEditGesture(
 private fun MeloEditableButton(
     def: MeloButtonDef,
     layout: MeloButtonLayout?,
+    scale: Float,
     isSelected: Boolean,
     onSelect: () -> Unit,
     onMove: (Offset) -> Unit,
@@ -151,10 +115,14 @@ private fun MeloEditableButton(
 ) {
     val context = LocalContext.current
     val density = LocalDensity.current
+    val (baseW, baseH) = def.baseSizeDp()
+    val elementScale = layout?.scale ?: 1f
+    val sizeW = baseW * scale * elementScale
+    val sizeH = baseH * scale * elementScale
     var dragOffset by remember(def.id) { mutableStateOf(Offset.Zero) }
-    var wrapperSize by remember(def.id) { mutableStateOf(IntSize.Zero) }
     Box(
         Modifier
+            .requiredSize(sizeW.dp, sizeH.dp)
             // Stored offset plus the live drag, so the element follows the finger.
             .offset {
                 val base = layout?.offset ?: MeloOffset()
@@ -165,24 +133,18 @@ private fun MeloEditableButton(
             }
             .scale(if (isSelected) 1.06f else 1f)
             .alpha(if (layout?.hidden == true) 0.35f else 1f)
-            .onGloballyPositioned { wrapperSize = it.size }
             .meloEditGesture(
                 onTap = {
-                    MeloDiagLog.log(context, "TAP button=${def.id} trigger=${def.trigger} wrapper=${wrapperSize.width}x${wrapperSize.height}")
                     onSelect()
                     MeloHaptics.light(context)
                 },
-                onDragStart = {
-                    MeloDiagLog.log(context, "DRAG-START button=${def.id} trigger=${def.trigger} wrapper=${wrapperSize.width}x${wrapperSize.height}")
-                    onSelect()
-                },
+                onDragStart = { onSelect() },
                 onDrag = { dragAmount -> dragOffset += dragAmount },
                 onDragEnd = {
                     onMove(dragOffset)
                     dragOffset = Offset.Zero
                     onEditEnd()
-                },
-                onLog = { msg -> MeloDiagLog.log(context, "button=${def.id} $msg") }
+                }
             ),
         contentAlignment = Alignment.Center
     ) {
@@ -212,7 +174,6 @@ private fun MeloEditableStick(
     val density = LocalDensity.current
     val frameDp = 160f * globalScale * layout.scale
     var dragOffset by remember(isRight) { mutableStateOf(Offset.Zero) }
-    var wrapperSize by remember(isRight) { mutableStateOf(IntSize.Zero) }
     val stickId = if (isRight) "rightJoystick" else "leftJoystick"
     Box(
         Modifier
@@ -226,24 +187,18 @@ private fun MeloEditableStick(
             }
             .scale(if (isSelected) 1.04f else 1f)
             .alpha(if (layout.hidden) 0.35f else 1f)
-            .onGloballyPositioned { wrapperSize = it.size }
             .meloEditGesture(
                 onTap = {
-                    MeloDiagLog.log(context, "TAP stick=$stickId wrapper=${wrapperSize.width}x${wrapperSize.height}")
                     onSelect()
                     MeloHaptics.light(context)
                 },
-                onDragStart = {
-                    MeloDiagLog.log(context, "DRAG-START stick=$stickId wrapper=${wrapperSize.width}x${wrapperSize.height}")
-                    onSelect()
-                },
+                onDragStart = { onSelect() },
                 onDrag = { dragAmount -> dragOffset += dragAmount },
                 onDragEnd = {
                     onMove(dragOffset)
                     dragOffset = Offset.Zero
                     onEditEnd()
-                },
-                onLog = { msg -> MeloDiagLog.log(context, "stick=$stickId $msg") }
+                }
             ),
         contentAlignment = Alignment.Center
     ) {
@@ -341,6 +296,7 @@ fun MeloControllerView(
                 MeloEditableButton(
                     def = def,
                     layout = layout,
+                    scale = scale,
                     isSelected = isSelected,
                     onSelect = {
                         onSelectButton(if (isSelected) null else def.id)
