@@ -166,6 +166,7 @@ fun MeloLayoutEditor(
             .fillMaxSize()
             .background(Color.Black.copy(alpha = 0.85f))
     ) {
+        val isLandscape = maxWidth > maxHeight
         // Keep the inspector short enough that the bottom clusters stay
         // visible; in landscape the centre is empty, so it can show the
         // whole controller card without scrolling. It scrolls internally
@@ -173,7 +174,6 @@ fun MeloLayoutEditor(
         val inspectorMaxHeight = if (isLandscape) maxHeight * 0.7f else maxHeight * 0.42f
         // In landscape the left cluster sits under a left-aligned card,
         // so centre the inspector where the screen is empty instead.
-        val isLandscape = maxWidth > maxHeight
         // Controller preview in edit mode
         MeloControllerView(
             layout = layout,
