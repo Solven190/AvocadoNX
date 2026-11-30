@@ -60,14 +60,12 @@ private fun MeloSelectionRing(
                 Box(
                     Modifier
                         .matchParentSize()
-                        .padding((-7).dp)
                         .border(2.5.dp, tint, CircleShape)
                 )
             } else {
                 Box(
                     Modifier
                         .matchParentSize()
-                        .padding((-7).dp)
                         .border(2.5.dp, tint, RoundedCornerShape(16.dp))
                 )
             }
@@ -145,17 +143,12 @@ private fun MeloEditableButton(
             .alpha(if (layout?.hidden == true) 0.35f else 1f)
             .meloEditGesture(
                 onTap = {
-                    MeloGestureLog.append(context, "TAP id=${def.id}")
                     onSelect()
                     MeloHaptics.light(context)
                 },
-                onDragStart = {
-                    MeloGestureLog.append(context, "DRAG-START id=${def.id}")
-                    onSelect()
-                },
+                onDragStart = { onSelect() },
                 onDrag = { dragAmount -> dragOffset += dragAmount },
                 onDragEnd = {
-                    MeloGestureLog.append(context, "DRAG-END id=${def.id} total=$dragOffset")
                     onMove(dragOffset)
                     dragOffset = Offset.Zero
                     onEditEnd()
@@ -203,17 +196,12 @@ private fun MeloEditableStick(
             .alpha(if (layout.hidden) 0.35f else 1f)
             .meloEditGesture(
                 onTap = {
-                    MeloGestureLog.append(context, "TAP id=${if (isRight) "rightJoystick" else "leftJoystick"}")
                     onSelect()
                     MeloHaptics.light(context)
                 },
-                onDragStart = {
-                    MeloGestureLog.append(context, "DRAG-START id=${if (isRight) "rightJoystick" else "leftJoystick"}")
-                    onSelect()
-                },
+                onDragStart = { onSelect() },
                 onDrag = { dragAmount -> dragOffset += dragAmount },
                 onDragEnd = {
-                    MeloGestureLog.append(context, "DRAG-END id=${if (isRight) "rightJoystick" else "leftJoystick"} total=$dragOffset")
                     onMove(dragOffset)
                     dragOffset = Offset.Zero
                     onEditEnd()

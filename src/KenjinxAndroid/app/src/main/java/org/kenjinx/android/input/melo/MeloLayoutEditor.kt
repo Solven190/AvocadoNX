@@ -34,7 +34,6 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -105,19 +104,6 @@ fun MeloLayoutEditor(
     val router = remember { MeloTouchRouter() }
     val dpadPoint = remember {
         MeloDpadPoint(onStick = { _, _ -> })
-    }
-
-    // Temporary diagnostic: fresh gesture log and a main-thread stall watch
-    // while the editor is open. Removed once the freeze is diagnosed.
-    val stallWatch = remember { MeloGestureLog.StallWatch(context) }
-    DisposableEffect(Unit) {
-        MeloGestureLog.clear(context)
-        MeloGestureLog.append(context, "EDITOR OPEN")
-        stallWatch.start()
-        onDispose {
-            MeloGestureLog.append(context, "EDITOR CLOSE")
-            stallWatch.stop()
-        }
     }
 
     val importLauncher = rememberLauncherForActivityResult(
@@ -207,10 +193,7 @@ fun MeloLayoutEditor(
                     }
                 }
             },
-            onEditEnd = {
-                MeloLayoutStore.save(context, layout, gameId)
-                MeloGestureLog.append(context, "SAVE buttons=${layout.buttons.size}")
-            }
+            onEditEnd = { MeloLayoutStore.save(context, layout, gameId) }
         )
 
         if (showEditControls) {
