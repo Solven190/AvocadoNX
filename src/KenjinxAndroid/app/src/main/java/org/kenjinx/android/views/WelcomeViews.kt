@@ -6,8 +6,8 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -36,6 +36,7 @@ import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.FolderShared
 import androidx.compose.material.icons.filled.VpnKey
 import androidx.compose.material.icons.outlined.Memory
+import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -51,11 +52,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -117,6 +118,16 @@ class WelcomeViews {
             val firmwareVersion = remember { mutableStateOf(mainViewModel.firmwareVersion) }
             val gamesRefresh = remember { mutableIntStateOf(0) }
             val accessGranted = remember(mainViewModel.resumeTick) { hasFileAccess() }
+            val keysInstalled = remember(keysRefresh.intValue) {
+                File(MainActivity.AppPath + "/system/prod.keys").exists()
+            }
+            val gamesSet = remember(gamesRefresh.intValue) {
+                mainViewModel.defaultGameFolderUri != null
+            }
+            // Next on the install page stays hidden until every required
+            // file is in place; Skip (top right) still leaves the flow.
+            val installComplete = accessGranted && keysInstalled &&
+                firmwareVersion.value.isNotEmpty() && gamesSet
             val showKeyDialog = remember { mutableStateOf(false) }
             val showFirmwareDialog = remember { mutableStateOf(false) }
 
@@ -220,10 +231,9 @@ class WelcomeViews {
                                     when (page) {
                                         0 -> WelcomePage()
                                         1 -> InstallPage(
-                                            mainViewModel = mainViewModel,
-                                            keysRefresh = keysRefresh.intValue,
+                                            keysInstalled = keysInstalled,
                                             firmwareVersion = firmwareVersion.value,
-                                            gamesRefresh = gamesRefresh.intValue,
+                                            gamesSet = gamesSet,
                                             accessGranted = accessGranted,
                                             onInstallKeys = { showKeyDialog.value = true },
                                             onInstallFirmware = { showFirmwareDialog.value = true },
@@ -237,14 +247,11 @@ class WelcomeViews {
                                             },
                                         )
                                         else -> FinishPage(
-                                            keysInstalled = remember(keysRefresh.intValue) {
-                                                File(MainActivity.AppPath + "/system/prod.keys").exists()
-                                            },
+                                            keysInstalled = keysInstalled,
                                             firmwareVersion = firmwareVersion.value,
-                                            gamesSet = remember(gamesRefresh.intValue) {
-                                                mainViewModel.defaultGameFolderUri != null
-                                            },
+                                            gamesSet = gamesSet,
                                             accessGranted = accessGranted,
+                                            onBackToSetup = { currentPage = 1 },
                                         )
                                     }
                                 }
@@ -254,8 +261,12 @@ class WelcomeViews {
                         }
                     }
                     Spacer(modifier = Modifier.height(16.dp))
+                    val showNext = currentPage != 1 || installComplete
                     WelcomeActions(
                         isLastPage = isLastPage,
+                        showPrimary = showNext,
+                        hint = if (showNext) null
+                        else stringResource(R.string.welcome_complete_to_continue),
                         onPrimary = {
                             if (isLastPage) {
                                 finishAndGoHome(navController, context)
@@ -271,156 +282,28 @@ class WelcomeViews {
     }
 }
 
-// Handheld illustration, built from theme colors (no app icon: the launcher
-// icon renders too small to carry this screen).
+// Hero illustration (res/drawable/welcome_hero.png): a real handheld
+// illustration that sits on the dark background, like the reference
+// emulators do, instead of a drawn stand-in.
 @Composable
-private fun ConsoleHero(modifier: Modifier = Modifier) {
+private fun WelcomeHero(modifier: Modifier = Modifier) {
     val scale = remember { Animatable(0.85f) }
     val alpha = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
         launch { scale.animateTo(1f, tween(600, easing = FastOutSlowInEasing)) }
         alpha.animateTo(1f, tween(500))
     }
-    Box(
+    Image(
+        painter = painterResource(R.drawable.welcome_hero),
+        contentDescription = null,
         modifier = modifier
-            .size(width = 224.dp, height = 172.dp)
+            .size(256.dp)
             .graphicsLayer {
                 scaleX = scale.value
                 scaleY = scale.value
                 this.alpha = alpha.value
             },
-        contentAlignment = Alignment.Center,
-    ) {
-        // Echo
-        Box(
-            modifier = Modifier
-                .size(width = 208.dp, height = 148.dp)
-                .offset(10.dp, 12.dp)
-                .graphicsLayer { rotationZ = -6f }
-                .clip(RoundedCornerShape(36.dp))
-                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.28f))
-        )
-        // Body
-        Box(
-            modifier = Modifier
-                .size(width = 208.dp, height = 148.dp)
-                .graphicsLayer { rotationZ = -6f }
-                .shadow(16.dp, RoundedCornerShape(36.dp))
-                .clip(RoundedCornerShape(36.dp))
-                .background(
-                    Brush.linearGradient(
-                        colors = listOf(
-                            MaterialTheme.colorScheme.surfaceVariant,
-                            MaterialTheme.colorScheme.surface
-                        )
-                    )
-                )
-                .border(
-                    1.dp,
-                    MaterialTheme.colorScheme.outline.copy(alpha = 0.4f),
-                    RoundedCornerShape(36.dp)
-                ),
-            contentAlignment = Alignment.Center,
-        ) {
-            // Shoulder buttons
-            Box(
-                modifier = Modifier
-                    .align(Alignment.TopStart)
-                    .padding(top = 8.dp, start = 36.dp)
-                    .size(width = 28.dp, height = 8.dp)
-                    .clip(RoundedCornerShape(4.dp))
-                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.55f))
-            )
-            Box(
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(top = 8.dp, end = 36.dp)
-                    .size(width = 28.dp, height = 8.dp)
-                    .clip(RoundedCornerShape(4.dp))
-                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.55f))
-            )
-            // Screen
-            Box(
-                modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .padding(top = 20.dp)
-                    .size(width = 96.dp, height = 64.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(MaterialTheme.colorScheme.primary),
-                contentAlignment = Alignment.Center,
-            ) {
-                // Plus on the screen
-                Box(
-                    modifier = Modifier
-                        .size(width = 10.dp, height = 32.dp)
-                        .clip(RoundedCornerShape(4.dp))
-                        .background(MaterialTheme.colorScheme.onPrimary)
-                )
-                Box(
-                    modifier = Modifier
-                        .size(width = 32.dp, height = 10.dp)
-                        .clip(RoundedCornerShape(4.dp))
-                        .background(MaterialTheme.colorScheme.onPrimary)
-                )
-            }
-            // D-pad
-            Box(
-                modifier = Modifier
-                    .align(Alignment.CenterStart)
-                    .padding(start = 18.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(width = 36.dp, height = 12.dp)
-                        .clip(RoundedCornerShape(4.dp))
-                        .background(MaterialTheme.colorScheme.primary)
-                )
-                Box(
-                    modifier = Modifier
-                        .size(width = 12.dp, height = 36.dp)
-                        .clip(RoundedCornerShape(4.dp))
-                        .background(MaterialTheme.colorScheme.primary)
-                )
-            }
-            // Action buttons
-            Column(
-                modifier = Modifier
-                    .align(Alignment.CenterEnd)
-                    .padding(end = 18.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Box(
-                        modifier = Modifier
-                            .size(12.dp)
-                            .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.primary)
-                    )
-                    Box(
-                        modifier = Modifier
-                            .size(12.dp)
-                            .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.primary)
-                    )
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Box(
-                        modifier = Modifier
-                            .size(12.dp)
-                            .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.primary)
-                    )
-                    Box(
-                        modifier = Modifier
-                            .size(12.dp)
-                            .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.primary)
-                    )
-                }
-            }
-        }
-    }
+    )
 }
 
 // Page 1: welcome
@@ -434,7 +317,7 @@ private fun WelcomePage() {
         verticalArrangement = Arrangement.spacedBy(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        ConsoleHero()
+        WelcomeHero()
         Text(
             text = stringResource(R.string.welcome_title),
             style = MaterialTheme.typography.headlineMedium,
@@ -458,26 +341,19 @@ private fun WelcomePage() {
     }
 }
 
-// Page 2: install the required files, in order — file access, keys,
+// Page 2: install the required files, in order: file access, keys,
 // firmware, games.
 @Composable
 private fun InstallPage(
-    mainViewModel: MainViewModel,
-    keysRefresh: Int,
+    keysInstalled: Boolean,
     firmwareVersion: String,
-    gamesRefresh: Int,
+    gamesSet: Boolean,
     accessGranted: Boolean,
     onInstallKeys: () -> Unit,
     onInstallFirmware: () -> Unit,
     onChooseGames: () -> Unit,
     onGrantAccess: () -> Unit,
 ) {
-    val keysInstalled = remember(keysRefresh) {
-        File(MainActivity.AppPath + "/system/prod.keys").exists()
-    }
-    val gamesSet = remember(gamesRefresh) {
-        mainViewModel.defaultGameFolderUri != null
-    }
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -679,7 +555,10 @@ private fun FinishPage(
     firmwareVersion: String,
     gamesSet: Boolean,
     accessGranted: Boolean,
+    onBackToSetup: () -> Unit,
 ) {
+    val allReady = accessGranted && keysInstalled &&
+        firmwareVersion.isNotEmpty() && gamesSet
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -688,7 +567,7 @@ private fun FinishPage(
         verticalArrangement = Arrangement.spacedBy(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        // Done mark
+        // Done mark (or a pending mark while steps are still missing)
         Box(
             modifier = Modifier
                 .size(96.dp)
@@ -697,21 +576,28 @@ private fun FinishPage(
             contentAlignment = Alignment.Center,
         ) {
             Icon(
-                imageVector = Icons.Filled.Check,
+                imageVector = if (allReady) Icons.Filled.Check
+                else Icons.Outlined.Schedule,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(48.dp)
             )
         }
         Text(
-            text = stringResource(R.string.welcome_finish_title),
+            text = stringResource(
+                if (allReady) R.string.welcome_finish_title
+                else R.string.welcome_finish_missing_title
+            ),
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center,
         )
         Text(
-            text = stringResource(R.string.welcome_finish_body),
+            text = stringResource(
+                if (allReady) R.string.welcome_finish_body
+                else R.string.welcome_finish_missing_body
+            ),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
@@ -756,6 +642,19 @@ private fun FinishPage(
                         else R.string.welcome_status_not_set
                     ),
                     ready = gamesSet,
+                )
+            }
+        }
+        if (!allReady) {
+            Button(
+                onClick = onBackToSetup,
+                modifier = Modifier.defaultMinSize(minHeight = 48.dp),
+                shape = RoundedCornerShape(24.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.welcome_back_to_setup),
+                    maxLines = 1,
+                    softWrap = false,
                 )
             }
         }
@@ -837,32 +736,50 @@ private fun PageIndicator(currentPage: Int, pageCount: Int) {
 @Composable
 private fun WelcomeActions(
     isLastPage: Boolean,
+    showPrimary: Boolean,
+    hint: String?,
     onPrimary: () -> Unit,
 ) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.End,
-    ) {
-        Button(
-            onClick = onPrimary,
-            modifier = Modifier.defaultMinSize(minHeight = 48.dp),
-            shape = RoundedCornerShape(24.dp),
-            contentPadding = PaddingValues(horizontal = 20.dp),
+    if (showPrimary) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.End,
+        ) {
+            Button(
+                onClick = onPrimary,
+                modifier = Modifier.defaultMinSize(minHeight = 48.dp),
+                shape = RoundedCornerShape(24.dp),
+                contentPadding = PaddingValues(horizontal = 20.dp),
+            ) {
+                Text(
+                    text = if (isLastPage) {
+                        stringResource(R.string.welcome_open_library)
+                    } else {
+                        stringResource(R.string.welcome_next)
+                    },
+                    maxLines = 1,
+                    softWrap = false,
+                )
+                Spacer(Modifier.width(8.dp))
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp)
+                )
+            }
+        }
+    } else if (hint != null) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .defaultMinSize(minHeight = 48.dp),
+            contentAlignment = Alignment.Center,
         ) {
             Text(
-                text = if (isLastPage) {
-                    stringResource(R.string.welcome_open_library)
-                } else {
-                    stringResource(R.string.welcome_next)
-                },
-                maxLines = 1,
-                softWrap = false,
-            )
-            Spacer(Modifier.width(8.dp))
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                contentDescription = null,
-                modifier = Modifier.size(18.dp)
+                text = hint,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
             )
         }
     }
