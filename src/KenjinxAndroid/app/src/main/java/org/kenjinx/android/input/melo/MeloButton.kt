@@ -31,6 +31,7 @@ import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -159,31 +160,41 @@ class MeloDpadPoint(
 
 // The glyph drawn on a button. Matches the MeloNX reference: a light disc
 // behind a dark glyph (the reference buttons are near-white with dark
-// letters and triangles, not dark discs with white glyphs).
+// letters and triangles, not dark discs with white glyphs). Font padding
+// is off so a single glyph sits exactly on the disc centre.
 @Composable
 private fun MeloButtonIcon(def: MeloButtonDef, sizeDp: Float) {
     val dark = Color.Black.copy(alpha = 0.75f)
+    val noPadding = PlatformTextStyle(includeFontPadding = false)
     when (def.kind) {
         MeloButtonKind.Letter -> {
             BasicText(
                 text = def.label,
-                style = TextStyle(color = dark, fontSize = (sizeDp * 0.6f).sp, fontWeight = FontWeight.Bold)
+                style = TextStyle(color = dark, fontSize = (sizeDp * 0.6f).sp, fontWeight = FontWeight.Bold, platformStyle = noPadding)
             )
         }
         MeloButtonKind.Minus -> {
             BasicText(
                 text = def.label,
-                style = TextStyle(color = dark, fontSize = (sizeDp * 0.62f).sp, fontWeight = FontWeight.Bold)
+                style = TextStyle(color = dark, fontSize = (sizeDp * 0.62f).sp, fontWeight = FontWeight.Bold, platformStyle = noPadding)
             )
         }
         MeloButtonKind.Plus -> {
             BasicText(
                 text = def.label,
-                style = TextStyle(color = dark, fontSize = (sizeDp * 0.62f).sp, fontWeight = FontWeight.Bold)
+                style = TextStyle(color = dark, fontSize = (sizeDp * 0.62f).sp, fontWeight = FontWeight.Bold, platformStyle = noPadding)
             )
         }
         MeloButtonKind.Dpad -> {
-            Canvas(Modifier.size((sizeDp * 0.50f).dp, (sizeDp * 0.425f).dp)) {
+            // Reference triangles are short and wide at the base, not long
+            // and narrow: Up/Down are wider than tall, Left/Right taller
+            // than wide. A long triangle pokes out of the disc.
+            val (tw, th) = when (def.dpadDirection) {
+                MeloDpadDirection.Up, MeloDpadDirection.Down -> 0.36f to 0.32f
+                MeloDpadDirection.Left, MeloDpadDirection.Right -> 0.32f to 0.36f
+                null -> 0.36f to 0.36f
+            }
+            Canvas(Modifier.size((sizeDp * tw).dp, (sizeDp * th).dp)) {
                 val w = size.width
                 val h = size.height
                 val path = Path().apply {
@@ -209,15 +220,14 @@ private fun MeloButtonIcon(def: MeloButtonDef, sizeDp: Float) {
         MeloButtonKind.Trigger -> {
             BasicText(
                 text = def.label,
-                style = TextStyle(color = dark, fontSize = (sizeDp * 0.55f).sp, fontWeight = FontWeight.Bold)
+                style = TextStyle(color = dark, fontSize = (sizeDp * 0.55f).sp, fontWeight = FontWeight.Bold, platformStyle = noPadding)
             )
         }
         MeloButtonKind.StickPress -> {
-            // Disc is filled; the glyph is only the dot
-            Box(
-                Modifier
-                    .size((sizeDp * 0.24f).dp)
-                    .background(dark, CircleShape)
+            // The stick-press label, so the button reads L3 / R3
+            BasicText(
+                text = def.label,
+                style = TextStyle(color = dark, fontSize = (sizeDp * 0.40f).sp, fontWeight = FontWeight.Bold, platformStyle = noPadding)
             )
         }
     }

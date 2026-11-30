@@ -56,6 +56,7 @@
     <string name="desc_melo_controller_opacity">Pas aan hoe doorzichtig de controller op het scherm is.</string>
     <string name="desc_melo_controller_size">Pas de totale grootte van de controller op het scherm aan.</string>
     <string name="desc_melo_dpad_as_stick">Gebruik de D-pad om de linkerstick te bedienen in plaats van de D-pad-knoppen.</string>
+    <string name="desc_melo_haptics">Tril lichtjes wanneer je een knop aanraakt.</string>
     <string name="desc_melo_roll_between_buttons">Schuif met een vinger rechtstreeks van de ene knop naar de andere.</string>
     <string name="desc_melo_show_stick_buttons">Toon de L3- en R3-knoppen naast de min- en plusknop.</string>
     <string name="melo_always_show_background">Achtergrond altijd tonen</string>
@@ -69,6 +70,7 @@
     <string name="melo_dpad_as_stick">D-pad werkt als stick</string>
     <string name="melo_edit_layout">Indeling bewerken</string>
     <string name="melo_export_layout">Indeling exporteren…</string>
+    <string name="melo_haptics">Trilling van knoppen</string>
     <string name="melo_hide">Verbergen</string>
     <string name="melo_hide_button">Knop verbergen</string>
     <string name="melo_hide_buttons_underneath">Knoppen onder de stick verbergen</string>

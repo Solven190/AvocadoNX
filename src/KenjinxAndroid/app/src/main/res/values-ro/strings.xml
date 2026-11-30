@@ -56,6 +56,7 @@
     <string name="desc_melo_controller_opacity">Ajustează cât de transparent este controllerul de pe ecran.</string>
     <string name="desc_melo_controller_size">Ajustează dimensiunea totală a controllerului de pe ecran.</string>
     <string name="desc_melo_dpad_as_stick">Folosește D-padul pentru a mișca stickul stâng în locul butoanelor D-pad.</string>
+    <string name="desc_melo_haptics">Vibrează ușor când atingi un buton.</string>
     <string name="desc_melo_roll_between_buttons">Glisează degetul direct de la un buton la altul.</string>
     <string name="desc_melo_show_stick_buttons">Afișează butoanele L3 și R3 lângă butoanele minus și plus.</string>
     <string name="melo_always_show_background">Afișează mereu fundalul</string>
@@ -69,6 +70,7 @@
     <string name="melo_dpad_as_stick">D-pad funcționează ca stick</string>
     <string name="melo_edit_layout">Editează aspectul</string>
     <string name="melo_export_layout">Exportă aspectul…</string>
+    <string name="melo_haptics">Vibrația butoanelor</string>
     <string name="melo_hide">Ascunde</string>
     <string name="melo_hide_button">Ascunde butonul</string>
     <string name="melo_hide_buttons_underneath">Ascunde butoanele de sub stick</string>

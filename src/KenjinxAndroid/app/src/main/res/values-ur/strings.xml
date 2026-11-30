@@ -56,6 +56,7 @@
     <string name="desc_melo_controller_opacity">آن اسکرین کنٹرولر کی شفافیت ایڈجسٹ کریں۔</string>
     <string name="desc_melo_controller_size">آن اسکرین کنٹرولر کا مجموعی سائز ایڈجسٹ کریں۔</string>
     <string name="desc_melo_dpad_as_stick">D-پیڈ بٹنوں کے بجائے بائیں اسٹک چلانے کے لیے D-پیڈ استعمال کریں۔</string>
+    <string name="desc_melo_haptics">بٹن چھونے پر ہلکی وائبریشن ہوگی۔</string>
     <string name="desc_melo_roll_between_buttons">انگلی کو براہ راست ایک بٹن سے دوسرے بٹن تک سلائیڈ کریں۔</string>
     <string name="desc_melo_show_stick_buttons">مائنس اور پلس بٹنوں کے ساتھ L3 اور R3 بٹن دکھائیں۔</string>
     <string name="melo_always_show_background">پس منظر ہمیشہ دکھائیں</string>
@@ -69,6 +70,7 @@
     <string name="melo_dpad_as_stick">D-پیڈ اسٹک کی طرح کام کرے</string>
     <string name="melo_edit_layout">لے آؤٹ میں ترمیم کریں</string>
     <string name="melo_export_layout">لے آؤٹ برآمد کریں…</string>
+    <string name="melo_haptics">بٹن وائبریشن</string>
     <string name="melo_hide">چھپائیں</string>
     <string name="melo_hide_button">بٹن چھپائیں</string>
     <string name="melo_hide_buttons_underneath">اسٹک کے نیچے والے بٹن چھپائیں</string>

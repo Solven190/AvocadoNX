@@ -56,6 +56,7 @@
     <string name="desc_melo_controller_opacity">Điều chỉnh độ trong suốt của tay cầm trên màn hình.</string>
     <string name="desc_melo_controller_size">Điều chỉnh kích thước tổng thể của tay cầm trên màn hình.</string>
     <string name="desc_melo_dpad_as_stick">Dùng D-pad để điều khiển cần trái thay vì các nút D-pad.</string>
+    <string name="desc_melo_haptics">Rung nhẹ khi bạn chạm vào một nút.</string>
     <string name="desc_melo_roll_between_buttons">Trượt ngón tay thẳng từ nút này sang nút khác.</string>
     <string name="desc_melo_show_stick_buttons">Hiển thị các nút L3 và R3 bên cạnh các nút trừ và cộng.</string>
     <string name="melo_always_show_background">Luôn hiển thị nền</string>
@@ -69,6 +70,7 @@
     <string name="melo_dpad_as_stick">D-pad hoạt động như cần</string>
     <string name="melo_edit_layout">Chỉnh sửa bố cục</string>
     <string name="melo_export_layout">Xuất bố cục…</string>
+    <string name="melo_haptics">Rung nút bấm</string>
     <string name="melo_hide">Ẩn</string>
     <string name="melo_hide_button">Ẩn nút</string>
     <string name="melo_hide_buttons_underneath">Ẩn các nút bên dưới cần</string>

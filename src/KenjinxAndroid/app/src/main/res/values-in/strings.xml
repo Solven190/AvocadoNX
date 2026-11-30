@@ -56,6 +56,7 @@
     <string name="desc_melo_controller_opacity">Sesuaikan seberapa transparan pengontrol di layar.</string>
     <string name="desc_melo_controller_size">Sesuaikan ukuran keseluruhan pengontrol di layar.</string>
     <string name="desc_melo_dpad_as_stick">Gunakan D-pad untuk menggerakkan stik kiri, bukan tombol D-pad.</string>
+    <string name="desc_melo_haptics">Bergetar pelan saat Anda menyentuh tombol.</string>
     <string name="desc_melo_roll_between_buttons">Geser jari langsung dari satu tombol ke tombol berikutnya.</string>
     <string name="desc_melo_show_stick_buttons">Tampilkan tombol L3 dan R3 di samping tombol minus dan plus.</string>
     <string name="melo_always_show_background">Selalu Tampilkan Latar</string>
@@ -69,6 +70,7 @@
     <string name="melo_dpad_as_stick">D-Pad Berfungsi Sebagai Stik</string>
     <string name="melo_edit_layout">Edit Tata Letak</string>
     <string name="melo_export_layout">Ekspor Tata Letak…</string>
+    <string name="melo_haptics">Getaran Tombol</string>
     <string name="melo_hide">Sembunyikan</string>
     <string name="melo_hide_button">Sembunyikan Tombol</string>
     <string name="melo_hide_buttons_underneath">Sembunyikan Tombol di Bawah Stik</string>

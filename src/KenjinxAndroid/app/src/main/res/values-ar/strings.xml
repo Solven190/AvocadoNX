@@ -56,6 +56,7 @@
     <string name="desc_melo_controller_opacity">اضبط درجة شفافية وحدة التحكم على الشاشة.</string>
     <string name="desc_melo_controller_size">اضبط الحجم الكلي لوحدة التحكم على الشاشة.</string>
     <string name="desc_melo_dpad_as_stick">استخدم لوحة الاتجاهات للتحكم في العصا اليسرى بدلًا من أزرار الاتجاهات.</string>
+    <string name="desc_melo_haptics">اهتزاز خفيف عند لمس أي زر.</string>
     <string name="desc_melo_roll_between_buttons">مرّر إصبعك مباشرة من زر إلى آخر.</string>
     <string name="desc_melo_show_stick_buttons">أظهر زرَّي L3 وR3 بجانب زرَّي الناقص والزائد.</string>
     <string name="melo_always_show_background">إظهار الخلفية دائمًا</string>
@@ -69,6 +70,7 @@
     <string name="melo_dpad_as_stick">لوحة الاتجاهات تعمل كعصا</string>
     <string name="melo_edit_layout">تعديل التخطيط</string>
     <string name="melo_export_layout">تصدير التخطيط…</string>
+    <string name="melo_haptics">اهتزاز الأزرار</string>
     <string name="melo_hide">إخفاء</string>
     <string name="melo_hide_button">إخفاء الزر</string>
     <string name="melo_hide_buttons_underneath">إخفاء الأزرار أسفل العصا</string>

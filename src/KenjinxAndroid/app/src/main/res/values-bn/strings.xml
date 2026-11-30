@@ -56,6 +56,7 @@
     <string name="desc_melo_controller_opacity">অন-স্ক্রিন কন্ট্রোলারের স্বচ্ছতা সামঞ্জস্য করুন।</string>
     <string name="desc_melo_controller_size">অন-স্ক্রিন কন্ট্রোলারের সামগ্রিক আকার সামঞ্জস্য করুন।</string>
     <string name="desc_melo_dpad_as_stick">D-প্যাড বোতামের পরিবর্তে বাম স্টিক চালাতে D-প্যাড ব্যবহার করুন।</string>
+    <string name="desc_melo_haptics">বোতাম স্পর্শ করলে হালকাভাবে ভাইব্রেট হবে।</string>
     <string name="desc_melo_roll_between_buttons">আঙুল সরাসরি এক বোতাম থেকে পরের বোতামে স্লাইড করুন।</string>
     <string name="desc_melo_show_stick_buttons">মাইনাস ও প্লাস বোতামের পাশে L3 এবং R3 বোতাম দেখান।</string>
     <string name="melo_always_show_background">সবসময় পটভূমি দেখান</string>
@@ -69,6 +70,7 @@
     <string name="melo_dpad_as_stick">D-প্যাড স্টিকের মতো কাজ করুক</string>
     <string name="melo_edit_layout">লেআউট সম্পাদনা করুন</string>
     <string name="melo_export_layout">লেআউট রপ্তানি করুন…</string>
+    <string name="melo_haptics">বোতাম ভাইব্রেশন</string>
     <string name="melo_hide">লুকান</string>
     <string name="melo_hide_button">বোতাম লুকান</string>
     <string name="melo_hide_buttons_underneath">স্টিকের নিচের বোতাম লুকান</string>

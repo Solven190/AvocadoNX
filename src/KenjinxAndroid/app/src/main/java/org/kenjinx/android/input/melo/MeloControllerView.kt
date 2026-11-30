@@ -269,6 +269,8 @@ fun MeloControllerView(
     selectedJoystick: String? = null,
     onSelectButton: (String?) -> Unit = {},
     onSelectJoystick: (String?) -> Unit = {},
+    onDragSelectButton: (String) -> Unit = {},
+    onDragSelectJoystick: (String) -> Unit = {},
     onButtonMoved: (String, Offset) -> Unit = { _, _ -> },
     onJoystickMoved: (String, Offset) -> Unit = { _, _ -> },
     onEditEnd: () -> Unit = {}
@@ -304,10 +306,7 @@ fun MeloControllerView(
                         onSelectButton(if (isSelected) null else def.id)
                         onSelectJoystick(null)
                     },
-                    onDragSelect = {
-                        onSelectButton(def.id)
-                        onSelectJoystick(null)
-                    },
+                    onDragSelect = { onDragSelectButton(def.id) },
                     onMove = { drag -> onButtonMoved(def.id, drag) },
                     onEditEnd = onEditEnd
                 ) {
@@ -436,10 +435,7 @@ fun MeloControllerView(
                             onSelectJoystick(if (selectedJoystick == stickId) null else stickId)
                             onSelectButton(null)
                         },
-                        onDragSelect = {
-                            onSelectJoystick(stickId)
-                            onSelectButton(null)
-                        },
+                        onDragSelect = { onDragSelectJoystick(stickId) },
                         onMove = { drag -> onJoystickMoved(stickId, drag) },
                         onEditEnd = onEditEnd
                     )

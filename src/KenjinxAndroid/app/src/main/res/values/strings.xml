@@ -57,6 +57,7 @@
     <string name="desc_melo_controller_opacity">Adjust how transparent the on-screen controller is.</string>
     <string name="desc_melo_controller_size">Adjust the overall size of the on-screen controller.</string>
     <string name="desc_melo_dpad_as_stick">Use the D-pad to drive the left stick instead of the D-pad buttons.</string>
+    <string name="desc_melo_haptics">Vibrate lightly when you touch a button.</string>
     <string name="desc_melo_roll_between_buttons">Slide a finger straight from one button to the next.</string>
     <string name="desc_melo_show_stick_buttons">Show the L3 and R3 buttons next to the minus and plus buttons.</string>
     <string name="melo_always_show_background">Always Show Background</string>
@@ -70,6 +71,7 @@
     <string name="melo_dpad_as_stick">D-Pad Acts Like a Stick</string>
     <string name="melo_edit_layout">Edit Layout</string>
     <string name="melo_export_layout">Export Layout…</string>
+    <string name="melo_haptics">Button Vibration</string>
     <string name="melo_hide">Hide</string>
     <string name="melo_hide_button">Hide Button</string>
     <string name="melo_hide_buttons_underneath">Hide Buttons Underneath</string>

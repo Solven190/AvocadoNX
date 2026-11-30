@@ -82,6 +82,7 @@ class QuickSettings(val activity: Activity) {
     var meloStickButtons: Boolean
     var meloButtonSlide: Boolean
     var meloJoystickDpad: Boolean
+    var meloHaptics: Boolean
 
     var enableStubLogs: Boolean
     var enableInfoLogs: Boolean
@@ -157,6 +158,7 @@ class QuickSettings(val activity: Activity) {
         meloStickButtons = sharedPref.getBoolean("meloStickButtons", false)
         meloButtonSlide = sharedPref.getBoolean("meloButtonSlide", true)
         meloJoystickDpad = sharedPref.getBoolean("meloJoystickDpad", false)
+        meloHaptics = sharedPref.getBoolean("meloHaptics", true)
 
         enableStubLogs = sharedPref.getBoolean("enableStubLogs", false)
         enableInfoLogs = sharedPref.getBoolean("enableInfoLogs", true)
@@ -226,6 +228,7 @@ class QuickSettings(val activity: Activity) {
             putBoolean("meloStickButtons", meloStickButtons)
             putBoolean("meloButtonSlide", meloButtonSlide)
             putBoolean("meloJoystickDpad", meloJoystickDpad)
+            putBoolean("meloHaptics", meloHaptics)
 
             putBoolean("enableStubLogs", enableStubLogs)
             putBoolean("enableInfoLogs", enableInfoLogs)

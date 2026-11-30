@@ -219,6 +219,9 @@ class SettingViews {
             val meloJoystickDpad = remember {
                 mutableStateOf(QuickSettings(mainViewModel.activity).meloJoystickDpad)
             }
+            val meloHaptics = remember {
+                mutableStateOf(QuickSettings(mainViewModel.activity).meloHaptics)
+            }
 
             val enableStubLogs = remember { mutableStateOf(true) }
             val enableInfoLogs = remember { mutableStateOf(true) }
@@ -543,7 +546,7 @@ class SettingViews {
                                 controllerScale, controllerStickSensitivity, enableDocked,
                                 enableMotion, mainViewModel, searchQuery,
                                 meloControllerScale, meloControllerOpacity, meloStickButtons,
-                                meloButtonSlide, meloJoystickDpad
+                                meloButtonSlide, meloJoystickDpad, meloHaptics
                             )
                             4 -> UserInterfaceTab(
                                 orientationPref, overlayMenuPosition, overlayOpacity,
@@ -1642,7 +1645,8 @@ class SettingViews {
             meloControllerOpacity: MutableState<Float>,
             meloStickButtons: MutableState<Boolean>,
             meloButtonSlide: MutableState<Boolean>,
-            meloJoystickDpad: MutableState<Boolean>
+            meloJoystickDpad: MutableState<Boolean>,
+            meloHaptics: MutableState<Boolean>
         ) {
             val showMeloEditor = remember { mutableStateOf(false) }
 
@@ -1653,6 +1657,7 @@ class SettingViews {
                 qs.meloStickButtons = meloStickButtons.value
                 qs.meloButtonSlide = meloButtonSlide.value
                 qs.meloJoystickDpad = meloJoystickDpad.value
+                qs.meloHaptics = meloHaptics.value
                 qs.save()
             }
 
@@ -1780,6 +1785,17 @@ class SettingViews {
                             },
                             searchQuery = searchQuery
                         )
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                        SettingSwitchItem(
+                            title = stringResource(R.string.melo_haptics),
+                            description = stringResource(R.string.desc_melo_haptics),
+                            isChecked = meloHaptics.value,
+                            onCheckedChange = {
+                                meloHaptics.value = it
+                                persistMeloSettings()
+                            },
+                            searchQuery = searchQuery
+                        )
                     } else {
                         // --- Controller Scale Slider (0.5x .. 1.5x) ---
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
@@ -1844,6 +1860,8 @@ class SettingViews {
                         dpadAsStick = meloJoystickDpad.value,
                         onDpadAsStickChange = { meloJoystickDpad.value = it; persistMeloSettings() },
                         stickButtons = meloStickButtons.value,
+                        hapticsEnabled = meloHaptics.value,
+                        onHapticsEnabledChange = { meloHaptics.value = it; persistMeloSettings() },
                         onDone = { layout ->
                             MeloLayoutStore.save(context, layout, null)
                             persistMeloSettings()

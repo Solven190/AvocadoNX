@@ -27,6 +27,9 @@ data class MeloLayoutConfig(
     val joysticks: Map<String, MeloJoystickLayout> = emptyMap()
 )
 
+// Default controller size, also the QuickSettings fallback
+const val MeloDefaultControllerScale = 0.8f
+
 // JSON layout storage. Files live in <no-backup-files>/controller_layouts/ (never backed up):
 // default.json for the global layout, <titleId>.json per game. The JSON shape
 // matches the MeloNX .meloLayout format so layouts can be shared with it.

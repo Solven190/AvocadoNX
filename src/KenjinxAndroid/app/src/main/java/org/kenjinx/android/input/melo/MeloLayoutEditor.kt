@@ -52,6 +52,10 @@ import org.kenjinx.android.R
 // Display name for an element id ("dPadUp" -> "D-Pad Up")
 fun meloDisplayName(id: String): String {
     if (id.length == 1) return id.uppercase()
+    if (id.startsWith("dPad")) {
+        val rest = id.removePrefix("dPad")
+        return "D-Pad" + if (rest.isEmpty()) "" else " " + rest
+    }
     val words = mutableListOf<String>()
     var current = StringBuilder()
     for (ch in id) {
@@ -86,6 +90,8 @@ fun MeloLayoutEditor(
     dpadAsStick: Boolean,
     onDpadAsStickChange: (Boolean) -> Unit,
     stickButtons: Boolean,
+    hapticsEnabled: Boolean,
+    onHapticsEnabledChange: (Boolean) -> Unit,
     onDone: (MeloLayoutConfig) -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -95,6 +101,10 @@ fun MeloLayoutEditor(
     var layout by remember { mutableStateOf(initialLayout) }
     var selectedButton by remember { mutableStateOf<String?>(null) }
     var selectedJoystick by remember { mutableStateOf<String?>(null) }
+    // The inspector follows an explicit tap only; a drag selects the
+    // ring without opening the individual editor.
+    var inspectedButton by remember { mutableStateOf<String?>(null) }
+    var inspectedJoystick by remember { mutableStateOf<String?>(null) }
     var showEditControls by remember { mutableStateOf(true) }
     var showOptions by remember { mutableStateOf(false) }
     var showResetAlert by remember { mutableStateOf(false) }
@@ -118,6 +128,8 @@ fun MeloLayoutEditor(
             layout = imported
             selectedButton = null
             selectedJoystick = null
+            inspectedButton = null
+            inspectedJoystick = null
         } else {
             importError = context.getString(R.string.melo_import_failed)
         }
@@ -155,8 +167,10 @@ fun MeloLayoutEditor(
             .background(Color.Black.copy(alpha = 0.85f))
     ) {
         // Keep the inspector short enough that the bottom clusters stay
-        // visible in landscape; it scrolls internally for the rest.
-        val inspectorMaxHeight = maxHeight * 0.42f
+        // visible; in landscape the centre is empty, so it can show the
+        // whole controller card without scrolling. It scrolls internally
+        // for the rest.
+        val inspectorMaxHeight = if (isLandscape) maxHeight * 0.7f else maxHeight * 0.42f
         // In landscape the left cluster sits under a left-aligned card,
         // so centre the inspector where the screen is empty instead.
         val isLandscape = maxWidth > maxHeight
@@ -177,8 +191,26 @@ fun MeloLayoutEditor(
             isEditing = true,
             selectedButton = selectedButton,
             selectedJoystick = selectedJoystick,
-            onSelectButton = { selectedButton = it },
-            onSelectJoystick = { selectedJoystick = it },
+            onSelectButton = {
+                selectedButton = it
+                selectedJoystick = null
+                inspectedButton = it
+                inspectedJoystick = null
+            },
+            onSelectJoystick = {
+                selectedJoystick = it
+                selectedButton = null
+                inspectedJoystick = it
+                inspectedButton = null
+            },
+            onDragSelectButton = {
+                selectedButton = it
+                selectedJoystick = null
+            },
+            onDragSelectJoystick = {
+                selectedJoystick = it
+                selectedButton = null
+            },
             onButtonMoved = { id, drag ->
                 updateButton(id) { current ->
                     with(density) {
@@ -259,11 +291,11 @@ fun MeloLayoutEditor(
                             Modifier
                                 .padding(16.dp)
                                 .verticalScroll(rememberScrollState()),
-                            verticalArrangement = Arrangement.spacedBy(14.dp)
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
                             when {
-                                selectedButton != null -> {
-                                    val id = selectedButton!!
+                                inspectedButton != null -> {
+                                    val id = inspectedButton!!
                                     val def = MeloButtonById[id]
                                     val current = layout.buttons[id] ?: MeloButtonLayout()
                                     Text(
@@ -280,6 +312,7 @@ fun MeloLayoutEditor(
                                         onClick = {
                                             layout = layout.copy(buttons = layout.buttons - id)
                                             selectedButton = null
+                                            inspectedButton = null
                                         },
                                         colors = ButtonDefaults.textButtonColors(contentColor = Color(0xFFFF9500))
                                     ) {
@@ -315,8 +348,8 @@ fun MeloLayoutEditor(
                                         )
                                     }
                                 }
-                                selectedJoystick != null -> {
-                                    val id = selectedJoystick!!
+                                inspectedJoystick != null -> {
+                                    val id = inspectedJoystick!!
                                     val current = layout.joysticks[id] ?: MeloJoystickLayout()
                                     Text(
                                         meloDisplayName(id),
@@ -332,6 +365,7 @@ fun MeloLayoutEditor(
                                         onClick = {
                                             layout = layout.copy(joysticks = layout.joysticks - id)
                                             selectedJoystick = null
+                                            inspectedJoystick = null
                                         },
                                         colors = ButtonDefaults.textButtonColors(contentColor = Color(0xFFFF9500))
                                     ) {
@@ -389,6 +423,11 @@ fun MeloLayoutEditor(
                                         subtitle = stringResource(R.string.melo_roll_between_buttons_desc),
                                         isOn = slideEnabled,
                                         onCheckedChange = onSlideEnabledChange
+                                    )
+                                    MeloToggleRow(
+                                        title = stringResource(R.string.melo_haptics),
+                                        isOn = hapticsEnabled,
+                                        onCheckedChange = onHapticsEnabledChange
                                     )
                                 }
                             }
@@ -478,6 +517,8 @@ fun MeloLayoutEditor(
                             layout = MeloLayoutConfig()
                             selectedButton = null
                             selectedJoystick = null
+                            inspectedButton = null
+                            inspectedJoystick = null
                         },
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -491,6 +532,8 @@ fun MeloLayoutEditor(
                                 layout = MeloLayoutStore.load(context, gameId)
                                 selectedButton = null
                                 selectedJoystick = null
+                                inspectedButton = null
+                                inspectedJoystick = null
                             },
                             modifier = Modifier.fillMaxWidth(),
                             colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFFFF9500))
@@ -563,8 +606,11 @@ fun MeloLayoutEditor(
                     onClick = {
                         layout = MeloLayoutConfig()
                         MeloLayoutStore.reset(context, gameId)
+                        onGlobalScaleChange(MeloDefaultControllerScale)
                         selectedButton = null
                         selectedJoystick = null
+                        inspectedButton = null
+                        inspectedJoystick = null
                         showResetAlert = false
                     },
                     colors = ButtonDefaults.textButtonColors(contentColor = Color(0xFFFF9500))
