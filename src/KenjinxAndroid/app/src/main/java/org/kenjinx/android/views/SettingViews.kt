@@ -1859,7 +1859,6 @@ class SettingViews {
                         onSlideEnabledChange = { meloButtonSlide.value = it; persistMeloSettings() },
                         dpadAsStick = meloJoystickDpad.value,
                         onDpadAsStickChange = { meloJoystickDpad.value = it; persistMeloSettings() },
-                        stickButtons = meloStickButtons.value,
                         hapticsEnabled = meloHaptics.value,
                         onHapticsEnabledChange = { meloHaptics.value = it; persistMeloSettings() },
                         onDone = { layout ->

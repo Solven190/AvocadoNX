@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -91,7 +92,6 @@ fun MeloLayoutEditor(
     onSlideEnabledChange: (Boolean) -> Unit,
     dpadAsStick: Boolean,
     onDpadAsStickChange: (Boolean) -> Unit,
-    stickButtons: Boolean,
     hapticsEnabled: Boolean,
     onHapticsEnabledChange: (Boolean) -> Unit,
     onDone: (MeloLayoutConfig) -> Unit,
@@ -178,12 +178,12 @@ fun MeloLayoutEditor(
         val inspectorMaxHeight = if (isLandscape) maxHeight * 0.7f else maxHeight * 0.42f
         // In landscape the left cluster sits under a left-aligned card,
         // so centre the inspector where the screen is empty instead.
-        // Controller preview in edit mode
+        // The editor always shows the stick buttons so they can be placed
         MeloControllerView(
             layout = layout,
             globalScale = globalScale,
             opacity = 1f,
-            stickButtons = stickButtons,
+            stickButtons = true,
             slideEnabled = false,
             dpadAsStick = false,
             router = router,
@@ -202,24 +202,26 @@ fun MeloLayoutEditor(
                 selectedJoystick = null
                 inspectedButton = it
                 inspectedJoystick = null
-                inspectorExpanded = true
+                inspectorExpanded = it != null
             },
             onSelectJoystick = {
                 selectedJoystick = it
                 selectedButton = null
                 inspectedJoystick = it
                 inspectedButton = null
-                inspectorExpanded = true
+                inspectorExpanded = it != null
             },
-            onDragSelectButton = {
-                selectedButton = it
+            // A drag never selects: the ring and the individual editor
+            // appear only on a direct tap.
+            onDragStartButton = {
+                selectedButton = null
                 selectedJoystick = null
                 inspectedButton = null
                 inspectedJoystick = null
                 inspectorExpanded = false
             },
-            onDragSelectJoystick = {
-                selectedJoystick = it
+            onDragStartJoystick = {
+                selectedJoystick = null
                 selectedButton = null
                 inspectedButton = null
                 inspectedJoystick = null
@@ -306,6 +308,7 @@ fun MeloLayoutEditor(
                             verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
                             Row(
+                                modifier = Modifier.clickable { inspectorExpanded = !inspectorExpanded },
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
