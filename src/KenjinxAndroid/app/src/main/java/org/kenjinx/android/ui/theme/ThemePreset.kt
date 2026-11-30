@@ -447,4 +447,4 @@ enum class AppThemeEnum(val preset: ThemePreset) {
     CUSTOM(ThemePresets.Custom)
 }
 
-val DEFAULT_THEME = AppThemeEnum.AMBER
+val DEFAULT_THEME = AppThemeEnum.CHRISTMAS

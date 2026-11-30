@@ -185,6 +185,8 @@ fun MeloLayoutEditor(
                         current.copy(offset = MeloOffset(current.offset.x + drag.x.toDp().value, current.offset.y + drag.y.toDp().value))
                     }
                 }
+                val off = layout.buttons[id]?.offset
+                MeloDiagLog.log(context, "SAVE button=$id drag=${drag.x},${drag.y} offset=${off?.x},${off?.y}")
             },
             onJoystickMoved = { id, drag ->
                 updateJoystick(id) { current ->
@@ -192,6 +194,8 @@ fun MeloLayoutEditor(
                         current.copy(offset = MeloOffset(current.offset.x + drag.x.toDp().value, current.offset.y + drag.y.toDp().value))
                     }
                 }
+                val off = layout.joysticks[id]?.offset
+                MeloDiagLog.log(context, "SAVE stick=$id drag=${drag.x},${drag.y} offset=${off?.x},${off?.y}")
             },
             onEditEnd = { MeloLayoutStore.save(context, layout, gameId) }
         )
@@ -439,7 +443,12 @@ fun MeloLayoutEditor(
             onDismissRequest = { showOptions = false },
             title = { Text(stringResource(R.string.melo_options)) },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(
+                    Modifier
+                        .verticalScroll(rememberScrollState())
+                        .heightIn(max = 420.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
                     OutlinedButton(
                         onClick = {
                             showOptions = false
@@ -510,7 +519,12 @@ fun MeloLayoutEditor(
             onDismissRequest = { showCopyDialog = false },
             title = { Text(stringResource(R.string.melo_copy_layout)) },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(
+                    Modifier
+                        .verticalScroll(rememberScrollState())
+                        .heightIn(max = 420.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
                     OutlinedButton(
                         onClick = {
                             layout = MeloLayoutStore.load(context, null)
