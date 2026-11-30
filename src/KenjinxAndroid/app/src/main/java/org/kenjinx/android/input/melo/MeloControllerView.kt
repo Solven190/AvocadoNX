@@ -267,6 +267,8 @@ fun MeloControllerView(
     isEditing: Boolean = false,
     selectedButton: String? = null,
     selectedJoystick: String? = null,
+    inspectedButton: String? = null,
+    inspectedJoystick: String? = null,
     onSelectButton: (String?) -> Unit = {},
     onSelectJoystick: (String?) -> Unit = {},
     onDragSelectButton: (String) -> Unit = {},
@@ -303,7 +305,7 @@ fun MeloControllerView(
                     scale = scale,
                     isSelected = isSelected,
                     onSelect = {
-                        onSelectButton(if (isSelected) null else def.id)
+                        onSelectButton(if (inspectedButton == def.id) null else def.id)
                         onSelectJoystick(null)
                     },
                     onDragSelect = { onDragSelectButton(def.id) },
@@ -381,7 +383,10 @@ fun MeloControllerView(
                     verticalArrangement = Arrangement.spacedBy((7f * fitScale).dp, Alignment.CenterVertically)
                 ) {
                     button(MeloButtonById.getValue("dPadUp"), layout.buttons["dPadUp"], selectedButton == "dPadUp", enabled = !hidden)
-                    Row(horizontalArrangement = Arrangement.spacedBy((22f * fitScale).dp, Alignment.CenterHorizontally)) {
+                    Row(
+                        modifier = Modifier.width((90f * scale + 66f * fitScale).dp),
+                        horizontalArrangement = Arrangement.spacedBy((22f * fitScale).dp, Alignment.CenterHorizontally)
+                    ) {
                         button(MeloButtonById.getValue("dPadLeft"), layout.buttons["dPadLeft"], selectedButton == "dPadLeft", enabled = !hidden)
                         Spacer(Modifier.width((22f * fitScale).dp))
                         button(MeloButtonById.getValue("dPadRight"), layout.buttons["dPadRight"], selectedButton == "dPadRight", enabled = !hidden)
@@ -407,7 +412,10 @@ fun MeloControllerView(
                     verticalArrangement = Arrangement.spacedBy((7f * fitScale).dp, Alignment.CenterVertically)
                 ) {
                     button(MeloButtonById.getValue("X"), layout.buttons["X"], selectedButton == "X", enabled = !hidden)
-                    Row(horizontalArrangement = Arrangement.spacedBy((22f * fitScale).dp, Alignment.CenterHorizontally)) {
+                    Row(
+                        modifier = Modifier.width((90f * scale + 66f * fitScale).dp),
+                        horizontalArrangement = Arrangement.spacedBy((22f * fitScale).dp, Alignment.CenterHorizontally)
+                    ) {
                         button(MeloButtonById.getValue("Y"), layout.buttons["Y"], selectedButton == "Y", enabled = !hidden)
                         Spacer(Modifier.width((22f * fitScale).dp))
                         button(MeloButtonById.getValue("A"), layout.buttons["A"], selectedButton == "A", enabled = !hidden)
@@ -432,7 +440,7 @@ fun MeloControllerView(
                         globalScale = scale,
                         isSelected = selectedJoystick == stickId,
                         onSelect = {
-                            onSelectJoystick(if (selectedJoystick == stickId) null else stickId)
+                            onSelectJoystick(if (inspectedJoystick == stickId) null else stickId)
                             onSelectButton(null)
                         },
                         onDragSelect = { onDragSelectJoystick(stickId) },
@@ -526,11 +534,11 @@ fun MeloControllerView(
                     verticalArrangement = Arrangement.spacedBy((20f * fitScale).dp)
                 ) {
                     Row(horizontalArrangement = Arrangement.spacedBy((30f * fitScale).dp)) {
-                        Column(verticalArrangement = Arrangement.spacedBy((15f * fitScale).dp)) {
+                        Column(verticalArrangement = Arrangement.spacedBy((21f * fitScale).dp)) {
                             shoulderRow(left = true, layout = layout, scale = scale)
                             stickCluster(isRight = false, stickLayout = leftStickLayout, layout = layout, scale = scale)
                         }
-                        Column(verticalArrangement = Arrangement.spacedBy((15f * fitScale).dp)) {
+                        Column(verticalArrangement = Arrangement.spacedBy((21f * fitScale).dp)) {
                             shoulderRow(left = false, layout = layout, scale = scale)
                             stickCluster(isRight = true, stickLayout = rightStickLayout, layout = layout, scale = scale)
                         }
@@ -541,14 +549,14 @@ fun MeloControllerView(
                 Row(
                     verticalAlignment = Alignment.Bottom
                 ) {
-                    Column(verticalArrangement = Arrangement.spacedBy((20f * fitScale).dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy((26f * fitScale).dp)) {
                         shoulderRow(left = true, layout = layout, scale = scale)
                         stickCluster(isRight = false, stickLayout = leftStickLayout, layout = layout, scale = scale)
                     }
                     Spacer(Modifier.weight(1f))
                     centerButtons(layout = layout, scale = scale)
                     Spacer(Modifier.weight(1f))
-                    Column(verticalArrangement = Arrangement.spacedBy((20f * fitScale).dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy((26f * fitScale).dp)) {
                         shoulderRow(left = false, layout = layout, scale = scale)
                         stickCluster(isRight = true, stickLayout = rightStickLayout, layout = layout, scale = scale)
                     }

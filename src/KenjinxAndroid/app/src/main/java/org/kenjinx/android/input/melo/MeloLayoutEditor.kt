@@ -19,6 +19,8 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -167,10 +169,12 @@ fun MeloLayoutEditor(
             .background(Color.Black.copy(alpha = 0.85f))
     ) {
         val isLandscape = maxWidth > maxHeight
+        // The inspector starts collapsed in landscape: the full card
+        // covers the centre buttons, so it opens only when asked.
+        var inspectorExpanded by remember(isLandscape) { mutableStateOf(!isLandscape) }
         // Keep the inspector short enough that the bottom clusters stay
-        // visible; in landscape the centre is empty, so it can show the
-        // whole controller card without scrolling. It scrolls internally
-        // for the rest.
+        // visible; in landscape it can show the whole controller card
+        // without scrolling. It scrolls internally for the rest.
         val inspectorMaxHeight = if (isLandscape) maxHeight * 0.7f else maxHeight * 0.42f
         // In landscape the left cluster sits under a left-aligned card,
         // so centre the inspector where the screen is empty instead.
@@ -191,25 +195,35 @@ fun MeloLayoutEditor(
             isEditing = true,
             selectedButton = selectedButton,
             selectedJoystick = selectedJoystick,
+            inspectedButton = inspectedButton,
+            inspectedJoystick = inspectedJoystick,
             onSelectButton = {
                 selectedButton = it
                 selectedJoystick = null
                 inspectedButton = it
                 inspectedJoystick = null
+                inspectorExpanded = true
             },
             onSelectJoystick = {
                 selectedJoystick = it
                 selectedButton = null
                 inspectedJoystick = it
                 inspectedButton = null
+                inspectorExpanded = true
             },
             onDragSelectButton = {
                 selectedButton = it
                 selectedJoystick = null
+                inspectedButton = null
+                inspectedJoystick = null
+                inspectorExpanded = false
             },
             onDragSelectJoystick = {
                 selectedJoystick = it
                 selectedButton = null
+                inspectedButton = null
+                inspectedJoystick = null
+                inspectorExpanded = false
             },
             onButtonMoved = { id, drag ->
                 updateButton(id) { current ->
@@ -288,147 +302,171 @@ fun MeloLayoutEditor(
                         shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp)
                     ) {
                         Column(
-                            Modifier
-                                .padding(16.dp)
-                                .verticalScroll(rememberScrollState()),
+                            Modifier.padding(16.dp),
                             verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
-                            when {
-                                inspectedButton != null -> {
-                                    val id = inspectedButton!!
-                                    val def = MeloButtonById[id]
-                                    val current = layout.buttons[id] ?: MeloButtonLayout()
-                                    Text(
-                                        meloDisplayName(id),
-                                        style = MaterialTheme.typography.titleMedium,
-                                        fontWeight = FontWeight.SemiBold
-                                    )
-                                    Text(
-                                        stringResource(R.string.melo_button_subtitle),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                    TextButton(
-                                        onClick = {
-                                            layout = layout.copy(buttons = layout.buttons - id)
-                                            selectedButton = null
-                                            inspectedButton = null
-                                        },
-                                        colors = ButtonDefaults.textButtonColors(contentColor = Color(0xFFFF9500))
-                                    ) {
-                                        Text(stringResource(R.string.action_reset))
-                                    }
-                                    MeloSliderRow(
-                                        title = stringResource(R.string.melo_size),
-                                        value = current.scale,
-                                        onValueChange = { v ->
-                                            updateButton(id) { it.copy(scale = v) }
-                                        }
-                                    )
-                                    MeloToggleRow(
-                                        title = stringResource(R.string.melo_hide_button),
-                                        isOn = current.hidden,
-                                        onCheckedChange = { v ->
-                                            updateButton(id) { it.copy(hidden = v) }
-                                        }
-                                    )
-                                    MeloToggleRow(
-                                        title = stringResource(R.string.melo_toggle_hold),
-                                        subtitle = stringResource(R.string.melo_toggle_hold_desc),
-                                        isOn = current.toggle,
-                                        onCheckedChange = { v ->
-                                            updateButton(id) { it.copy(toggle = v) }
-                                        }
-                                    )
-                                    if (def?.isDpad() == true) {
-                                        MeloToggleRow(
-                                            title = stringResource(R.string.melo_dpad_as_stick),
-                                            isOn = dpadAsStick,
-                                            onCheckedChange = onDpadAsStickChange
-                                        )
-                                    }
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                val headerTitle = when {
+                                    inspectedButton != null -> meloDisplayName(inspectedButton!!)
+                                    inspectedJoystick != null -> meloDisplayName(inspectedJoystick!!)
+                                    else -> stringResource(R.string.melo_whole_controller)
                                 }
-                                inspectedJoystick != null -> {
-                                    val id = inspectedJoystick!!
-                                    val current = layout.joysticks[id] ?: MeloJoystickLayout()
-                                    Text(
-                                        meloDisplayName(id),
-                                        style = MaterialTheme.typography.titleMedium,
-                                        fontWeight = FontWeight.SemiBold
-                                    )
-                                    Text(
-                                        stringResource(R.string.melo_stick_subtitle),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                    TextButton(
-                                        onClick = {
-                                            layout = layout.copy(joysticks = layout.joysticks - id)
-                                            selectedJoystick = null
-                                            inspectedJoystick = null
-                                        },
-                                        colors = ButtonDefaults.textButtonColors(contentColor = Color(0xFFFF9500))
-                                    ) {
-                                        Text(stringResource(R.string.action_reset))
-                                    }
-                                    MeloSliderRow(
-                                        title = stringResource(R.string.melo_size),
-                                        value = current.scale,
-                                        onValueChange = { v ->
-                                            updateJoystick(id) { it.copy(scale = v) }
-                                        }
-                                    )
-                                    MeloToggleRow(
-                                        title = stringResource(R.string.melo_hide_stick),
-                                        isOn = current.hidden,
-                                        onCheckedChange = { v ->
-                                            updateJoystick(id) { it.copy(hidden = v) }
-                                        }
-                                    )
-                                    MeloToggleRow(
-                                        title = stringResource(R.string.melo_hide_buttons_underneath),
-                                        subtitle = stringResource(R.string.melo_hide_buttons_underneath_desc),
-                                        isOn = current.hide,
-                                        onCheckedChange = { v ->
-                                            updateJoystick(id) { it.copy(hide = v) }
-                                        }
-                                    )
-                                    MeloToggleRow(
-                                        title = stringResource(R.string.melo_always_show_background),
-                                        isOn = current.background,
-                                        onCheckedChange = { v ->
-                                            updateJoystick(id) { it.copy(background = v) }
-                                        }
+                                val headerValue = when {
+                                    inspectedButton != null -> (layout.buttons[inspectedButton!!]?.scale ?: 1f)
+                                    inspectedJoystick != null -> (layout.joysticks[inspectedJoystick!!]?.scale ?: 1f)
+                                    else -> globalScale
+                                }
+                                Text(
+                                    headerTitle,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                    modifier = Modifier.weight(1f),
+                                    maxLines = 1
+                                )
+                                Text(
+                                    "%.1f×".format(headerValue),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                IconButton(onClick = { inspectorExpanded = !inspectorExpanded }) {
+                                    Icon(
+                                        imageVector = if (inspectorExpanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
+                                        contentDescription = null
                                     )
                                 }
-                                else -> {
-                                    Text(
-                                        stringResource(R.string.melo_whole_controller),
-                                        style = MaterialTheme.typography.titleMedium,
-                                        fontWeight = FontWeight.SemiBold
-                                    )
-                                    Text(
-                                        stringResource(R.string.melo_whole_controller_desc),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                    MeloSliderRow(
-                                        title = stringResource(R.string.melo_controller_size),
-                                        value = globalScale,
-                                        valueRange = 0.1f..3.0f,
-                                        onValueChange = onGlobalScaleChange
-                                    )
-                                    MeloToggleRow(
-                                        title = stringResource(R.string.melo_roll_between_buttons),
-                                        subtitle = stringResource(R.string.melo_roll_between_buttons_desc),
-                                        isOn = slideEnabled,
-                                        onCheckedChange = onSlideEnabledChange
-                                    )
-                                    MeloToggleRow(
-                                        title = stringResource(R.string.melo_haptics),
-                                        isOn = hapticsEnabled,
-                                        onCheckedChange = onHapticsEnabledChange
-                                    )
+                            }
+                            if (inspectorExpanded) {
+                                Column(
+                                    Modifier.verticalScroll(rememberScrollState()),
+                                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                                ) {
+                                    when {
+                                        inspectedButton != null -> {
+                                            val id = inspectedButton!!
+                                            val def = MeloButtonById[id]
+                                            val current = layout.buttons[id] ?: MeloButtonLayout()
+                                            Text(
+                                                stringResource(R.string.melo_button_subtitle),
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                            TextButton(
+                                                onClick = {
+                                                    layout = layout.copy(buttons = layout.buttons - id)
+                                                    selectedButton = null
+                                                    inspectedButton = null
+                                                },
+                                                colors = ButtonDefaults.textButtonColors(contentColor = Color(0xFFFF9500))
+                                            ) {
+                                                Text(stringResource(R.string.action_reset))
+                                            }
+                                            MeloSliderRow(
+                                                title = stringResource(R.string.melo_size),
+                                                value = current.scale,
+                                                onValueChange = { v ->
+                                                    updateButton(id) { it.copy(scale = v) }
+                                                }
+                                            )
+                                            MeloToggleRow(
+                                                title = stringResource(R.string.melo_hide_button),
+                                                isOn = current.hidden,
+                                                onCheckedChange = { v ->
+                                                    updateButton(id) { it.copy(hidden = v) }
+                                                }
+                                            )
+                                            MeloToggleRow(
+                                                title = stringResource(R.string.melo_toggle_hold),
+                                                subtitle = stringResource(R.string.melo_toggle_hold_desc),
+                                                isOn = current.toggle,
+                                                onCheckedChange = { v ->
+                                                    updateButton(id) { it.copy(toggle = v) }
+                                                }
+                                            )
+                                            if (def?.isDpad() == true) {
+                                                MeloToggleRow(
+                                                    title = stringResource(R.string.melo_dpad_as_stick),
+                                                    isOn = dpadAsStick,
+                                                    onCheckedChange = onDpadAsStickChange
+                                                )
+                                            }
+                                        }
+                                        inspectedJoystick != null -> {
+                                            val id = inspectedJoystick!!
+                                            val current = layout.joysticks[id] ?: MeloJoystickLayout()
+                                            Text(
+                                                stringResource(R.string.melo_stick_subtitle),
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                            TextButton(
+                                                onClick = {
+                                                    layout = layout.copy(joysticks = layout.joysticks - id)
+                                                    selectedJoystick = null
+                                                    inspectedJoystick = null
+                                                },
+                                                colors = ButtonDefaults.textButtonColors(contentColor = Color(0xFFFF9500))
+                                            ) {
+                                                Text(stringResource(R.string.action_reset))
+                                            }
+                                            MeloSliderRow(
+                                                title = stringResource(R.string.melo_size),
+                                                value = current.scale,
+                                                onValueChange = { v ->
+                                                    updateJoystick(id) { it.copy(scale = v) }
+                                                }
+                                            )
+                                            MeloToggleRow(
+                                                title = stringResource(R.string.melo_hide_stick),
+                                                isOn = current.hidden,
+                                                onCheckedChange = { v ->
+                                                    updateJoystick(id) { it.copy(hidden = v) }
+                                                }
+                                            )
+                                            MeloToggleRow(
+                                                title = stringResource(R.string.melo_hide_buttons_underneath),
+                                                subtitle = stringResource(R.string.melo_hide_buttons_underneath_desc),
+                                                isOn = current.hide,
+                                                onCheckedChange = { v ->
+                                                    updateJoystick(id) { it.copy(hide = v) }
+                                                }
+                                            )
+                                            MeloToggleRow(
+                                                title = stringResource(R.string.melo_always_show_background),
+                                                isOn = current.background,
+                                                onCheckedChange = { v ->
+                                                    updateJoystick(id) { it.copy(background = v) }
+                                                }
+                                            )
+                                        }
+                                        else -> {
+                                            Text(
+                                                stringResource(R.string.melo_whole_controller_desc),
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                            MeloSliderRow(
+                                                title = stringResource(R.string.melo_controller_size),
+                                                value = globalScale,
+                                                valueRange = 0.1f..3.0f,
+                                                onValueChange = onGlobalScaleChange
+                                            )
+                                            MeloToggleRow(
+                                                title = stringResource(R.string.melo_roll_between_buttons),
+                                                subtitle = stringResource(R.string.melo_roll_between_buttons_desc),
+                                                isOn = slideEnabled,
+                                                onCheckedChange = onSlideEnabledChange
+                                            )
+                                            MeloToggleRow(
+                                                title = stringResource(R.string.melo_haptics),
+                                                isOn = hapticsEnabled,
+                                                onCheckedChange = onHapticsEnabledChange
+                                            )
+                                        }
+                                    }
                                 }
                             }
                         }
