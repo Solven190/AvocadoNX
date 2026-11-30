@@ -341,7 +341,6 @@ fun MeloControllerView(
                     isSelected = isSelected,
                     onSelect = {
                         onSelectButton(if (inspectedButton == def.id) null else def.id)
-                        onSelectJoystick(null)
                     },
                     onDragStart = { onDragStartButton(def.id) },
                     onMove = { drag -> onButtonMoved(def.id, drag) },
@@ -476,7 +475,6 @@ fun MeloControllerView(
                         isSelected = selectedJoystick == stickId,
                         onSelect = {
                             onSelectJoystick(if (inspectedJoystick == stickId) null else stickId)
-                            onSelectButton(null)
                         },
                         onDragStart = { onDragStartJoystick(stickId) },
                         onMove = { drag -> onJoystickMoved(stickId, drag) },
