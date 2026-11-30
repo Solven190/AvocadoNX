@@ -297,7 +297,7 @@ private fun WelcomeHero(modifier: Modifier = Modifier) {
         painter = painterResource(R.drawable.welcome_hero),
         contentDescription = null,
         modifier = modifier
-            .size(256.dp)
+            .size(128.dp)
             .graphicsLayer {
                 scaleX = scale.value
                 scaleY = scale.value
