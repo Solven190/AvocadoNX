@@ -5,8 +5,8 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitTouchSlopOrCancellation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -74,7 +74,7 @@ private fun MeloSelectionRing(
     }
 }
 
-// Edit gesture: tap to select, drag to move
+// Edit gesture: one detector decides tap or drag
 @Composable
 private fun Modifier.meloEditGesture(
     onTap: () -> Unit,
@@ -86,18 +86,33 @@ private fun Modifier.meloEditGesture(
     val latestOnDragStart by rememberUpdatedState(onDragStart)
     val latestOnDrag by rememberUpdatedState(onDrag)
     val latestOnDragEnd by rememberUpdatedState(onDragEnd)
-    return this
-        .pointerInput(Unit) {
-            detectTapGestures(onTap = { latestOnTap() })
+    return pointerInput(Unit) {
+        awaitPointerEventScope {
+            while (true) {
+                val down = awaitFirstDown(requireUnconsumed = false)
+                val slop = awaitTouchSlopOrCancellation(down.id) { _, _ -> }
+                if (slop == null) {
+                    latestOnTap()
+                } else {
+                    latestOnDragStart()
+                    try {
+                        while (true) {
+                            val event = awaitPointerEvent()
+                            val change = event.changes.firstOrNull { it.id == down.id } ?: continue
+                            if (!change.pressed) break
+                            val delta = change.position - change.previousPosition
+                            if (delta != Offset.Zero) {
+                                change.consume()
+                                latestOnDrag(delta)
+                            }
+                        }
+                    } finally {
+                        latestOnDragEnd()
+                    }
+                }
+            }
         }
-        .pointerInput(Unit) {
-            detectDragGestures(
-                onDragStart = { latestOnDragStart() },
-                onDragEnd = { latestOnDragEnd() },
-                onDragCancel = { latestOnDragEnd() },
-                onDrag = { _, dragAmount -> latestOnDrag(dragAmount) }
-            )
-        }
+    }
 }
 
 // Edit-mode wrapper for a button: tap to select, drag to move. The button
@@ -109,6 +124,7 @@ private fun MeloEditableButton(
     scale: Float,
     isSelected: Boolean,
     onSelect: () -> Unit,
+    onDragSelect: () -> Unit,
     onMove: (Offset) -> Unit,
     onEditEnd: () -> Unit,
     content: @Composable () -> Unit
@@ -138,7 +154,7 @@ private fun MeloEditableButton(
                     onSelect()
                     MeloHaptics.light(context)
                 },
-                onDragStart = { onSelect() },
+                onDragStart = { onDragSelect() },
                 onDrag = { dragAmount -> dragOffset += dragAmount },
                 onDragEnd = {
                     onMove(dragOffset)
@@ -167,6 +183,7 @@ private fun MeloEditableStick(
     globalScale: Float,
     isSelected: Boolean,
     onSelect: () -> Unit,
+    onDragSelect: () -> Unit,
     onMove: (Offset) -> Unit,
     onEditEnd: () -> Unit
 ) {
@@ -192,7 +209,7 @@ private fun MeloEditableStick(
                     onSelect()
                     MeloHaptics.light(context)
                 },
-                onDragStart = { onSelect() },
+                onDragStart = { onDragSelect() },
                 onDrag = { dragAmount -> dragOffset += dragAmount },
                 onDragEnd = {
                     onMove(dragOffset)
@@ -300,6 +317,10 @@ fun MeloControllerView(
                     isSelected = isSelected,
                     onSelect = {
                         onSelectButton(if (isSelected) null else def.id)
+                        onSelectJoystick(null)
+                    },
+                    onDragSelect = {
+                        onSelectButton(def.id)
                         onSelectJoystick(null)
                     },
                     onMove = { drag -> onButtonMoved(def.id, drag) },
@@ -428,6 +449,10 @@ fun MeloControllerView(
                         isSelected = selectedJoystick == stickId,
                         onSelect = {
                             onSelectJoystick(if (selectedJoystick == stickId) null else stickId)
+                            onSelectButton(null)
+                        },
+                        onDragSelect = {
+                            onSelectJoystick(stickId)
                             onSelectButton(null)
                         },
                         onMove = { drag -> onJoystickMoved(stickId, drag) },
