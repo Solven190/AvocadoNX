@@ -466,6 +466,10 @@
     <string name="perf_overlay_position_bottom_left">Nederst till vänster</string>
     <string name="perf_overlay_position_bottom_center">Nederst i mitten</string>
     <string name="perf_overlay_position_bottom_right">Nederst till höger</string>
+    <string name="perf_overlay_layout">Överlagringslayout</string>
+    <string name="perf_overlay_layout_desc">Välj mellan en vertikal lista eller en horisontell HUD-remsa</string>
+    <string name="perf_overlay_layout_vertical">Vertikal</string>
+    <string name="perf_overlay_layout_horizontal">Horisontell</string>
     <string name="perf_overlay_show_fps">Visa FPS</string>
     <string name="perf_overlay_show_fps_desc">Visa aktuella bilder per sekund</string>
     <string name="perf_overlay_show_frametime">Visa bildtid</string>

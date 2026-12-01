@@ -4,15 +4,19 @@ import org.kenjinx.android.R
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.Pause
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -23,6 +27,7 @@ import androidx.compose.material3.rememberDrawerState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.runtime.DisposableEffect
@@ -248,17 +253,20 @@ class GameViews {
                         VirtualControllerPreset.Layout7  -> GameController.Compose(mainViewModel)
                     }
 
-                    // --- Top-left button: opens the game menu drawer
+                    // --- Top-right button: opens the game menu drawer
                     Surface(
                         modifier = Modifier
-                            .align(Alignment.TopStart)
-                            .padding(8.dp),
-                        shape = RoundedCornerShape(12.dp),
+                            .align(Alignment.TopEnd)
+                            .padding(8.dp)
+                            .size(48.dp),
+                        shape = CircleShape,
                         color = MaterialTheme.colorScheme.surface.copy(alpha = 0.6f)
                     ) {
-                        IconButton(onClick = { scope.launch { drawerState.open() } }) {
+                        IconButton(onClick = {
+                            scope.launch { runCatching { drawerState.open() } }
+                        }) {
                             Icon(
-                                imageVector = Icons.Default.Menu,
+                                imageVector = Icons.Default.Pause,
                                 contentDescription = stringResource(R.string.game_menu_title)
                             )
                         }
@@ -314,6 +322,7 @@ class GameViews {
             val perfSettings = remember { QuickSettings(mainViewModel.activity) }
             val showBackground = perfSettings.perfOverlayBackground
             val position = perfSettings.perfOverlayPosition
+            val layout = perfSettings.perfOverlayLayout
             val showFps = perfSettings.perfOverlayShowFps
             val showFrametime = perfSettings.perfOverlayShowFrametime
             val showAppMemory = perfSettings.perfOverlayShowAppMemory
@@ -345,22 +354,66 @@ class GameViews {
             @Composable
             fun StatRow(label: String, value: String) {
                 Row(
-                    modifier = Modifier.width(168.dp),
+                    modifier = Modifier.width(208.dp),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(
                         text = label,
                         fontSize = 12.sp,
+                        maxLines = 1,
+                        softWrap = false,
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
                     )
                     Text(
                         text = value,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Medium,
+                        maxLines = 1,
+                        softWrap = false,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                 }
             }
+
+            @Composable
+            fun HudChip(label: String, value: String) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(
+                        text = label,
+                        fontSize = 10.sp,
+                        maxLines = 1,
+                        softWrap = false,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
+                    )
+                    Text(
+                        text = value,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Medium,
+                        maxLines = 1,
+                        softWrap = false,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+            }
+
+            @Composable
+            fun HudDivider() {
+                VerticalDivider(
+                    modifier = Modifier.height(28.dp),
+                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                )
+            }
+
+            var gameTimeVal = 0.0
+            if (!gameTime.doubleValue.isInfinite()) {
+                gameTimeVal = gameTime.doubleValue
+            }
+            val tempDisplay = if (tempUnit == QuickSettings.BatteryTempUnit.Fahrenheit) {
+                "${String.format(Locale.getDefault(), "%.1f", batteryTempC.floatValue * 9f / 5f + 32f)} °F"
+            } else {
+                "${String.format(Locale.getDefault(), "%.1f", batteryTempC.floatValue)} °C"
+            }
+            val currentMa = kotlin.math.abs(batteryCurrentMa.intValue)
 
             Box(
                 modifier = Modifier.fillMaxSize(),
@@ -372,68 +425,123 @@ class GameViews {
                     color = if (showBackground) MaterialTheme.colorScheme.surface.copy(alpha = 0.85f) else Color.Transparent,
                     border = if (showBackground) BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)) else null
                 ) {
-                    Column(
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                        verticalArrangement = Arrangement.spacedBy(2.dp)
-                    ) {
-                        if (showFps) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(
-                                    text = String.format(Locale.getDefault(), "%.1f", fps),
-                                    fontSize = 20.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = fpsColor
+                    if (layout == QuickSettings.PerfOverlayLayout.Horizontal) {
+                        Row(
+                            modifier = Modifier
+                                .horizontalScroll(rememberScrollState())
+                                .padding(horizontal = 12.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            if (showFps) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Text(
+                                        text = String.format(Locale.getDefault(), "%.1f", fps),
+                                        fontSize = 20.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = fpsColor
+                                    )
+                                    Text(
+                                        text = " FPS",
+                                        fontSize = 11.sp,
+                                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
+                                    )
+                                }
+                            }
+                            if (showFrametime) {
+                                if (showFps) HudDivider()
+                                HudChip(
+                                    label = stringResource(R.string.perf_overlay_frametime),
+                                    value = "${String.format(Locale.getDefault(), "%.1f", gameTimeVal)} ms"
                                 )
-                                Text(
-                                    text = " FPS",
-                                    fontSize = 11.sp,
-                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
+                                HudChip(
+                                    label = stringResource(R.string.perf_overlay_speed),
+                                    value = "${String.format(Locale.getDefault(), "%.1f", fifo.doubleValue)} %"
+                                )
+                            }
+                            if (showAppMemory) {
+                                if (showFps || showFrametime) HudDivider()
+                                HudChip(
+                                    label = stringResource(R.string.perf_overlay_app_memory),
+                                    value = "${appMem.intValue} MB"
+                                )
+                            }
+                            if (showSystemMemory) {
+                                if (showFps || showFrametime || showAppMemory) HudDivider()
+                                HudChip(
+                                    label = stringResource(R.string.perf_overlay_system_memory),
+                                    value = "${usedMem.intValue} / ${totalMem.intValue} MB"
+                                )
+                            }
+                            if (showBatteryTemp && batteryTempC.floatValue > 0f) {
+                                if (showFps || showFrametime || showAppMemory || showSystemMemory) HudDivider()
+                                HudChip(
+                                    label = stringResource(R.string.perf_overlay_battery_temp),
+                                    value = tempDisplay
+                                )
+                            }
+                            if (showBatteryInfo && batteryCapacityPct.intValue > 0) {
+                                if (showFps || showFrametime || showAppMemory || showSystemMemory || (showBatteryTemp && batteryTempC.floatValue > 0f)) HudDivider()
+                                HudChip(
+                                    label = stringResource(R.string.perf_overlay_battery_info),
+                                    value = "$currentMa mA · ${batteryCapacityPct.intValue}%"
                                 )
                             }
                         }
-                        if (showFrametime) {
-                            var gameTimeVal = 0.0
-                            if (!gameTime.doubleValue.isInfinite()) {
-                                gameTimeVal = gameTime.doubleValue
+                    } else {
+                        Column(
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                            verticalArrangement = Arrangement.spacedBy(2.dp)
+                        ) {
+                            if (showFps) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Text(
+                                        text = String.format(Locale.getDefault(), "%.1f", fps),
+                                        fontSize = 20.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = fpsColor
+                                    )
+                                    Text(
+                                        text = " FPS",
+                                        fontSize = 11.sp,
+                                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
+                                    )
+                                }
                             }
-                            StatRow(
-                                label = stringResource(R.string.perf_overlay_frametime),
-                                value = "${String.format(Locale.getDefault(), "%.1f", gameTimeVal)} ms"
-                            )
-                            StatRow(
-                                label = stringResource(R.string.perf_overlay_speed),
-                                value = "${String.format(Locale.getDefault(), "%.1f", fifo.doubleValue)} %"
-                            )
-                        }
-                        if (showAppMemory) {
-                            StatRow(
-                                label = stringResource(R.string.perf_overlay_app_memory),
-                                value = "${appMem.intValue} MB"
-                            )
-                        }
-                        if (showSystemMemory) {
-                            StatRow(
-                                label = stringResource(R.string.perf_overlay_system_memory),
-                                value = "${usedMem.intValue} / ${totalMem.intValue} MB"
-                            )
-                        }
-                        if (showBatteryTemp && batteryTempC.floatValue > 0f) {
-                            val tempDisplay = if (tempUnit == QuickSettings.BatteryTempUnit.Fahrenheit) {
-                                "${String.format(Locale.getDefault(), "%.1f", batteryTempC.floatValue * 9f / 5f + 32f)} °F"
-                            } else {
-                                "${String.format(Locale.getDefault(), "%.1f", batteryTempC.floatValue)} °C"
+                            if (showFrametime) {
+                                StatRow(
+                                    label = stringResource(R.string.perf_overlay_frametime),
+                                    value = "${String.format(Locale.getDefault(), "%.1f", gameTimeVal)} ms"
+                                )
+                                StatRow(
+                                    label = stringResource(R.string.perf_overlay_speed),
+                                    value = "${String.format(Locale.getDefault(), "%.1f", fifo.doubleValue)} %"
+                                )
                             }
-                            StatRow(
-                                label = stringResource(R.string.perf_overlay_battery_temp),
-                                value = tempDisplay
-                            )
-                        }
-                        if (showBatteryInfo && batteryCapacityPct.intValue > 0) {
-                            val currentMa = kotlin.math.abs(batteryCurrentMa.intValue)
-                            StatRow(
-                                label = stringResource(R.string.perf_overlay_battery_info),
-                                value = "$currentMa mA · ${batteryCapacityPct.intValue}%"
-                            )
+                            if (showAppMemory) {
+                                StatRow(
+                                    label = stringResource(R.string.perf_overlay_app_memory),
+                                    value = "${appMem.intValue} MB"
+                                )
+                            }
+                            if (showSystemMemory) {
+                                StatRow(
+                                    label = stringResource(R.string.perf_overlay_system_memory),
+                                    value = "${usedMem.intValue} / ${totalMem.intValue} MB"
+                                )
+                            }
+                            if (showBatteryTemp && batteryTempC.floatValue > 0f) {
+                                StatRow(
+                                    label = stringResource(R.string.perf_overlay_battery_temp),
+                                    value = tempDisplay
+                                )
+                            }
+                            if (showBatteryInfo && batteryCapacityPct.intValue > 0) {
+                                StatRow(
+                                    label = stringResource(R.string.perf_overlay_battery_info),
+                                    value = "$currentMa mA · ${batteryCapacityPct.intValue}%"
+                                )
+                            }
                         }
                     }
                 }

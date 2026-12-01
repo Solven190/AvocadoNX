@@ -466,6 +466,10 @@
     <string name="perf_overlay_position_bottom_left">Dưới cùng bên trái</string>
     <string name="perf_overlay_position_bottom_center">Dưới cùng ở giữa</string>
     <string name="perf_overlay_position_bottom_right">Dưới cùng bên phải</string>
+    <string name="perf_overlay_layout">Bố cục lớp phủ</string>
+    <string name="perf_overlay_layout_desc">Chọn giữa danh sách dọc hoặc thanh HUD ngang</string>
+    <string name="perf_overlay_layout_vertical">Dọc</string>
+    <string name="perf_overlay_layout_horizontal">Ngang</string>
     <string name="perf_overlay_show_fps">Hiển thị FPS</string>
     <string name="perf_overlay_show_fps_desc">Hiển thị số khung hình trên giây hiện tại</string>
     <string name="perf_overlay_show_frametime">Hiển thị thời gian khung hình</string>

@@ -466,6 +466,10 @@
     <string name="perf_overlay_position_bottom_left">নিচে বাম</string>
     <string name="perf_overlay_position_bottom_center">নিচে মাঝখানে</string>
     <string name="perf_overlay_position_bottom_right">নিচে ডান</string>
+    <string name="perf_overlay_layout">ওভারলে বিন্যাস</string>
+    <string name="perf_overlay_layout_desc">উল্লম্ব তালিকা বা অনুভূমিক HUD বারের মধ্যে বেছে নিন</string>
+    <string name="perf_overlay_layout_vertical">উল্লম্ব</string>
+    <string name="perf_overlay_layout_horizontal">অনুভূমিক</string>
     <string name="perf_overlay_show_fps">FPS দেখান</string>
     <string name="perf_overlay_show_fps_desc">বর্তমান ফ্রেম প্রতি সেকেন্ড দেখান</string>
     <string name="perf_overlay_show_frametime">ফ্রেমটাইম দেখান</string>

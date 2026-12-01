@@ -29,6 +29,10 @@ class QuickSettings(val activity: Activity) {
         Celsius, Fahrenheit
     }
 
+    enum class PerfOverlayLayout {
+        Vertical, Horizontal
+    }
+
     // --- Virtual Controller Preset
     enum class VirtualControllerPreset {
         Default, Layout2, Layout3, Layout4, Layout5, Layout6, Layout7
@@ -49,6 +53,7 @@ class QuickSettings(val activity: Activity) {
     var perfOverlayShowBatteryTemp: Boolean
     var perfOverlayBatteryTempUnit: BatteryTempUnit
     var perfOverlayShowBatteryInfo: Boolean
+    var perfOverlayLayout: PerfOverlayLayout
 
     var ignoreMissingServices: Boolean
     var enablePptc: Boolean
@@ -146,6 +151,10 @@ class QuickSettings(val activity: Activity) {
                 .coerceIn(0, BatteryTempUnit.entries.size - 1)
         ]
         perfOverlayShowBatteryInfo = sharedPref.getBoolean("perfOverlayShowBatteryInfo", false)
+        perfOverlayLayout = PerfOverlayLayout.entries[
+            sharedPref.getInt("perfOverlayLayout", PerfOverlayLayout.Vertical.ordinal)
+                .coerceIn(0, PerfOverlayLayout.entries.size - 1)
+        ]
 
         memoryManagerMode = MemoryManagerMode.entries.toTypedArray()[sharedPref.getInt("memoryManagerMode", MemoryManagerMode.HostMappedUnsafe.ordinal)]
         useNce = sharedPref.getBoolean("useNce", false)
@@ -229,6 +238,7 @@ class QuickSettings(val activity: Activity) {
             putBoolean("perfOverlayShowBatteryTemp", perfOverlayShowBatteryTemp)
             putInt("perfOverlayBatteryTempUnit", perfOverlayBatteryTempUnit.ordinal)
             putBoolean("perfOverlayShowBatteryInfo", perfOverlayShowBatteryInfo)
+            putInt("perfOverlayLayout", perfOverlayLayout.ordinal)
 
             putInt("memoryManagerMode", memoryManagerMode.ordinal)
             putBoolean("useNce", useNce)

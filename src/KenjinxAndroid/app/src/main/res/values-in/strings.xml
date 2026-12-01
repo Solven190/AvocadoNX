@@ -466,6 +466,10 @@
     <string name="perf_overlay_position_bottom_left">Kiri Bawah</string>
     <string name="perf_overlay_position_bottom_center">Tengah Bawah</string>
     <string name="perf_overlay_position_bottom_right">Kanan Bawah</string>
+    <string name="perf_overlay_layout">Tata Letak Overlay</string>
+    <string name="perf_overlay_layout_desc">Pilih antara daftar vertikal atau bilah HUD horizontal</string>
+    <string name="perf_overlay_layout_vertical">Vertikal</string>
+    <string name="perf_overlay_layout_horizontal">Horizontal</string>
     <string name="perf_overlay_show_fps">Tampilkan FPS</string>
     <string name="perf_overlay_show_fps_desc">Tampilkan frame per detik saat ini</string>
     <string name="perf_overlay_show_frametime">Tampilkan Frametime</string>

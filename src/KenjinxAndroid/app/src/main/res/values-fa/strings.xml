@@ -466,6 +466,10 @@
     <string name="perf_overlay_position_bottom_left">پایین چپ</string>
     <string name="perf_overlay_position_bottom_center">پایین وسط</string>
     <string name="perf_overlay_position_bottom_right">پایین راست</string>
+    <string name="perf_overlay_layout">چیدمان هم‌پوشانی</string>
+    <string name="perf_overlay_layout_desc">بین فهرست عمودی یا نوار افقی HUD انتخاب کنید</string>
+    <string name="perf_overlay_layout_vertical">عمودی</string>
+    <string name="perf_overlay_layout_horizontal">افقی</string>
     <string name="perf_overlay_show_fps">نمایش FPS</string>
     <string name="perf_overlay_show_fps_desc">نمایش فریم بر ثانیه فعلی</string>
     <string name="perf_overlay_show_frametime">نمایش زمان فریم</string>

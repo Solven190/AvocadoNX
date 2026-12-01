@@ -466,6 +466,10 @@
     <string name="perf_overlay_position_bottom_left">أسفل اليسار</string>
     <string name="perf_overlay_position_bottom_center">أسفل المنتصف</string>
     <string name="perf_overlay_position_bottom_right">أسفل اليمين</string>
+    <string name="perf_overlay_layout">تخطيط العرض</string>
+    <string name="perf_overlay_layout_desc">اختر بين قائمة عمودية أو شريط HUD أفقي</string>
+    <string name="perf_overlay_layout_vertical">عمودي</string>
+    <string name="perf_overlay_layout_horizontal">أفقي</string>
     <string name="perf_overlay_show_fps">إظهار معدل الإطارات</string>
     <string name="perf_overlay_show_fps_desc">عرض عدد الإطارات في الثانية الحالي</string>
     <string name="perf_overlay_show_frametime">إظهار زمن الإطار</string>

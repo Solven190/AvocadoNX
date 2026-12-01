@@ -466,6 +466,10 @@
     <string name="perf_overlay_position_bottom_left">نیچے بائیں</string>
     <string name="perf_overlay_position_bottom_center">نیچے درمیان</string>
     <string name="perf_overlay_position_bottom_right">نیچے دائیں</string>
+    <string name="perf_overlay_layout">اوورلے لے آؤٹ</string>
+    <string name="perf_overlay_layout_desc">عمودی فہرست یا افقی HUD بار میں سے منتخب کریں</string>
+    <string name="perf_overlay_layout_vertical">عمودی</string>
+    <string name="perf_overlay_layout_horizontal">افقی</string>
     <string name="perf_overlay_show_fps">FPS دکھائیں</string>
     <string name="perf_overlay_show_fps_desc">موجودہ فریم فی سیکنڈ دکھائیں</string>
     <string name="perf_overlay_show_frametime">فریم ٹائم دکھائیں</string>

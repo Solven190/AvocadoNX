@@ -466,6 +466,10 @@
     <string name="perf_overlay_position_bottom_left">Vlevo dole</string>
     <string name="perf_overlay_position_bottom_center">Dole uprostřed</string>
     <string name="perf_overlay_position_bottom_right">Vpravo dole</string>
+    <string name="perf_overlay_layout">Rozložení překryvu</string>
+    <string name="perf_overlay_layout_desc">Vyberte mezi svislým seznamem a vodorovným pruhem HUD</string>
+    <string name="perf_overlay_layout_vertical">Svislé</string>
+    <string name="perf_overlay_layout_horizontal">Vodorovné</string>
     <string name="perf_overlay_show_fps">Zobrazit FPS</string>
     <string name="perf_overlay_show_fps_desc">Zobrazit aktuální počet snímků za sekundu</string>
     <string name="perf_overlay_show_frametime">Zobrazit čas snímku</string>

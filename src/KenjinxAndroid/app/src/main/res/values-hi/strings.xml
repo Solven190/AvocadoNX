@@ -466,6 +466,10 @@
     <string name="perf_overlay_position_bottom_left">नीचे बाएँ</string>
     <string name="perf_overlay_position_bottom_center">नीचे मध्य</string>
     <string name="perf_overlay_position_bottom_right">नीचे दाएँ</string>
+    <string name="perf_overlay_layout">ओवरले लेआउट</string>
+    <string name="perf_overlay_layout_desc">लंबवत सूची या क्षैतिज HUD बार में से चुनें</string>
+    <string name="perf_overlay_layout_vertical">लंबवत</string>
+    <string name="perf_overlay_layout_horizontal">क्षैतिज</string>
     <string name="perf_overlay_show_fps">FPS दिखाएँ</string>
     <string name="perf_overlay_show_fps_desc">वर्तमान फ्रेम प्रति सेकंड दिखाएँ</string>
     <string name="perf_overlay_show_frametime">फ्रेमटाइम दिखाएँ</string>

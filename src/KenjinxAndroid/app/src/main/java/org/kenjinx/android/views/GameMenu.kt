@@ -10,8 +10,10 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
@@ -21,6 +23,7 @@ import androidx.compose.material.icons.filled.ExitToApp
 import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.Place
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Storage
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material.icons.filled.Tune
@@ -44,6 +47,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
@@ -78,6 +82,7 @@ class GameMenu {
             val gameTitle = mainViewModel.gameModel?.titleName ?: ""
             val perfBackground = remember { mutableStateOf(QuickSettings(mainViewModel.activity).perfOverlayBackground) }
             val perfPosition = remember { mutableStateOf(QuickSettings(mainViewModel.activity).perfOverlayPosition) }
+            val perfLayout = remember { mutableStateOf(QuickSettings(mainViewModel.activity).perfOverlayLayout) }
             val perfShowFps = remember { mutableStateOf(QuickSettings(mainViewModel.activity).perfOverlayShowFps) }
             val perfShowFrametime = remember { mutableStateOf(QuickSettings(mainViewModel.activity).perfOverlayShowFrametime) }
             val perfShowAppMemory = remember { mutableStateOf(QuickSettings(mainViewModel.activity).perfOverlayShowAppMemory) }
@@ -85,129 +90,218 @@ class GameMenu {
             val perfShowBatteryTemp = remember { mutableStateOf(QuickSettings(mainViewModel.activity).perfOverlayShowBatteryTemp) }
             val perfTempUnit = remember { mutableStateOf(QuickSettings(mainViewModel.activity).perfOverlayBatteryTempUnit) }
             val perfShowBatteryInfo = remember { mutableStateOf(QuickSettings(mainViewModel.activity).perfOverlayShowBatteryInfo) }
+            var selectedSection by remember { mutableStateOf(MenuSection.Game) }
             Surface(
                 modifier = Modifier
                     .fillMaxHeight()
-                    .fillMaxWidth(0.85f)
-                    .widthIn(max = 320.dp),
+                    .fillMaxWidth(0.92f)
+                    .widthIn(max = 560.dp),
                 color = MaterialTheme.colorScheme.surface.copy(alpha = 0.97f)
             ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxHeight()
-                        .verticalScroll(rememberScrollState())
-                        .padding(horizontal = 16.dp, vertical = 12.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically
+                Row(modifier = Modifier.fillMaxHeight()) {
+                    Surface(
+                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
                     ) {
-                        Text(
-                            text = if (gameTitle.isBlank()) stringResource(R.string.game_menu_title) else gameTitle,
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier.weight(1f)
-                        )
-                        IconButton(onClick = { scope.launch { drawerState.close() } }) {
-                            Icon(
-                                imageVector = Icons.Default.Close,
-                                contentDescription = stringResource(R.string.common_close)
+                        Column(
+                            modifier = Modifier
+                                .width(64.dp)
+                                .fillMaxHeight()
+                                .padding(vertical = 12.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            RailButton(
+                                icon = Icons.Default.ExitToApp,
+                                label = stringResource(R.string.game_menu_section_game),
+                                selected = selectedSection == MenuSection.Game,
+                                onClick = { selectedSection = MenuSection.Game }
                             )
+                            RailButton(
+                                icon = Icons.Default.Star,
+                                label = stringResource(R.string.game_menu_section_amiibo),
+                                selected = selectedSection == MenuSection.Amiibo,
+                                onClick = { selectedSection = MenuSection.Amiibo }
+                            )
+                            RailButton(
+                                icon = KenjinxIcons.barChart(),
+                                label = stringResource(R.string.perf_overlay_tab),
+                                selected = selectedSection == MenuSection.Overlay,
+                                onClick = { selectedSection = MenuSection.Overlay }
+                            )
+                            RailButton(
+                                icon = Icons.Default.Tune,
+                                label = stringResource(R.string.game_menu_section_display),
+                                selected = selectedSection == MenuSection.Display,
+                                onClick = { selectedSection = MenuSection.Display }
+                            )
+                            RailButton(
+                                icon = KenjinxIcons.videoGame(),
+                                label = stringResource(R.string.game_menu_section_controls),
+                                selected = selectedSection == MenuSection.Controls,
+                                onClick = { selectedSection = MenuSection.Controls }
+                            )
+                            Spacer(modifier = Modifier.weight(1f))
                         }
                     }
-
-                    Spacer(modifier = Modifier.height(8.dp))
-
-                    MenuSection(title = stringResource(R.string.game_menu_section_game)) {
-                        ActionRow(
-                            icon = Icons.Default.ExitToApp,
-                            title = stringResource(R.string.game_menu_exit_game),
-                            onClick = onExitGame
-                        )
-                    }
-
-                    MenuSection(title = stringResource(R.string.game_menu_section_amiibo)) {
-                        AmiiboSection(mainViewModel = mainViewModel)
-                    }
-
-                    MenuSection(title = stringResource(R.string.game_menu_perf_overlay)) {
-                        PerfOverlaySection(
-                            mainViewModel = mainViewModel,
-                            perfOverlayState = perfOverlayState,
-                            perfBackground = perfBackground,
-                            perfPosition = perfPosition,
-                            perfShowFps = perfShowFps,
-                            perfShowFrametime = perfShowFrametime,
-                            perfShowAppMemory = perfShowAppMemory,
-                            perfShowSystemMemory = perfShowSystemMemory,
-                            perfShowBatteryTemp = perfShowBatteryTemp,
-                            perfTempUnit = perfTempUnit,
-                            perfShowBatteryInfo = perfShowBatteryInfo,
-                            onPerfOverlayChanged = onPerfOverlayChanged
-                        )
-                    }
-
-                    MenuSection(title = stringResource(R.string.game_menu_section_display)) {
-                        ToggleRow(
-                            icon = KenjinxIcons.vSync(),
-                            title = stringResource(R.string.game_menu_vsync),
-                            checked = vSyncMode.value == VSyncMode.Switch,
-                            onCheckedChange = { checked ->
-                                vSyncMode.value = if (checked) VSyncMode.Switch else VSyncMode.Unbounded
-                                KenjinxNative.graphicsRendererSetVsync(vSyncMode.value.ordinal)
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .verticalScroll(rememberScrollState())
+                            .padding(horizontal = 16.dp, vertical = 12.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = if (gameTitle.isBlank()) stringResource(R.string.game_menu_title) else gameTitle,
+                                fontSize = 18.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.weight(1f)
+                            )
+                            IconButton(onClick = { scope.launch { drawerState.close() } }) {
+                                Icon(
+                                    imageVector = Icons.Default.Close,
+                                    contentDescription = stringResource(R.string.common_close)
+                                )
                             }
+                        }
+                        Spacer(modifier = Modifier.height(12.dp))
+                        Text(
+                            text = sectionTitle(selectedSection),
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary
                         )
-                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-                        LayoutRow(
-                            mainViewModel = mainViewModel,
-                            vcPreset = vcPreset
-                        )
-                    }
-
-                    MenuSection(title = stringResource(R.string.game_menu_section_controls)) {
-                        ToggleRow(
-                            icon = KenjinxIcons.videoGame(),
-                            title = stringResource(R.string.game_menu_virtual_controller),
-                            checked = showController.value,
-                            onCheckedChange = { checked ->
-                                showController.value = checked
-                                KenjinxNative.inputReleaseTouchPoint()
-                                mainViewModel.controller?.setVisible(checked)
+                        Spacer(modifier = Modifier.height(8.dp))
+                        when (selectedSection) {
+                            MenuSection.Game -> {
+                                ActionRow(
+                                    icon = Icons.Default.ExitToApp,
+                                    title = stringResource(R.string.game_menu_exit_game),
+                                    onClick = onExitGame
+                                )
                             }
-                        )
-                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-                        ToggleRow(
-                            icon = KenjinxIcons.motionSensor(),
-                            title = stringResource(R.string.game_menu_motion_sensor),
-                            checked = enableMotion.value,
-                            onCheckedChange = { checked ->
-                                enableMotion.value = checked
-                                val settings = QuickSettings(mainViewModel.activity)
-                                settings.enableMotion = checked
-                                settings.save()
-                                if (checked)
-                                    mainViewModel.motionSensorManager?.register()
-                                else
-                                    mainViewModel.motionSensorManager?.unregister()
+                            MenuSection.Amiibo -> {
+                                AmiiboSection(mainViewModel = mainViewModel)
                             }
-                        )
+                            MenuSection.Overlay -> {
+                                PerfOverlaySection(
+                                    mainViewModel = mainViewModel,
+                                    perfOverlayState = perfOverlayState,
+                                    perfBackground = perfBackground,
+                                    perfPosition = perfPosition,
+                                    perfLayout = perfLayout,
+                                    perfShowFps = perfShowFps,
+                                    perfShowFrametime = perfShowFrametime,
+                                    perfShowAppMemory = perfShowAppMemory,
+                                    perfShowSystemMemory = perfShowSystemMemory,
+                                    perfShowBatteryTemp = perfShowBatteryTemp,
+                                    perfTempUnit = perfTempUnit,
+                                    perfShowBatteryInfo = perfShowBatteryInfo,
+                                    onPerfOverlayChanged = onPerfOverlayChanged
+                                )
+                            }
+                            MenuSection.Display -> {
+                                ToggleRow(
+                                    icon = KenjinxIcons.vSync(),
+                                    title = stringResource(R.string.game_menu_vsync),
+                                    checked = vSyncMode.value == VSyncMode.Switch,
+                                    onCheckedChange = { checked ->
+                                        vSyncMode.value = if (checked) VSyncMode.Switch else VSyncMode.Unbounded
+                                        KenjinxNative.graphicsRendererSetVsync(vSyncMode.value.ordinal)
+                                    }
+                                )
+                                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                                LayoutRow(
+                                    mainViewModel = mainViewModel,
+                                    vcPreset = vcPreset
+                                )
+                            }
+                            MenuSection.Controls -> {
+                                ToggleRow(
+                                    icon = KenjinxIcons.videoGame(),
+                                    title = stringResource(R.string.game_menu_virtual_controller),
+                                    checked = showController.value,
+                                    onCheckedChange = { checked ->
+                                        showController.value = checked
+                                        KenjinxNative.inputReleaseTouchPoint()
+                                        mainViewModel.controller?.setVisible(checked)
+                                    }
+                                )
+                                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                                ToggleRow(
+                                    icon = KenjinxIcons.motionSensor(),
+                                    title = stringResource(R.string.game_menu_motion_sensor),
+                                    checked = enableMotion.value,
+                                    onCheckedChange = { checked ->
+                                        enableMotion.value = checked
+                                        val settings = QuickSettings(mainViewModel.activity)
+                                        settings.enableMotion = checked
+                                        settings.save()
+                                        if (checked)
+                                            mainViewModel.motionSensorManager?.register()
+                                        else
+                                            mainViewModel.motionSensorManager?.unregister()
+                                    }
+                                )
+                            }
+                        }
                     }
-
                 }
             }
         }
 
+        private enum class MenuSection {
+            Game, Amiibo, Overlay, Display, Controls
+        }
+
         @Composable
-        private fun MenuSection(title: String, content: @Composable () -> Unit) {
-            Text(
-                text = title,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(top = 16.dp, bottom = 4.dp)
-            )
-            content()
+        private fun RailButton(
+            icon: ImageVector,
+            label: String,
+            selected: Boolean,
+            onClick: () -> Unit
+        ) {
+            Column(
+                modifier = Modifier
+                    .width(56.dp)
+                    .clickable(onClick = onClick)
+                    .padding(vertical = 6.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Surface(
+                    shape = RoundedCornerShape(16.dp),
+                    color = if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent
+                ) {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = label,
+                        tint = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                    )
+                }
+                Text(
+                    text = label,
+                    fontSize = 10.sp,
+                    maxLines = 1,
+                    color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
+                    modifier = Modifier.padding(top = 2.dp)
+                )
+            }
+        }
+
+        @Composable
+        private fun sectionTitle(section: MenuSection): String {
+            return when (section) {
+                MenuSection.Game -> stringResource(R.string.game_menu_section_game)
+                MenuSection.Amiibo -> stringResource(R.string.game_menu_section_amiibo)
+                MenuSection.Overlay -> stringResource(R.string.game_menu_perf_overlay)
+                MenuSection.Display -> stringResource(R.string.game_menu_section_display)
+                MenuSection.Controls -> stringResource(R.string.game_menu_section_controls)
+            }
         }
 
         @Composable
@@ -216,6 +310,7 @@ class GameMenu {
             perfOverlayState: MutableState<Boolean>,
             perfBackground: MutableState<Boolean>,
             perfPosition: MutableState<QuickSettings.PerfOverlayPosition>,
+            perfLayout: MutableState<QuickSettings.PerfOverlayLayout>,
             perfShowFps: MutableState<Boolean>,
             perfShowFrametime: MutableState<Boolean>,
             perfShowAppMemory: MutableState<Boolean>,
@@ -261,6 +356,18 @@ class GameMenu {
                 onOptionSelected = { pos ->
                     perfPosition.value = pos
                     saveAndRefresh { perfOverlayPosition = pos }
+                }
+            )
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+            SelectionRow(
+                icon = Icons.Default.Tune,
+                title = stringResource(R.string.perf_overlay_layout),
+                currentLabel = perfLayoutLabel(perfLayout.value),
+                options = QuickSettings.PerfOverlayLayout.entries,
+                getDisplayText = { layout -> perfLayoutLabel(layout) },
+                onOptionSelected = { layout ->
+                    perfLayout.value = layout
+                    saveAndRefresh { perfOverlayLayout = layout }
                 }
             )
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
@@ -354,6 +461,14 @@ class GameMenu {
             return when (unit) {
                 QuickSettings.BatteryTempUnit.Celsius -> stringResource(R.string.perf_overlay_temp_celsius)
                 QuickSettings.BatteryTempUnit.Fahrenheit -> stringResource(R.string.perf_overlay_temp_fahrenheit)
+            }
+        }
+
+        @Composable
+        private fun perfLayoutLabel(layout: QuickSettings.PerfOverlayLayout): String {
+            return when (layout) {
+                QuickSettings.PerfOverlayLayout.Vertical -> stringResource(R.string.perf_overlay_layout_vertical)
+                QuickSettings.PerfOverlayLayout.Horizontal -> stringResource(R.string.perf_overlay_layout_horizontal)
             }
         }
 

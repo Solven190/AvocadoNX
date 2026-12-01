@@ -504,7 +504,7 @@ class MainViewModel(val activity: MainActivity) {
         gameTimeState?.apply {
             this.value = gameTime
         }
-        if (!slowTick || !perfOverlayActive) {
+        if (!perfOverlayActive) {
             return
         }
         usedMemState?.let { usedMem ->
@@ -516,6 +516,9 @@ class MainViewModel(val activity: MainActivity) {
             }
         }
         appMemState?.let { PerformanceMonitor.getAppMemoryUsage(it) }
+        if (!slowTick) {
+            return
+        }
         batteryTempCState?.let { PerformanceMonitor.getBatteryTemperature(it) }
         batteryCurrentMaState?.let { currentMa ->
             batteryCapacityPctState?.let { capacityPct ->

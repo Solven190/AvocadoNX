@@ -139,6 +139,7 @@ import org.kenjinx.android.input.melo.MeloLayoutEditor
 import org.kenjinx.android.input.melo.MeloLayoutStore
 import org.kenjinx.android.viewmodels.QuickSettings.OrientationPreference
 import org.kenjinx.android.viewmodels.QuickSettings.PerfOverlayPosition
+import org.kenjinx.android.viewmodels.QuickSettings.PerfOverlayLayout
 import org.kenjinx.android.viewmodels.QuickSettings.BatteryTempUnit
 
 // Import enums
@@ -254,6 +255,9 @@ class SettingViews {
             }
             val perfOverlayPosition = remember {
                 mutableStateOf(QuickSettings(mainViewModel.activity).perfOverlayPosition)
+            }
+            val perfOverlayLayout = remember {
+                mutableStateOf(QuickSettings(mainViewModel.activity).perfOverlayLayout)
             }
             val perfOverlayShowFps = remember {
                 mutableStateOf(QuickSettings(mainViewModel.activity).perfOverlayShowFps)
@@ -591,6 +595,7 @@ class SettingViews {
                             )
                             7 -> OverlayTab(
                                 showPerfOverlay, perfOverlayBackground, perfOverlayPosition,
+                                perfOverlayLayout,
                                 perfOverlayShowFps, perfOverlayShowFrametime, perfOverlayShowAppMemory,
                                 perfOverlayShowSystemMemory, perfOverlayShowBatteryTemp,
                                 perfOverlayBatteryTempUnit, perfOverlayShowBatteryInfo,
@@ -1620,6 +1625,7 @@ class SettingViews {
             showPerfOverlay: MutableState<Boolean>,
             perfOverlayBackground: MutableState<Boolean>,
             perfOverlayPosition: MutableState<PerfOverlayPosition>,
+            perfOverlayLayout: MutableState<PerfOverlayLayout>,
             perfOverlayShowFps: MutableState<Boolean>,
             perfOverlayShowFrametime: MutableState<Boolean>,
             perfOverlayShowAppMemory: MutableState<Boolean>,
@@ -1676,6 +1682,26 @@ class SettingViews {
                         perfOverlayPosition.value = pos
                         val qs = QuickSettings(mainViewModel.activity)
                         qs.perfOverlayPosition = pos
+                        qs.save()
+                    },
+                    searchQuery = searchQuery
+                )
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                SettingSelectionItem(
+                    title = stringResource(R.string.perf_overlay_layout),
+                    description = stringResource(R.string.perf_overlay_layout_desc),
+                    selectedValue = perfOverlayLayout.value,
+                    options = PerfOverlayLayout.entries.toList(),
+                    getDisplayText = { opt ->
+                        when (opt) {
+                            PerfOverlayLayout.Vertical -> stringResource(R.string.perf_overlay_layout_vertical)
+                            PerfOverlayLayout.Horizontal -> stringResource(R.string.perf_overlay_layout_horizontal)
+                        }
+                    },
+                    onOptionSelected = { layout ->
+                        perfOverlayLayout.value = layout
+                        val qs = QuickSettings(mainViewModel.activity)
+                        qs.perfOverlayLayout = layout
                         qs.save()
                     },
                     searchQuery = searchQuery
