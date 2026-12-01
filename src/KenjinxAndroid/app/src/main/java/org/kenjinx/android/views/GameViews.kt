@@ -323,7 +323,7 @@ class GameViews {
             val showBatteryInfo = perfSettings.perfOverlayShowBatteryInfo
 
             DisposableEffect(Unit) {
-                onDispose { mainViewModel.setPerfOverlayActive(false) }
+                onDispose { mainViewModel.perfOverlayActive = false }
             }
 
             val alignment = when (position) {

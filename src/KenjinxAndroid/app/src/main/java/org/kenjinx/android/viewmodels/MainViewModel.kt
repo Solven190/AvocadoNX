@@ -489,10 +489,6 @@ class MainViewModel(val activity: MainActivity) {
         perfOverlayActive = true
     }
 
-    fun setPerfOverlayActive(active: Boolean) {
-        perfOverlayActive = active
-    }
-
     fun updateStats(
         fifo: Double,
         gameFps: Double,
