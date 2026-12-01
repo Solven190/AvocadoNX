@@ -3,6 +3,8 @@ package org.kenjinx.android
 import android.app.ActivityManager
 import android.content.Context.ACTIVITY_SERVICE
 import android.content.Context.BATTERY_SERVICE
+import android.content.Intent
+import android.content.IntentFilter
 import android.os.BatteryManager
 import android.os.Process
 import android.util.Log
@@ -44,9 +46,12 @@ object PerformanceMonitor {
     fun getBatteryTemperature(batteryTempC: MutableState<Float>) {
         MainActivity.mainViewModel?.activity?.apply {
             runCatching {
-                val batteryManager = getSystemService(BATTERY_SERVICE) as BatteryManager
-                // BATTERY_PROPERTY_TEMPERATURE is in tenths of a degree Celsius
-                val tenths = batteryManager.getIntProperty(BatteryManager.BATTERY_PROPERTY_TEMPERATURE)
+                // Battery temperature is not a BatteryManager property; read it from
+                // the sticky ACTION_BATTERY_CHANGED broadcast (EXTRA_TEMPERATURE,
+                // in tenths of a degree Celsius).
+                val intent = registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+                val tenths = intent?.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, Integer.MIN_VALUE)
+                    ?: Integer.MIN_VALUE
                 if (tenths != Integer.MIN_VALUE) {
                     batteryTempC.value = tenths / 10f
                 }

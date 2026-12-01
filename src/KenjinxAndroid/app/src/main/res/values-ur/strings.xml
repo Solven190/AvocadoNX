@@ -488,4 +488,15 @@
     <string name="perf_overlay_system_memory">سسٹم میموری</string>
     <string name="perf_overlay_battery_temp">بیٹری</string>
     <string name="perf_overlay_battery_info">بیٹری کی معلومات</string>
+    <string name="game_menu_title">گیم مینیو</string>
+    <string name="game_menu_section_game">گیم</string>
+    <string name="game_menu_section_display">ڈسپلے</string>
+    <string name="game_menu_section_controls">کنٹرولز</string>
+    <string name="game_menu_section_amiibo">Amiibo</string>
+    <string name="game_menu_exit_game">گیم سے باہر نکلیں</string>
+    <string name="game_menu_perf_overlay">کارکردگی اوورلے</string>
+    <string name="game_menu_vsync">VSync</string>
+    <string name="game_menu_virtual_controller">ورچوئل کنٹرولر</string>
+    <string name="game_menu_motion_sensor">موشن سینسر</string>
+    <string name="game_menu_controller_layout">کنٹرولر لے آؤٹ</string>
 </resources>

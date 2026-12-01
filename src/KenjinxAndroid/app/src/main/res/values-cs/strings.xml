@@ -488,4 +488,15 @@
     <string name="perf_overlay_system_memory">Systémová paměť</string>
     <string name="perf_overlay_battery_temp">Baterie</string>
     <string name="perf_overlay_battery_info">Informace o baterii</string>
+    <string name="game_menu_title">Herní nabídka</string>
+    <string name="game_menu_section_game">Hra</string>
+    <string name="game_menu_section_display">Zobrazení</string>
+    <string name="game_menu_section_controls">Ovládání</string>
+    <string name="game_menu_section_amiibo">Amiibo</string>
+    <string name="game_menu_exit_game">Ukončit hru</string>
+    <string name="game_menu_perf_overlay">Překryv výkonu</string>
+    <string name="game_menu_vsync">VSync</string>
+    <string name="game_menu_virtual_controller">Virtuální ovladač</string>
+    <string name="game_menu_motion_sensor">Senzor pohybu</string>
+    <string name="game_menu_controller_layout">Rozložení ovladače</string>
 </resources>

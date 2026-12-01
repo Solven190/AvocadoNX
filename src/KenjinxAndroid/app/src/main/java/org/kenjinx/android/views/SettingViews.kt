@@ -1,6 +1,7 @@
 package org.kenjinx.android.views
 
 import org.kenjinx.android.R
+import org.kenjinx.android.Icons as KenjinxIcons
 
 import android.app.Activity
 import android.content.ActivityNotFoundException
@@ -137,7 +138,6 @@ import org.kenjinx.android.viewmodels.QuickSettings
 import org.kenjinx.android.input.melo.MeloLayoutEditor
 import org.kenjinx.android.input.melo.MeloLayoutStore
 import org.kenjinx.android.viewmodels.QuickSettings.OrientationPreference
-import org.kenjinx.android.viewmodels.QuickSettings.OverlayMenuPosition // ← NEU
 import org.kenjinx.android.viewmodels.QuickSettings.PerfOverlayPosition
 import org.kenjinx.android.viewmodels.QuickSettings.BatteryTempUnit
 
@@ -244,14 +244,6 @@ class SettingViews {
             // Language & Region States
             val systemLanguage = remember { mutableStateOf(SystemLanguage.AmericanEnglish) }
             val regionCode = remember { mutableStateOf(RegionCode.USA) }
-
-            // Load overlay settings from QuickSettings
-            val overlayMenuPosition = remember {
-                mutableStateOf(QuickSettings(mainViewModel.activity).overlayMenuPosition)
-            }
-            val overlayOpacity = remember {
-                mutableFloatStateOf(QuickSettings(mainViewModel.activity).overlayMenuOpacity.coerceIn(0f, 1f))
-            }
 
             // Load performance overlay settings from QuickSettings
             val showPerfOverlay = remember {
@@ -475,7 +467,7 @@ class SettingViews {
                 Triple(stringResource(R.string.settings_tab_interface), Icons.Outlined.Dashboard, 4),
                 Triple(stringResource(R.string.settings_tab_system_files), Icons.Outlined.Folder, 5),
                 Triple(stringResource(R.string.settings_tab_logging), Icons.Outlined.FileOpen, 6),
-                Triple(stringResource(R.string.perf_overlay_tab), Icons.Outlined.Analytics, 7)
+                Triple(stringResource(R.string.perf_overlay_tab), KenjinxIcons.barChart(), 7)
             )
 
             Scaffold(
@@ -584,7 +576,7 @@ class SettingViews {
                                 meloButtonSlide, meloJoystickDpad, meloHaptics
                             )
                             4 -> UserInterfaceTab(
-                                orientationPref, overlayMenuPosition, overlayOpacity,
+                                orientationPref,
                                 isGrid, mainViewModel, searchQuery
                             )
                             5 -> SystemFilesTab(
@@ -1528,8 +1520,6 @@ class SettingViews {
         @Composable
         fun UserInterfaceTab(
             orientationPref: MutableState<OrientationPreference>,
-            overlayMenuPosition: MutableState<OverlayMenuPosition>,
-            overlayOpacity: MutableState<Float>,
             isGrid: MutableState<Boolean>,
             mainViewModel: MainViewModel,
             searchQuery: String
@@ -1612,54 +1602,8 @@ class SettingViews {
                     },
                     searchQuery = searchQuery
                 )
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-                SettingSelectionItem(
-                    title = stringResource(R.string.overlay_menu_position),
-                    description = stringResource(R.string.desc_overlay_menu_position),
-                    selectedValue = overlayMenuPosition.value,
-                    options = listOf(
-                        OverlayMenuPosition.BottomMiddle,
-                        OverlayMenuPosition.BottomLeft,
-                        OverlayMenuPosition.BottomRight,
-                        OverlayMenuPosition.TopMiddle,
-                        OverlayMenuPosition.TopLeft,
-                        OverlayMenuPosition.TopRight
-                    ),
-                    getDisplayText = { opt ->
-                        when (opt) {
-                            OverlayMenuPosition.BottomMiddle -> stringResource(R.string.overlay_position_bottom_middle)
-                            OverlayMenuPosition.BottomLeft   -> stringResource(R.string.overlay_position_bottom_left)
-                            OverlayMenuPosition.BottomRight  -> stringResource(R.string.overlay_position_bottom_right)
-                            OverlayMenuPosition.TopMiddle    -> stringResource(R.string.overlay_position_top_middle)
-                            OverlayMenuPosition.TopLeft      -> stringResource(R.string.overlay_position_top_left)
-                            OverlayMenuPosition.TopRight     -> stringResource(R.string.overlay_position_top_right)
-                        }
-                    },
-                    onOptionSelected = { pos ->
-                        overlayMenuPosition.value = pos
-                        val qs = QuickSettings(mainViewModel.activity)
-                        qs.overlayMenuPosition = pos
-                        qs.save()
-                    },
-                    searchQuery = searchQuery
-                )
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-                SettingSliderItem(
-                    title = stringResource(R.string.overlay_transparency),
-                    description = stringResource(R.string.desc_overlay_transparency),
-                    value = overlayOpacity.value,
-                    valueRange = 0f..1f,
-                    steps = 20,
-                    onValueChange = {
-                        val clamped = it.coerceIn(0f, 1f)
-                        overlayOpacity.value = clamped
-                        val qs = QuickSettings(mainViewModel.activity)
-                        qs.overlayMenuOpacity = clamped
-                        qs.save()
-                    },
-                    valueText = { "${(it * 100f).toInt()}%" },
-                    searchQuery = searchQuery
-                )
+                
+                
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                 SettingSwitchItem(
                     title = stringResource(R.string.use_grid),

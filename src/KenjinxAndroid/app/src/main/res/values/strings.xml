@@ -488,4 +488,15 @@
     <string name="perf_overlay_system_memory">System Memory</string>
     <string name="perf_overlay_battery_temp">Battery</string>
     <string name="perf_overlay_battery_info">Battery Info</string>
+    <string name="game_menu_title">Game Menu</string>
+    <string name="game_menu_section_game">Game</string>
+    <string name="game_menu_section_display">Display</string>
+    <string name="game_menu_section_controls">Controls</string>
+    <string name="game_menu_section_amiibo">Amiibo</string>
+    <string name="game_menu_exit_game">Exit Game</string>
+    <string name="game_menu_perf_overlay">Performance Overlay</string>
+    <string name="game_menu_vsync">VSync</string>
+    <string name="game_menu_virtual_controller">Virtual Controller</string>
+    <string name="game_menu_motion_sensor">Motion Sensor</string>
+    <string name="game_menu_controller_layout">Controller Layout</string>
 </resources>

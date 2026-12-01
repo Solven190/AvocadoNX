@@ -488,4 +488,15 @@
     <string name="perf_overlay_system_memory">সিস্টেম মেমরি</string>
     <string name="perf_overlay_battery_temp">ব্যাটারি</string>
     <string name="perf_overlay_battery_info">ব্যাটারি তথ্য</string>
+    <string name="game_menu_title">গেম মেনু</string>
+    <string name="game_menu_section_game">গেম</string>
+    <string name="game_menu_section_display">ডিসপ্লে</string>
+    <string name="game_menu_section_controls">নিয়ন্ত্রণ</string>
+    <string name="game_menu_section_amiibo">Amiibo</string>
+    <string name="game_menu_exit_game">গেম থেকে বের হন</string>
+    <string name="game_menu_perf_overlay">পারফরম্যান্স ওভারলে</string>
+    <string name="game_menu_vsync">VSync</string>
+    <string name="game_menu_virtual_controller">ভার্চুয়াল কন্ট্রোলার</string>
+    <string name="game_menu_motion_sensor">মোশন সেন্সর</string>
+    <string name="game_menu_controller_layout">কন্ট্রোলার লেআউট</string>
 </resources>

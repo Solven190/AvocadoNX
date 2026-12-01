@@ -488,4 +488,15 @@
     <string name="perf_overlay_system_memory">Systemminne</string>
     <string name="perf_overlay_battery_temp">Batteri</string>
     <string name="perf_overlay_battery_info">Batteriinformation</string>
+    <string name="game_menu_title">Spelmeny</string>
+    <string name="game_menu_section_game">Spel</string>
+    <string name="game_menu_section_display">Visning</string>
+    <string name="game_menu_section_controls">Kontroller</string>
+    <string name="game_menu_section_amiibo">Amiibo</string>
+    <string name="game_menu_exit_game">Avsluta spelet</string>
+    <string name="game_menu_perf_overlay">Prestandainfo</string>
+    <string name="game_menu_vsync">VSync</string>
+    <string name="game_menu_virtual_controller">Virtuell handkontroll</string>
+    <string name="game_menu_motion_sensor">Rörelsesensor</string>
+    <string name="game_menu_controller_layout">Handkontrollslayout</string>
 </resources>

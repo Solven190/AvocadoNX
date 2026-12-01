@@ -488,4 +488,15 @@
     <string name="perf_overlay_system_memory">Memori Sistem</string>
     <string name="perf_overlay_battery_temp">Baterai</string>
     <string name="perf_overlay_battery_info">Info Baterai</string>
+    <string name="game_menu_title">Menu Game</string>
+    <string name="game_menu_section_game">Game</string>
+    <string name="game_menu_section_display">Tampilan</string>
+    <string name="game_menu_section_controls">Kontrol</string>
+    <string name="game_menu_section_amiibo">Amiibo</string>
+    <string name="game_menu_exit_game">Keluar dari Game</string>
+    <string name="game_menu_perf_overlay">Overlay Performa</string>
+    <string name="game_menu_vsync">VSync</string>
+    <string name="game_menu_virtual_controller">Kontroler Virtual</string>
+    <string name="game_menu_motion_sensor">Sensor Gerakan</string>
+    <string name="game_menu_controller_layout">Tata Letak Kontroler</string>
 </resources>

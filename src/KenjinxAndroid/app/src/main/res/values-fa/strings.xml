@@ -488,4 +488,15 @@
     <string name="perf_overlay_system_memory">حافظه سیستم</string>
     <string name="perf_overlay_battery_temp">باتری</string>
     <string name="perf_overlay_battery_info">اطلاعات باتری</string>
+    <string name="game_menu_title">منوی بازی</string>
+    <string name="game_menu_section_game">بازی</string>
+    <string name="game_menu_section_display">نمایش</string>
+    <string name="game_menu_section_controls">کنترل‌ها</string>
+    <string name="game_menu_section_amiibo">Amiibo</string>
+    <string name="game_menu_exit_game">خروج از بازی</string>
+    <string name="game_menu_perf_overlay">نمایش عملکرد</string>
+    <string name="game_menu_vsync">VSync</string>
+    <string name="game_menu_virtual_controller">کنترلر مجازی</string>
+    <string name="game_menu_motion_sensor">حسگر حرکت</string>
+    <string name="game_menu_controller_layout">چیدمان کنترلر</string>
 </resources>

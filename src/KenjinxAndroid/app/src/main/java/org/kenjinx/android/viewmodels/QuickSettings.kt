@@ -20,10 +20,6 @@ class QuickSettings(val activity: Activity) {
     }
 
     // --- Overlay Position
-    enum class OverlayMenuPosition {
-        BottomMiddle, BottomLeft, BottomRight, TopMiddle, TopLeft, TopRight
-    }
-
     // --- Performance Overlay
     enum class PerfOverlayPosition {
         TopLeft, TopCenter, TopRight, BottomLeft, BottomCenter, BottomRight
@@ -41,10 +37,6 @@ class QuickSettings(val activity: Activity) {
     var virtualControllerPreset: VirtualControllerPreset
 
     var orientationPreference: OrientationPreference
-
-    // --- Overlay Settings
-    var overlayMenuPosition: OverlayMenuPosition
-    var overlayMenuOpacity: Float
 
     // --- Performance Overlay Settings
     var showPerfOverlay: Boolean
@@ -137,12 +129,6 @@ class QuickSettings(val activity: Activity) {
         val oriValue = sharedPref.getInt("orientationPreference", ActivityInfo.SCREEN_ORIENTATION_SENSOR)
         orientationPreference = OrientationPreference.fromValue(oriValue)
 
-        // --- Overlay Settings laden
-        overlayMenuPosition = OverlayMenuPosition.entries[
-            sharedPref.getInt("overlayMenuPosition", OverlayMenuPosition.BottomMiddle.ordinal)
-        ]
-        overlayMenuOpacity = sharedPref.getFloat("overlayMenuOpacity", 1f).coerceIn(0f, 1f)
-
         // --- Performance Overlay Settings laden
         showPerfOverlay = sharedPref.getBoolean("showPerfOverlay", false)
         perfOverlayBackground = sharedPref.getBoolean("perfOverlayBackground", true)
@@ -231,8 +217,6 @@ class QuickSettings(val activity: Activity) {
             putInt("orientationPreference", orientationPreference.value)
 
             // --- Save overlay settings
-            putInt("overlayMenuPosition", overlayMenuPosition.ordinal)
-            putFloat("overlayMenuOpacity", overlayMenuOpacity.coerceIn(0f, 1f))
 
             // --- Save performance overlay settings
             putBoolean("showPerfOverlay", showPerfOverlay)

@@ -15,16 +15,21 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.DrawerValue
+import androidx.compose.material3.ModalNavigationDrawer
+import androidx.compose.material3.rememberDrawerState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -34,10 +39,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.compose.ui.window.Popup
-import androidx.compose.ui.draw.alpha
-import compose.icons.CssGgIcons
-import compose.icons.cssggicons.ToolbarBottom
 import org.kenjinx.android.GameController
 import org.kenjinx.android.GameController2
 import org.kenjinx.android.GameController3
@@ -49,20 +50,19 @@ import org.kenjinx.android.GameHost
 import org.kenjinx.android.Icons
 import org.kenjinx.android.MainActivity
 import org.kenjinx.android.KenjinxNative
+import kotlinx.coroutines.launch
 import org.kenjinx.android.viewmodels.MainViewModel
 import org.kenjinx.android.viewmodels.QuickSettings
 import org.kenjinx.android.viewmodels.VSyncMode
 import org.kenjinx.android.widgets.SimpleAlertDialog
 import java.util.Locale
 import kotlin.math.roundToInt
-import android.widget.Toast
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.ui.platform.LocalConfiguration
 import org.kenjinx.android.viewmodels.QuickSettings.VirtualControllerPreset
-import androidx.core.net.toUri
 import androidx.compose.ui.res.stringResource
 
 
@@ -146,44 +146,49 @@ class GameViews {
         @OptIn(ExperimentalMaterial3Api::class)
         @Composable
         fun GameOverlay(mainViewModel: MainViewModel) {
+            val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
+            val scope = rememberCoroutineScope()
+            val perfOverlayState = remember { mutableStateOf(QuickSettings(mainViewModel.activity).showPerfOverlay) }
+            val showController = remember { mutableStateOf(QuickSettings(mainViewModel.activity).useVirtualController) }
+            val vSyncMode = remember { mutableStateOf(QuickSettings.forGameplay(mainViewModel.activity).vSyncMode) }
+            val enableMotion = remember { mutableStateOf(QuickSettings(mainViewModel.activity).enableMotion) }
+            val vcPreset = remember { mutableStateOf(QuickSettings(mainViewModel.activity).virtualControllerPreset) }
+            val perfOverlayVersion = remember { mutableIntStateOf(0) }
+            val showLoading = remember { mutableStateOf(true) }
+            val progressValue = remember { mutableFloatStateOf(0.0f) }
+            val loadingText = stringResource(R.string.dialog_loading)
+            val progress = remember { mutableStateOf(loadingText) }
+            val showBackNotice = remember { mutableStateOf(false) }
+
+            // Back closes the drawer when it is open; the exit dialog only fires when closed.
+            BackHandler(enabled = drawerState.isOpen) {
+                scope.launch { drawerState.close() }
+            }
+
+            ModalNavigationDrawer(
+                drawerState = drawerState,
+                drawerContent = {
+                    GameMenu.Drawer(
+                        mainViewModel = mainViewModel,
+                        drawerState = drawerState,
+                        perfOverlayState = perfOverlayState,
+                        showController = showController,
+                        vSyncMode = vSyncMode,
+                        enableMotion = enableMotion,
+                        vcPreset = vcPreset,
+                        onPerfOverlayChanged = { perfOverlayVersion.intValue++ },
+                        onExitGame = {
+                            scope.launch { drawerState.close() }
+                            showBackNotice.value = true
+                        }
+                    )
+                }
+            ) {
             Box(modifier = Modifier.fillMaxSize()) {
-                val perfOverlayState = remember { mutableStateOf(QuickSettings(mainViewModel.activity).showPerfOverlay) }
-                val showController = remember { mutableStateOf(QuickSettings(mainViewModel.activity).useVirtualController) }
-                val vSyncMode = remember { mutableStateOf(QuickSettings.forGameplay(mainViewModel.activity).vSyncMode) }
-                val enableMotion = remember { mutableStateOf(QuickSettings(mainViewModel.activity).enableMotion) }
-                val showMore = remember { mutableStateOf(false) }
-                val showLoading = remember { mutableStateOf(true) }
-                val progressValue = remember { mutableFloatStateOf(0.0f) }
-                val loadingText = stringResource(R.string.dialog_loading)
-                val progress = remember { mutableStateOf(loadingText) }
-
-                // --- Read overlay settings
-                val overlayPositionState = remember {
-                    mutableStateOf(QuickSettings(mainViewModel.activity).overlayMenuPosition)
-                }
-                val overlayOpacityState = remember {
-                    mutableFloatStateOf(QuickSettings(mainViewModel.activity).overlayMenuOpacity.coerceIn(0f, 1f))
-                }
-
-                // Auxiliary mapping position → alignment
-                fun overlayAlignment(): Alignment {
-                    return when (overlayPositionState.value) {
-                        QuickSettings.OverlayMenuPosition.BottomMiddle -> Alignment.BottomCenter
-                        QuickSettings.OverlayMenuPosition.BottomLeft   -> Alignment.BottomStart
-                        QuickSettings.OverlayMenuPosition.BottomRight  -> Alignment.BottomEnd
-                        QuickSettings.OverlayMenuPosition.TopMiddle    -> Alignment.TopCenter
-                        QuickSettings.OverlayMenuPosition.TopLeft      -> Alignment.TopStart
-                        QuickSettings.OverlayMenuPosition.TopRight     -> Alignment.TopEnd
-                    }
-                }
-
-                // helper: slot label
-                @Composable
-                fun qsLabel(name: String?, slot: Int): String =
-                    if (name.isNullOrBlank()) stringResource(R.string.amiibo_slot, slot) else name
-
                 if (perfOverlayState.value) {
-                    PerformanceOverlay(mainViewModel)
+                    key(perfOverlayVersion.intValue) {
+                        PerformanceOverlay(mainViewModel)
+                    }
                 }
 
                 mainViewModel.setProgressStates(showLoading, progressValue, progress)
@@ -242,210 +247,22 @@ class GameViews {
                         VirtualControllerPreset.Layout7  -> GameController.Compose(mainViewModel)
                     }
 
-                    // --- Button at any corner/edge + transparency
-                    Row(
+                    // --- Top-left button: opens the game menu drawer
+                    Surface(
                         modifier = Modifier
-                            .align(overlayAlignment())
-                            .padding(8.dp)
-                            .alpha(overlayOpacityState.floatValue) // 0f = invisible, but still clickable
+                            .align(Alignment.TopStart)
+                            .padding(8.dp),
+                        shape = RoundedCornerShape(12.dp),
+                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.6f)
                     ) {
-                        IconButton(modifier = Modifier.padding(4.dp), onClick = {
-                            showMore.value = true
-                        }) {
+                        IconButton(onClick = { scope.launch { drawerState.open() } }) {
                             Icon(
-                                imageVector = CssGgIcons.ToolbarBottom,
-                                contentDescription = stringResource(R.string.game_open_panel_desc)
+                                imageVector = androidx.compose.material.icons.Icons.Default.Menu,
+                                contentDescription = stringResource(R.string.game_menu_title)
                             )
                         }
                     }
-
-                    if (showMore.value) {
-                        Popup(
-                            alignment = overlayAlignment(), // --- Panel in the same position
-                            onDismissRequest = { showMore.value = false }
-                        ) {
-                            Surface(
-                                modifier = Modifier.padding(16.dp),
-                                shape = MaterialTheme.shapes.medium
-                            ) {
-                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                    Row(
-                                        modifier = Modifier.padding(8.dp),
-                                        horizontalArrangement = Arrangement.SpaceBetween
-                                    ) {
-                                        IconButton(modifier = Modifier.padding(4.dp), onClick = {
-                                            showMore.value = false
-                                            showController.value = !showController.value
-                                            KenjinxNative.inputReleaseTouchPoint()
-                                            mainViewModel.controller?.setVisible(showController.value)
-                                        }) {
-                                            Icon(
-                                                imageVector = Icons.videoGame(),
-                                                tint = if (showController.value) Color.Green else Color.Red,
-                                                contentDescription = stringResource(R.string.game_toggle_virtual_pad_desc)
-                                            )
-                                        }
-                                        IconButton(modifier = Modifier.padding(4.dp), onClick = {
-                                            showMore.value = false
-                                            if(vSyncMode.value == VSyncMode.Switch) {
-                                                vSyncMode.value= VSyncMode.Unbounded
-                                            } else {
-                                                vSyncMode.value= VSyncMode.Switch
-                                            }
-                                            KenjinxNative.graphicsRendererSetVsync(
-                                                vSyncMode.value.ordinal
-                                            )
-                                        }) {
-                                            Icon(
-                                                imageVector = Icons.vSync(),
-                                                tint = if (vSyncMode.value == VSyncMode.Switch) Color.Green else Color.Red,
-                                                contentDescription = stringResource(R.string.game_toggle_vsync_desc)
-                                            )
-                                        }
-                                        IconButton(modifier = Modifier.padding(4.dp), onClick = {
-                                            showMore.value = false
-                                            enableMotion.value = !enableMotion.value
-                                            val settings = QuickSettings(mainViewModel.activity)
-                                            settings.enableMotion = enableMotion.value
-                                            settings.save()
-                                            if (enableMotion.value)
-                                                mainViewModel.motionSensorManager?.register()
-                                            else
-                                                mainViewModel.motionSensorManager?.unregister()
-                                        }) {
-                                            Icon(
-                                                imageVector = Icons.motionSensor(),
-                                                tint = if (enableMotion.value) Color.Green else Color.Red,
-                                                contentDescription = stringResource(R.string.game_toggle_motion_sensor_desc)
-                                            )
-                                        }
-                                        IconButton(modifier = Modifier.padding(4.dp), onClick = {
-                                            showMore.value = false
-                                            val next = !perfOverlayState.value
-                                            perfOverlayState.value = next
-                                            QuickSettings(mainViewModel.activity).apply {
-                                                showPerfOverlay = next
-                                                save()
-                                            }
-                                        }) {
-                                            Icon(
-                                                imageVector = Icons.barChart(),
-                                                tint = if (perfOverlayState.value) Color.Green else Color.Red,
-                                                contentDescription = stringResource(R.string.game_toggle_stats_desc)
-                                            )
-                                        }
-                                    }
-
-                                    // MINIMAL ADD: Amiibo slot buttons
-                                    Column(modifier = Modifier.padding(bottom = 8.dp)) {
-                                        Text(text = stringResource(R.string.game_amiibo_slots_title))
-
-                                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                            androidx.compose.material3.Button(onClick = {
-                                                val qs = QuickSettings(mainViewModel.activity)
-                                                val u = qs.amiibo1Uri
-                                                val name = qs.amiibo1Name ?: mainViewModel.activity.getString(R.string.amiibo_slot_1)
-                                                if (u.isNullOrEmpty()) {
-                                                    Toast.makeText(mainViewModel.activity, mainViewModel.activity.getString(R.string.amiibo_slot_1_empty), Toast.LENGTH_SHORT).show()
-                                                } else {
-                                                    try {
-                                                        val bytes = mainViewModel.activity.contentResolver.openInputStream(u.toUri())?.use { it.readBytes() }
-                                                        if (bytes != null && bytes.isNotEmpty()) {
-                                                            val ok = KenjinxNative.amiiboLoadBin(bytes, bytes.size)
-                                                            if (ok) Toast.makeText(mainViewModel.activity, mainViewModel.activity.getString(R.string.loaded_name, name), Toast.LENGTH_SHORT).show()
-                                                            else     Toast.makeText(mainViewModel.activity, mainViewModel.activity.getString(R.string.amiibo_load_failed), Toast.LENGTH_SHORT).show()
-                                                        } else Toast.makeText(mainViewModel.activity, mainViewModel.activity.getString(R.string.amiibo_file_not_readable), Toast.LENGTH_SHORT).show()
-                                                    } catch (t: Throwable) { Toast.makeText(mainViewModel.activity, mainViewModel.activity.getString(R.string.error_with_message, t.message), Toast.LENGTH_SHORT).show() }
-                                                }
-                                            }) { Text(qsLabel(QuickSettings(mainViewModel.activity).amiibo1Name, 1)) }
-
-                                            androidx.compose.material3.Button(onClick = {
-                                                val qs = QuickSettings(mainViewModel.activity)
-                                                val u = qs.amiibo2Uri
-                                                val name = qs.amiibo2Name ?: mainViewModel.activity.getString(R.string.amiibo_slot_2)
-                                                if (u.isNullOrEmpty()) {
-                                                    Toast.makeText(mainViewModel.activity, mainViewModel.activity.getString(R.string.amiibo_slot_2_empty), Toast.LENGTH_SHORT).show()
-                                                } else {
-                                                    try {
-                                                        val bytes = mainViewModel.activity.contentResolver.openInputStream(u.toUri())?.use { it.readBytes() }
-                                                        if (bytes != null && bytes.isNotEmpty()) {
-                                                            val ok = KenjinxNative.amiiboLoadBin(bytes, bytes.size)
-                                                            if (ok) Toast.makeText(mainViewModel.activity, mainViewModel.activity.getString(R.string.loaded_name, name), Toast.LENGTH_SHORT).show()
-                                                            else     Toast.makeText(mainViewModel.activity, mainViewModel.activity.getString(R.string.amiibo_load_failed), Toast.LENGTH_SHORT).show()
-                                                        } else Toast.makeText(mainViewModel.activity, mainViewModel.activity.getString(R.string.amiibo_file_not_readable), Toast.LENGTH_SHORT).show()
-                                                    } catch (t: Throwable) { Toast.makeText(mainViewModel.activity, mainViewModel.activity.getString(R.string.error_with_message, t.message), Toast.LENGTH_SHORT).show() }
-                                                }
-                                            }) { Text(qsLabel(QuickSettings(mainViewModel.activity).amiibo2Name, 2)) }
-
-                                            androidx.compose.material3.Button(onClick = {
-                                                val qs = QuickSettings(mainViewModel.activity)
-                                                val u = qs.amiibo3Uri
-                                                val name = qs.amiibo3Name ?: mainViewModel.activity.getString(R.string.amiibo_slot_3)
-                                                if (u.isNullOrEmpty()) {
-                                                    Toast.makeText(mainViewModel.activity, mainViewModel.activity.getString(R.string.amiibo_slot_3_empty), Toast.LENGTH_SHORT).show()
-                                                } else {
-                                                    try {
-                                                        val bytes = mainViewModel.activity.contentResolver.openInputStream(u.toUri())?.use { it.readBytes() }
-                                                        if (bytes != null && bytes.isNotEmpty()) {
-                                                            val ok = KenjinxNative.amiiboLoadBin(bytes, bytes.size)
-                                                            if (ok) Toast.makeText(mainViewModel.activity, mainViewModel.activity.getString(R.string.loaded_name, name), Toast.LENGTH_SHORT).show()
-                                                            else     Toast.makeText(mainViewModel.activity, mainViewModel.activity.getString(R.string.amiibo_load_failed), Toast.LENGTH_SHORT).show()
-                                                        } else Toast.makeText(mainViewModel.activity, mainViewModel.activity.getString(R.string.amiibo_file_not_readable), Toast.LENGTH_SHORT).show()
-                                                    } catch (t: Throwable) { Toast.makeText(mainViewModel.activity, mainViewModel.activity.getString(R.string.error_with_message, t.message), Toast.LENGTH_SHORT).show() }
-                                                }
-                                            }) { Text(qsLabel(QuickSettings(mainViewModel.activity).amiibo3Name, 3)) }
-                                        }
-
-                                        Row(modifier = Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                            androidx.compose.material3.Button(onClick = {
-                                                val qs = QuickSettings(mainViewModel.activity)
-                                                val u = qs.amiibo4Uri
-                                                val name = qs.amiibo4Name ?: mainViewModel.activity.getString(R.string.amiibo_slot_4)
-                                                if (u.isNullOrEmpty()) {
-                                                    Toast.makeText(mainViewModel.activity, mainViewModel.activity.getString(R.string.amiibo_slot_4_empty), Toast.LENGTH_SHORT).show()
-                                                } else {
-                                                    try {
-                                                        val bytes = mainViewModel.activity.contentResolver.openInputStream(u.toUri())?.use { it.readBytes() }
-                                                        if (bytes != null && bytes.isNotEmpty()) {
-                                                            val ok = KenjinxNative.amiiboLoadBin(bytes, bytes.size)
-                                                            if (ok) Toast.makeText(mainViewModel.activity, mainViewModel.activity.getString(R.string.loaded_name, name), Toast.LENGTH_SHORT).show()
-                                                            else     Toast.makeText(mainViewModel.activity, mainViewModel.activity.getString(R.string.amiibo_load_failed), Toast.LENGTH_SHORT).show()
-                                                        } else Toast.makeText(mainViewModel.activity, mainViewModel.activity.getString(R.string.amiibo_file_not_readable), Toast.LENGTH_SHORT).show()
-                                                    } catch (t: Throwable) { Toast.makeText(mainViewModel.activity, mainViewModel.activity.getString(R.string.error_with_message, t.message), Toast.LENGTH_SHORT).show() }
-                                                }
-                                            }) { Text(qsLabel(QuickSettings(mainViewModel.activity).amiibo4Name, 4)) }
-
-                                            androidx.compose.material3.Button(onClick = {
-                                                val qs = QuickSettings(mainViewModel.activity)
-                                                val u = qs.amiibo5Uri
-                                                val name = qs.amiibo5Name ?: mainViewModel.activity.getString(R.string.amiibo_slot_5)
-                                                if (u.isNullOrEmpty()) {
-                                                    Toast.makeText(mainViewModel.activity, mainViewModel.activity.getString(R.string.amiibo_slot_5_empty), Toast.LENGTH_SHORT).show()
-                                                } else {
-                                                    try {
-                                                        val bytes = mainViewModel.activity.contentResolver.openInputStream(u.toUri())?.use { it.readBytes() }
-                                                        if (bytes != null && bytes.isNotEmpty()) {
-                                                            val ok = KenjinxNative.amiiboLoadBin(bytes, bytes.size)
-                                                            if (ok) Toast.makeText(mainViewModel.activity, mainViewModel.activity.getString(R.string.loaded_name, name), Toast.LENGTH_SHORT).show()
-                                                            else     Toast.makeText(mainViewModel.activity, mainViewModel.activity.getString(R.string.amiibo_load_failed), Toast.LENGTH_SHORT).show()
-                                                        } else Toast.makeText(mainViewModel.activity, mainViewModel.activity.getString(R.string.amiibo_file_not_readable), Toast.LENGTH_SHORT).show()
-                                                    } catch (t: Throwable) { Toast.makeText(mainViewModel.activity, mainViewModel.activity.getString(R.string.error_with_message, t.message), Toast.LENGTH_SHORT).show() }
-                                                }
-                                            }) { Text(qsLabel(QuickSettings(mainViewModel.activity).amiibo5Name, 5)) }
-
-                                            androidx.compose.material3.OutlinedButton(onClick = {
-                                                KenjinxNative.amiiboClear()
-                                                Toast.makeText(mainViewModel.activity, mainViewModel.activity.getString(R.string.amiibo_cleared), Toast.LENGTH_SHORT).show()
-                                            }) { Text(stringResource(R.string.game_amiibo_clear)) }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
                 }
-
-                val showBackNotice = remember { mutableStateOf(false) }
 
                 // If the software keyboard is open, catch Back and close ONLY the dialog.
                 val uiHandler = mainViewModel.activity.uiHandler
@@ -453,7 +270,7 @@ class GameViews {
                     KenjinxNative.uiHandlerSetResponse(false, "")
                     uiHandler.showMessage.value = false
                 }
-                BackHandler {
+                BackHandler(enabled = !drawerState.isOpen) {
                     showBackNotice.value = true
                 }
 
@@ -478,9 +295,9 @@ class GameViews {
 
                 mainViewModel.activity.uiHandler.Compose()
             }
+            }
         }
 
-        @Composable
         @Composable
         fun PerformanceOverlay(mainViewModel: MainViewModel) {
             val fifo = remember { mutableDoubleStateOf(0.0) }

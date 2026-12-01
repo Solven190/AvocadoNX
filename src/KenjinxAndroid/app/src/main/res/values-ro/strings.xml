@@ -488,4 +488,15 @@
     <string name="perf_overlay_system_memory">Memoria sistemului</string>
     <string name="perf_overlay_battery_temp">Baterie</string>
     <string name="perf_overlay_battery_info">Informații despre baterie</string>
+    <string name="game_menu_title">Meniu joc</string>
+    <string name="game_menu_section_game">Joc</string>
+    <string name="game_menu_section_display">Afișare</string>
+    <string name="game_menu_section_controls">Controale</string>
+    <string name="game_menu_section_amiibo">Amiibo</string>
+    <string name="game_menu_exit_game">Ieși din joc</string>
+    <string name="game_menu_perf_overlay">Suprapunere performanță</string>
+    <string name="game_menu_vsync">VSync</string>
+    <string name="game_menu_virtual_controller">Controler virtual</string>
+    <string name="game_menu_motion_sensor">Senzor de mișcare</string>
+    <string name="game_menu_controller_layout">Aspect controler</string>
 </resources>
