@@ -49,7 +49,6 @@ import org.kenjinx.android.GameController5
 import org.kenjinx.android.GameController6
 import org.kenjinx.android.input.melo.GameControllerMelo
 import org.kenjinx.android.GameHost
-import org.kenjinx.android.Icons
 import org.kenjinx.android.MainActivity
 import org.kenjinx.android.KenjinxNative
 import kotlinx.coroutines.launch
