@@ -338,6 +338,7 @@ class GameMenu {
         }
 
         @Composable
+        @Composable
         private fun perfPositionLabel(position: QuickSettings.PerfOverlayPosition): String {
             return when (position) {
                 QuickSettings.PerfOverlayPosition.TopLeft -> stringResource(R.string.perf_overlay_position_top_left)
@@ -349,6 +350,7 @@ class GameMenu {
             }
         }
 
+        @Composable
         @Composable
         private fun tempUnitLabel(unit: QuickSettings.BatteryTempUnit): String {
             return when (unit) {
@@ -363,7 +365,7 @@ class GameMenu {
             title: String,
             currentLabel: String,
             options: List<T>,
-            getDisplayText: (T) -> String,
+            getDisplayText: @Composable (T) -> String,
             onOptionSelected: (T) -> Unit
         ) {
             var expanded by remember { mutableStateOf(false) }
@@ -493,6 +495,7 @@ class GameMenu {
             )
         }
 
+        @Composable
         @Composable
         private fun presetLabel(preset: VirtualControllerPreset): String {
             return when (preset) {
