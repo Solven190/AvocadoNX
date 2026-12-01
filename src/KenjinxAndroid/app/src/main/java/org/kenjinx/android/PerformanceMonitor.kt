@@ -2,24 +2,13 @@ package org.kenjinx.android
 
 import android.app.ActivityManager
 import android.content.Context.ACTIVITY_SERVICE
+import android.content.Context.BATTERY_SERVICE
+import android.os.BatteryManager
+import android.os.Process
 import android.util.Log
 import androidx.compose.runtime.MutableState
-import java.io.RandomAccessFile
 
 object PerformanceMonitor {
-    fun getFrequencies(frequencies: MutableList<Double>){
-        frequencies.clear()
-        for (i in 0 until Runtime.getRuntime().availableProcessors()) {
-            runCatching {
-                val raf = RandomAccessFile("/sys/devices/system/cpu/cpu$i/cpufreq/scaling_cur_freq", "r")
-
-                frequencies.add(raf.use { it.readLine().toDouble() / 1000.0 })
-            }.onFailure {
-                Log.e("Performance Monitor", "Failed to read frequency of CPU core $i", it)
-            }
-        }
-    }
-
     fun getMemoryUsage(
         usedMem: MutableState<Int>,
         totalMem: MutableState<Int>) {
@@ -32,6 +21,60 @@ object PerformanceMonitor {
 
             usedMem.value = (totalMemory - availMemory).toInt()
             totalMem.value = totalMemory.toInt()
+        }
+    }
+
+    // App memory (emulator process PSS, MB)
+    fun getAppMemoryUsage(appMem: MutableState<Int>) {
+        MainActivity.mainViewModel?.activity?.apply {
+            runCatching {
+                val actManager = getSystemService(ACTIVITY_SERVICE) as ActivityManager
+                val info = actManager.getProcessMemoryInfo(intArrayOf(Process.myPid()))
+                if (info.isNotEmpty()) {
+                    // totalPss is in KB
+                    appMem.value = info[0].totalPss / 1024
+                }
+            }.onFailure {
+                Log.e("Performance Monitor", "Failed to read app memory usage", it)
+            }
+        }
+    }
+
+    // Battery temperature in degrees Celsius (keeps the last value when unavailable)
+    fun getBatteryTemperature(batteryTempC: MutableState<Float>) {
+        MainActivity.mainViewModel?.activity?.apply {
+            runCatching {
+                val batteryManager = getSystemService(BATTERY_SERVICE) as BatteryManager
+                // BATTERY_PROPERTY_TEMPERATURE is in tenths of a degree Celsius
+                val tenths = batteryManager.getIntProperty(BatteryManager.BATTERY_PROPERTY_TEMPERATURE)
+                if (tenths != Integer.MIN_VALUE) {
+                    batteryTempC.value = tenths / 10f
+                }
+            }.onFailure {
+                Log.e("Performance Monitor", "Failed to read battery temperature", it)
+            }
+        }
+    }
+
+    // Battery info: current draw in mA and remaining capacity in percent
+    fun getBatteryInfo(
+        batteryCurrentMa: MutableState<Int>,
+        batteryCapacityPct: MutableState<Int>) {
+        MainActivity.mainViewModel?.activity?.apply {
+            runCatching {
+                val batteryManager = getSystemService(BATTERY_SERVICE) as BatteryManager
+                // BATTERY_PROPERTY_CURRENT_NOW is in microamperes
+                val currentUa = batteryManager.getIntProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW)
+                if (currentUa != Integer.MIN_VALUE) {
+                    batteryCurrentMa.value = currentUa / 1000
+                }
+                val capacity = batteryManager.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
+                if (capacity != Integer.MIN_VALUE) {
+                    batteryCapacityPct.value = capacity
+                }
+            }.onFailure {
+                Log.e("Performance Monitor", "Failed to read battery info", it)
+            }
         }
     }
 }

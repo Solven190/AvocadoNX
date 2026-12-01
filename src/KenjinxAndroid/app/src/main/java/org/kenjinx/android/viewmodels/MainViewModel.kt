@@ -54,7 +54,11 @@ class MainViewModel(val activity: MainActivity) {
     private var fifoState: MutableState<Double>? = null
     private var usedMemState: MutableState<Int>? = null
     private var totalMemState: MutableState<Int>? = null
-    private var frequenciesState: MutableList<Double>? = null
+    private var appMemState: MutableState<Int>? = null
+    private var batteryTempCState: MutableState<Float>? = null
+    private var batteryCurrentMaState: MutableState<Int>? = null
+    private var batteryCapacityPctState: MutableState<Int>? = null
+    @Volatile var perfOverlayActive: Boolean = false
     private var progress: MutableState<String>? = null
     private var progressValue: MutableState<Float>? = null
     private var showLoading: MutableState<Boolean>? = null
@@ -468,20 +472,32 @@ class MainViewModel(val activity: MainActivity) {
         gameTime: MutableState<Double>,
         usedMem: MutableState<Int>,
         totalMem: MutableState<Int>,
-        frequencies: MutableList<Double>
+        appMem: MutableState<Int>,
+        batteryTempC: MutableState<Float>,
+        batteryCurrentMa: MutableState<Int>,
+        batteryCapacityPct: MutableState<Int>
     ) {
         fifoState = fifo
         gameFpsState = gameFps
         gameTimeState = gameTime
         usedMemState = usedMem
         totalMemState = totalMem
-        frequenciesState = frequencies
+        appMemState = appMem
+        batteryTempCState = batteryTempC
+        batteryCurrentMaState = batteryCurrentMa
+        batteryCapacityPctState = batteryCapacityPct
+        perfOverlayActive = true
+    }
+
+    fun setPerfOverlayActive(active: Boolean) {
+        perfOverlayActive = active
     }
 
     fun updateStats(
         fifo: Double,
         gameFps: Double,
-        gameTime: Double
+        gameTime: Double,
+        slowTick: Boolean
     ) {
         fifoState?.apply {
             this.value = fifo
@@ -492,6 +508,9 @@ class MainViewModel(val activity: MainActivity) {
         gameTimeState?.apply {
             this.value = gameTime
         }
+        if (!slowTick || !perfOverlayActive) {
+            return
+        }
         usedMemState?.let { usedMem ->
             totalMemState?.let { totalMem ->
                 PerformanceMonitor.getMemoryUsage(
@@ -500,7 +519,13 @@ class MainViewModel(val activity: MainActivity) {
                 )
             }
         }
-        frequenciesState?.let { PerformanceMonitor.getFrequencies(it) }
+        appMemState?.let { PerformanceMonitor.getAppMemoryUsage(it) }
+        batteryTempCState?.let { PerformanceMonitor.getBatteryTemperature(it) }
+        batteryCurrentMaState?.let { currentMa ->
+            batteryCapacityPctState?.let { capacityPct ->
+                PerformanceMonitor.getBatteryInfo(currentMa, capacityPct)
+            }
+        }
     }
 
     fun setGameController(controller: IGameController) {

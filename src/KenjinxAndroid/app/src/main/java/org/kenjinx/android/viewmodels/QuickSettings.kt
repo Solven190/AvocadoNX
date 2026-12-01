@@ -24,6 +24,15 @@ class QuickSettings(val activity: Activity) {
         BottomMiddle, BottomLeft, BottomRight, TopMiddle, TopLeft, TopRight
     }
 
+    // --- Performance Overlay
+    enum class PerfOverlayPosition {
+        TopLeft, TopCenter, TopRight, BottomLeft, BottomCenter, BottomRight
+    }
+
+    enum class BatteryTempUnit {
+        Celsius, Fahrenheit
+    }
+
     // --- Virtual Controller Preset
     enum class VirtualControllerPreset {
         Default, Layout2, Layout3, Layout4, Layout5, Layout6, Layout7
@@ -36,6 +45,18 @@ class QuickSettings(val activity: Activity) {
     // --- Overlay Settings
     var overlayMenuPosition: OverlayMenuPosition
     var overlayMenuOpacity: Float
+
+    // --- Performance Overlay Settings
+    var showPerfOverlay: Boolean
+    var perfOverlayBackground: Boolean
+    var perfOverlayPosition: PerfOverlayPosition
+    var perfOverlayShowFps: Boolean
+    var perfOverlayShowFrametime: Boolean
+    var perfOverlayShowAppMemory: Boolean
+    var perfOverlayShowSystemMemory: Boolean
+    var perfOverlayShowBatteryTemp: Boolean
+    var perfOverlayBatteryTempUnit: BatteryTempUnit
+    var perfOverlayShowBatteryInfo: Boolean
 
     var ignoreMissingServices: Boolean
     var enablePptc: Boolean
@@ -122,6 +143,24 @@ class QuickSettings(val activity: Activity) {
         ]
         overlayMenuOpacity = sharedPref.getFloat("overlayMenuOpacity", 1f).coerceIn(0f, 1f)
 
+        // --- Performance Overlay Settings laden
+        showPerfOverlay = sharedPref.getBoolean("showPerfOverlay", false)
+        perfOverlayBackground = sharedPref.getBoolean("perfOverlayBackground", true)
+        perfOverlayPosition = PerfOverlayPosition.entries[
+            sharedPref.getInt("perfOverlayPosition", PerfOverlayPosition.TopCenter.ordinal)
+                .coerceIn(0, PerfOverlayPosition.entries.size - 1)
+        ]
+        perfOverlayShowFps = sharedPref.getBoolean("perfOverlayShowFps", true)
+        perfOverlayShowFrametime = sharedPref.getBoolean("perfOverlayShowFrametime", false)
+        perfOverlayShowAppMemory = sharedPref.getBoolean("perfOverlayShowAppMemory", true)
+        perfOverlayShowSystemMemory = sharedPref.getBoolean("perfOverlayShowSystemMemory", false)
+        perfOverlayShowBatteryTemp = sharedPref.getBoolean("perfOverlayShowBatteryTemp", true)
+        perfOverlayBatteryTempUnit = BatteryTempUnit.entries[
+            sharedPref.getInt("perfOverlayBatteryTempUnit", BatteryTempUnit.Celsius.ordinal)
+                .coerceIn(0, BatteryTempUnit.entries.size - 1)
+        ]
+        perfOverlayShowBatteryInfo = sharedPref.getBoolean("perfOverlayShowBatteryInfo", false)
+
         memoryManagerMode = MemoryManagerMode.entries.toTypedArray()[sharedPref.getInt("memoryManagerMode", MemoryManagerMode.HostMappedUnsafe.ordinal)]
         useNce = sharedPref.getBoolean("useNce", false)
         memoryConfiguration = MemoryConfiguration.entries.toTypedArray()[sharedPref.getInt("memoryConfiguration", MemoryConfiguration.MemoryConfiguration4GiB.ordinal)]
@@ -194,6 +233,18 @@ class QuickSettings(val activity: Activity) {
             // --- Save overlay settings
             putInt("overlayMenuPosition", overlayMenuPosition.ordinal)
             putFloat("overlayMenuOpacity", overlayMenuOpacity.coerceIn(0f, 1f))
+
+            // --- Save performance overlay settings
+            putBoolean("showPerfOverlay", showPerfOverlay)
+            putBoolean("perfOverlayBackground", perfOverlayBackground)
+            putInt("perfOverlayPosition", perfOverlayPosition.ordinal)
+            putBoolean("perfOverlayShowFps", perfOverlayShowFps)
+            putBoolean("perfOverlayShowFrametime", perfOverlayShowFrametime)
+            putBoolean("perfOverlayShowAppMemory", perfOverlayShowAppMemory)
+            putBoolean("perfOverlayShowSystemMemory", perfOverlayShowSystemMemory)
+            putBoolean("perfOverlayShowBatteryTemp", perfOverlayShowBatteryTemp)
+            putInt("perfOverlayBatteryTempUnit", perfOverlayBatteryTempUnit.ordinal)
+            putBoolean("perfOverlayShowBatteryInfo", perfOverlayShowBatteryInfo)
 
             putInt("memoryManagerMode", memoryManagerMode.ordinal)
             putBoolean("useNce", useNce)

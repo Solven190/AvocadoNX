@@ -9,6 +9,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
+import android.os.SystemClock
 import android.util.Log
 import android.view.SurfaceHolder
 import android.view.SurfaceView
@@ -270,21 +271,29 @@ class GameHost(context: Context?, private val mainViewModel: MainViewModel) : Su
         }
 
         _updateThread = thread(start = true, name = "KenjinxInput/Stats") {
-            var c = 0
+            // Time-based stats: fast values every 250 ms, slow values every 1000 ms.
+            var lastFastMs = 0L
+            var lastSlowMs = 0L
             while (_isStarted) {
                 KenjinxNative.inputUpdate()
                 Thread.sleep(1)
-                if (++c >= 1000) {
-                    if (progressValue?.value == -1f) {
-                        progress?.apply {
-                            this.value = "Loading ${if (mainViewModel.isMiiEditorLaunched) "Mii Editor" else game?.titleName ?: ""}"
+                val nowMs = SystemClock.elapsedRealtime()
+                if (nowMs - lastFastMs >= 250) {
+                    lastFastMs = nowMs
+                    val slowTick = nowMs - lastSlowMs >= 1000
+                    if (slowTick) {
+                        lastSlowMs = nowMs
+                        if (progressValue?.value == -1f) {
+                            progress?.apply {
+                                this.value = "Loading ${if (mainViewModel.isMiiEditorLaunched) "Mii Editor" else game?.titleName ?: ""}"
+                            }
                         }
                     }
-                    c = 0
                     mainViewModel.updateStats(
                         KenjinxNative.deviceGetGameFifo(),
                         KenjinxNative.deviceGetGameFrameRate(),
-                        KenjinxNative.deviceGetGameFrameTime()
+                        KenjinxNative.deviceGetGameFrameTime(),
+                        slowTick
                     )
                 }
             }

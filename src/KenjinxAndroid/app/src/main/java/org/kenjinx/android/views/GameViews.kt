@@ -3,24 +3,23 @@ package org.kenjinx.android.views
 import org.kenjinx.android.R
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -31,7 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -148,7 +147,7 @@ class GameViews {
         @Composable
         fun GameOverlay(mainViewModel: MainViewModel) {
             Box(modifier = Modifier.fillMaxSize()) {
-                val showStats = remember { mutableStateOf(false) }
+                val perfOverlayState = remember { mutableStateOf(QuickSettings(mainViewModel.activity).showPerfOverlay) }
                 val showController = remember { mutableStateOf(QuickSettings(mainViewModel.activity).useVirtualController) }
                 val vSyncMode = remember { mutableStateOf(QuickSettings.forGameplay(mainViewModel.activity).vSyncMode) }
                 val enableMotion = remember { mutableStateOf(QuickSettings(mainViewModel.activity).enableMotion) }
@@ -183,8 +182,8 @@ class GameViews {
                 fun qsLabel(name: String?, slot: Int): String =
                     if (name.isNullOrBlank()) stringResource(R.string.amiibo_slot, slot) else name
 
-                if (showStats.value) {
-                    GameStats(mainViewModel)
+                if (perfOverlayState.value) {
+                    PerformanceOverlay(mainViewModel)
                 }
 
                 mainViewModel.setProgressStates(showLoading, progressValue, progress)
@@ -322,11 +321,16 @@ class GameViews {
                                         }
                                         IconButton(modifier = Modifier.padding(4.dp), onClick = {
                                             showMore.value = false
-                                            showStats.value = !showStats.value
+                                            val next = !perfOverlayState.value
+                                            perfOverlayState.value = next
+                                            QuickSettings(mainViewModel.activity).apply {
+                                                showPerfOverlay = next
+                                                save()
+                                            }
                                         }) {
                                             Icon(
                                                 imageVector = Icons.barChart(),
-                                                tint = if (showStats.value) Color.Green else Color.Red,
+                                                tint = if (perfOverlayState.value) Color.Green else Color.Red,
                                                 contentDescription = stringResource(R.string.game_toggle_stats_desc)
                                             )
                                         }
@@ -477,57 +481,147 @@ class GameViews {
         }
 
         @Composable
-        fun GameStats(mainViewModel: MainViewModel) {
+        @Composable
+        fun PerformanceOverlay(mainViewModel: MainViewModel) {
             val fifo = remember { mutableDoubleStateOf(0.0) }
             val gameFps = remember { mutableDoubleStateOf(0.0) }
             val gameTime = remember { mutableDoubleStateOf(0.0) }
             val usedMem = remember { mutableIntStateOf(0) }
             val totalMem = remember { mutableIntStateOf(0) }
-            val frequencies = remember { mutableListOf<Double>() }
+            val appMem = remember { mutableIntStateOf(0) }
+            val batteryTempC = remember { mutableFloatStateOf(0f) }
+            val batteryCurrentMa = remember { mutableIntStateOf(0) }
+            val batteryCapacityPct = remember { mutableIntStateOf(0) }
 
-            Surface(
-                modifier = Modifier.padding(16.dp),
-                color = MaterialTheme.colorScheme.background.copy(0.4f)
+            val perfSettings = remember { QuickSettings(mainViewModel.activity) }
+            val showBackground = perfSettings.perfOverlayBackground
+            val position = perfSettings.perfOverlayPosition
+            val showFps = perfSettings.perfOverlayShowFps
+            val showFrametime = perfSettings.perfOverlayShowFrametime
+            val showAppMemory = perfSettings.perfOverlayShowAppMemory
+            val showSystemMemory = perfSettings.perfOverlayShowSystemMemory
+            val showBatteryTemp = perfSettings.perfOverlayShowBatteryTemp
+            val tempUnit = perfSettings.perfOverlayBatteryTempUnit
+            val showBatteryInfo = perfSettings.perfOverlayShowBatteryInfo
+
+            DisposableEffect(Unit) {
+                onDispose { mainViewModel.setPerfOverlayActive(false) }
+            }
+
+            val alignment = when (position) {
+                QuickSettings.PerfOverlayPosition.TopLeft -> Alignment.TopStart
+                QuickSettings.PerfOverlayPosition.TopCenter -> Alignment.TopCenter
+                QuickSettings.PerfOverlayPosition.TopRight -> Alignment.TopEnd
+                QuickSettings.PerfOverlayPosition.BottomLeft -> Alignment.BottomStart
+                QuickSettings.PerfOverlayPosition.BottomCenter -> Alignment.BottomCenter
+                QuickSettings.PerfOverlayPosition.BottomRight -> Alignment.BottomEnd
+            }
+
+            val fps = gameFps.doubleValue
+            val fpsColor = when {
+                fps >= 50.0 -> Color(0xFF4CAF50)
+                fps >= 30.0 -> Color(0xFFFFC107)
+                else -> Color(0xFFF44336)
+            }
+
+            @Composable
+            fun StatRow(label: String, value: String) {
+                Row(
+                    modifier = Modifier.width(168.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        text = label,
+                        fontSize = 12.sp,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
+                    )
+                    Text(
+                        text = value,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+            }
+
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = alignment
             ) {
-                CompositionLocalProvider(LocalTextStyle provides TextStyle(fontSize = 10.sp)) {
-                    Column {
-                        var gameTimeVal = 0.0
-                        if (!gameTime.doubleValue.isInfinite())
-                            gameTimeVal = gameTime.doubleValue
-                        Text(text = "${String.format(Locale.getDefault(), "%.3f", fifo.doubleValue)} %")
-                        Text(text = "${String.format(Locale.getDefault(), "%.3f", gameFps.doubleValue)} FPS")
-                        Text(text = "${String.format(Locale.getDefault(), "%.3f", gameTimeVal)} ms")
-                        Box(modifier = Modifier.width(96.dp)) {
-                            Column {
-                                LazyColumn {
-                                    items(count = frequencies.size) { i ->
-                                        if (i < frequencies.size) {
-                                            val t = frequencies[i]
-                                            Row {
-                                                Text(modifier = Modifier.padding(2.dp), text = stringResource(R.string.cpu_core_label, i))
-                                                Spacer(Modifier.weight(1f))
-                                                Text(text = "$t MHz")
-                                            }
-                                        }
-                                    }
-                                }
-                                Row {
-                                    Text(modifier = Modifier.padding(2.dp), text = stringResource(R.string.stats_used))
-                                    Spacer(Modifier.weight(1f))
-                                    Text(text = "${usedMem.intValue} MB")
-                                }
-                                Row {
-                                    Text(modifier = Modifier.padding(2.dp), text = stringResource(R.string.stats_total))
-                                    Spacer(Modifier.weight(1f))
-                                    Text(text = "${totalMem.intValue} MB")
-                                }
+                Surface(
+                    modifier = Modifier.padding(8.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    color = if (showBackground) MaterialTheme.colorScheme.surface.copy(alpha = 0.85f) else Color.Transparent,
+                    border = if (showBackground) BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)) else null
+                ) {
+                    Column(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
+                        if (showFps) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(
+                                    text = String.format(Locale.getDefault(), "%.1f", fps),
+                                    fontSize = 20.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = fpsColor
+                                )
+                                Text(
+                                    text = " FPS",
+                                    fontSize = 11.sp,
+                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
+                                )
                             }
+                        }
+                        if (showFrametime) {
+                            var gameTimeVal = 0.0
+                            if (!gameTime.doubleValue.isInfinite()) {
+                                gameTimeVal = gameTime.doubleValue
+                            }
+                            StatRow(
+                                label = stringResource(R.string.perf_overlay_frametime),
+                                value = "${String.format(Locale.getDefault(), "%.1f", gameTimeVal)} ms"
+                            )
+                            StatRow(
+                                label = stringResource(R.string.perf_overlay_speed),
+                                value = "${String.format(Locale.getDefault(), "%.1f", fifo.doubleValue)} %"
+                            )
+                        }
+                        if (showAppMemory) {
+                            StatRow(
+                                label = stringResource(R.string.perf_overlay_app_memory),
+                                value = "${appMem.intValue} MB"
+                            )
+                        }
+                        if (showSystemMemory) {
+                            StatRow(
+                                label = stringResource(R.string.perf_overlay_system_memory),
+                                value = "${usedMem.intValue} / ${totalMem.intValue} MB"
+                            )
+                        }
+                        if (showBatteryTemp && batteryTempC.floatValue > 0f) {
+                            val tempDisplay = if (tempUnit == QuickSettings.BatteryTempUnit.Fahrenheit) {
+                                "${String.format(Locale.getDefault(), "%.1f", batteryTempC.floatValue * 9f / 5f + 32f)} °F"
+                            } else {
+                                "${String.format(Locale.getDefault(), "%.1f", batteryTempC.floatValue)} °C"
+                            }
+                            StatRow(
+                                label = stringResource(R.string.perf_overlay_battery_temp),
+                                value = tempDisplay
+                            )
+                        }
+                        if (showBatteryInfo && batteryCapacityPct.intValue > 0) {
+                            val currentMa = kotlin.math.abs(batteryCurrentMa.intValue)
+                            StatRow(
+                                label = stringResource(R.string.perf_overlay_battery_info),
+                                value = "$currentMa mA · ${batteryCapacityPct.intValue}%"
+                            )
                         }
                     }
                 }
             }
 
-            mainViewModel.setStatStates(fifo, gameFps, gameTime, usedMem, totalMem, frequencies)
+            mainViewModel.setStatStates(fifo, gameFps, gameTime, usedMem, totalMem, appMem, batteryTempC, batteryCurrentMa, batteryCapacityPct)
         }
     }
 }

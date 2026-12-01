@@ -138,6 +138,8 @@ import org.kenjinx.android.input.melo.MeloLayoutEditor
 import org.kenjinx.android.input.melo.MeloLayoutStore
 import org.kenjinx.android.viewmodels.QuickSettings.OrientationPreference
 import org.kenjinx.android.viewmodels.QuickSettings.OverlayMenuPosition // ← NEU
+import org.kenjinx.android.viewmodels.QuickSettings.PerfOverlayPosition
+import org.kenjinx.android.viewmodels.QuickSettings.BatteryTempUnit
 
 // Import enums
 import org.kenjinx.android.SystemLanguage
@@ -249,6 +251,38 @@ class SettingViews {
             }
             val overlayOpacity = remember {
                 mutableFloatStateOf(QuickSettings(mainViewModel.activity).overlayMenuOpacity.coerceIn(0f, 1f))
+            }
+
+            // Load performance overlay settings from QuickSettings
+            val showPerfOverlay = remember {
+                mutableStateOf(QuickSettings(mainViewModel.activity).showPerfOverlay)
+            }
+            val perfOverlayBackground = remember {
+                mutableStateOf(QuickSettings(mainViewModel.activity).perfOverlayBackground)
+            }
+            val perfOverlayPosition = remember {
+                mutableStateOf(QuickSettings(mainViewModel.activity).perfOverlayPosition)
+            }
+            val perfOverlayShowFps = remember {
+                mutableStateOf(QuickSettings(mainViewModel.activity).perfOverlayShowFps)
+            }
+            val perfOverlayShowFrametime = remember {
+                mutableStateOf(QuickSettings(mainViewModel.activity).perfOverlayShowFrametime)
+            }
+            val perfOverlayShowAppMemory = remember {
+                mutableStateOf(QuickSettings(mainViewModel.activity).perfOverlayShowAppMemory)
+            }
+            val perfOverlayShowSystemMemory = remember {
+                mutableStateOf(QuickSettings(mainViewModel.activity).perfOverlayShowSystemMemory)
+            }
+            val perfOverlayShowBatteryTemp = remember {
+                mutableStateOf(QuickSettings(mainViewModel.activity).perfOverlayShowBatteryTemp)
+            }
+            val perfOverlayBatteryTempUnit = remember {
+                mutableStateOf(QuickSettings(mainViewModel.activity).perfOverlayBatteryTempUnit)
+            }
+            val perfOverlayShowBatteryInfo = remember {
+                mutableStateOf(QuickSettings(mainViewModel.activity).perfOverlayShowBatteryInfo)
             }
 
             // --- Disable Threaded Rendering (Load from QuickSettings)
@@ -440,7 +474,8 @@ class SettingViews {
                 Triple(stringResource(R.string.settings_tab_input), Icons.Outlined.VideogameAsset, 3),
                 Triple(stringResource(R.string.settings_tab_interface), Icons.Outlined.Dashboard, 4),
                 Triple(stringResource(R.string.settings_tab_system_files), Icons.Outlined.Folder, 5),
-                Triple(stringResource(R.string.settings_tab_logging), Icons.Outlined.FileOpen, 6)
+                Triple(stringResource(R.string.settings_tab_logging), Icons.Outlined.FileOpen, 6),
+                Triple(stringResource(R.string.perf_overlay_tab), Icons.Outlined.Analytics, 7)
             )
 
             Scaffold(
@@ -523,7 +558,7 @@ class SettingViews {
                     ) {
                         // While searching, show every tab so matches in other
                         // tabs are visible; otherwise show the selected tab.
-                        val visibleTabs = if (searchQuery.isNotEmpty()) (0..6).toList() else listOf(selectedCategoryIndex)
+                        val visibleTabs = if (searchQuery.isNotEmpty()) (0..7).toList() else listOf(selectedCategoryIndex)
                         visibleTabs.forEach { tabIndex ->
                         when (tabIndex) {
                             0 -> SystemTab(
@@ -561,6 +596,13 @@ class SettingViews {
                                 enableStubLogs, enableInfoLogs, enableWarningLogs, enableErrorLogs,
                                 enableGuestLogs, enableTraceLogs, enableFsAccessLogs, enableDebugLogs,
                                 enableGraphicsLogs, fsGlobalAccessLogMode, mainViewModel, searchQuery
+                            )
+                            7 -> OverlayTab(
+                                showPerfOverlay, perfOverlayBackground, perfOverlayPosition,
+                                perfOverlayShowFps, perfOverlayShowFrametime, perfOverlayShowAppMemory,
+                                perfOverlayShowSystemMemory, perfOverlayShowBatteryTemp,
+                                perfOverlayBatteryTempUnit, perfOverlayShowBatteryInfo,
+                                mainViewModel, searchQuery
                             )
                         }
                         }
@@ -1624,6 +1666,174 @@ class SettingViews {
                     description = stringResource(R.string.desc_use_grid),
                     isChecked = isGrid.value,
                     onCheckedChange = { isGrid.value = it },
+                    searchQuery = searchQuery
+                )
+            }
+        }
+
+        @Composable
+        fun OverlayTab(
+            showPerfOverlay: MutableState<Boolean>,
+            perfOverlayBackground: MutableState<Boolean>,
+            perfOverlayPosition: MutableState<PerfOverlayPosition>,
+            perfOverlayShowFps: MutableState<Boolean>,
+            perfOverlayShowFrametime: MutableState<Boolean>,
+            perfOverlayShowAppMemory: MutableState<Boolean>,
+            perfOverlayShowSystemMemory: MutableState<Boolean>,
+            perfOverlayShowBatteryTemp: MutableState<Boolean>,
+            perfOverlayBatteryTempUnit: MutableState<BatteryTempUnit>,
+            perfOverlayShowBatteryInfo: MutableState<Boolean>,
+            mainViewModel: MainViewModel,
+            searchQuery: String
+        ) {
+            SettingsCard(title = stringResource(R.string.perf_overlay_section_customization), searchQuery = searchQuery) {
+                SettingSwitchItem(
+                    title = stringResource(R.string.perf_overlay_enable),
+                    description = stringResource(R.string.perf_overlay_enable_desc),
+                    isChecked = showPerfOverlay.value,
+                    onCheckedChange = {
+                        showPerfOverlay.value = it
+                        val qs = QuickSettings(mainViewModel.activity)
+                        qs.showPerfOverlay = it
+                        qs.save()
+                    },
+                    searchQuery = searchQuery
+                )
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                SettingSwitchItem(
+                    title = stringResource(R.string.perf_overlay_background),
+                    description = stringResource(R.string.perf_overlay_background_desc),
+                    isChecked = perfOverlayBackground.value,
+                    onCheckedChange = {
+                        perfOverlayBackground.value = it
+                        val qs = QuickSettings(mainViewModel.activity)
+                        qs.perfOverlayBackground = it
+                        qs.save()
+                    },
+                    searchQuery = searchQuery
+                )
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                SettingSelectionItem(
+                    title = stringResource(R.string.perf_overlay_position),
+                    description = stringResource(R.string.perf_overlay_position_desc),
+                    selectedValue = perfOverlayPosition.value,
+                    options = PerfOverlayPosition.entries.toList(),
+                    getDisplayText = { opt ->
+                        when (opt) {
+                            PerfOverlayPosition.TopLeft -> stringResource(R.string.perf_overlay_position_top_left)
+                            PerfOverlayPosition.TopCenter -> stringResource(R.string.perf_overlay_position_top_center)
+                            PerfOverlayPosition.TopRight -> stringResource(R.string.perf_overlay_position_top_right)
+                            PerfOverlayPosition.BottomLeft -> stringResource(R.string.perf_overlay_position_bottom_left)
+                            PerfOverlayPosition.BottomCenter -> stringResource(R.string.perf_overlay_position_bottom_center)
+                            PerfOverlayPosition.BottomRight -> stringResource(R.string.perf_overlay_position_bottom_right)
+                        }
+                    },
+                    onOptionSelected = { pos ->
+                        perfOverlayPosition.value = pos
+                        val qs = QuickSettings(mainViewModel.activity)
+                        qs.perfOverlayPosition = pos
+                        qs.save()
+                    },
+                    searchQuery = searchQuery
+                )
+            }
+
+            SettingsCard(title = stringResource(R.string.perf_overlay_section_visibility), searchQuery = searchQuery) {
+                SettingSwitchItem(
+                    title = stringResource(R.string.perf_overlay_show_fps),
+                    description = stringResource(R.string.perf_overlay_show_fps_desc),
+                    isChecked = perfOverlayShowFps.value,
+                    onCheckedChange = {
+                        perfOverlayShowFps.value = it
+                        val qs = QuickSettings(mainViewModel.activity)
+                        qs.perfOverlayShowFps = it
+                        qs.save()
+                    },
+                    searchQuery = searchQuery
+                )
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                SettingSwitchItem(
+                    title = stringResource(R.string.perf_overlay_show_frametime),
+                    description = stringResource(R.string.perf_overlay_show_frametime_desc),
+                    isChecked = perfOverlayShowFrametime.value,
+                    onCheckedChange = {
+                        perfOverlayShowFrametime.value = it
+                        val qs = QuickSettings(mainViewModel.activity)
+                        qs.perfOverlayShowFrametime = it
+                        qs.save()
+                    },
+                    searchQuery = searchQuery
+                )
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                SettingSwitchItem(
+                    title = stringResource(R.string.perf_overlay_show_app_memory),
+                    description = stringResource(R.string.perf_overlay_show_app_memory_desc),
+                    isChecked = perfOverlayShowAppMemory.value,
+                    onCheckedChange = {
+                        perfOverlayShowAppMemory.value = it
+                        val qs = QuickSettings(mainViewModel.activity)
+                        qs.perfOverlayShowAppMemory = it
+                        qs.save()
+                    },
+                    searchQuery = searchQuery
+                )
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                SettingSwitchItem(
+                    title = stringResource(R.string.perf_overlay_show_system_memory),
+                    description = stringResource(R.string.perf_overlay_show_system_memory_desc),
+                    isChecked = perfOverlayShowSystemMemory.value,
+                    onCheckedChange = {
+                        perfOverlayShowSystemMemory.value = it
+                        val qs = QuickSettings(mainViewModel.activity)
+                        qs.perfOverlayShowSystemMemory = it
+                        qs.save()
+                    },
+                    searchQuery = searchQuery
+                )
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                SettingSwitchItem(
+                    title = stringResource(R.string.perf_overlay_show_battery_temp),
+                    description = stringResource(R.string.perf_overlay_show_battery_temp_desc),
+                    isChecked = perfOverlayShowBatteryTemp.value,
+                    onCheckedChange = {
+                        perfOverlayShowBatteryTemp.value = it
+                        val qs = QuickSettings(mainViewModel.activity)
+                        qs.perfOverlayShowBatteryTemp = it
+                        qs.save()
+                    },
+                    searchQuery = searchQuery
+                )
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                SettingSelectionItem(
+                    title = stringResource(R.string.perf_overlay_battery_temp_units),
+                    description = stringResource(R.string.perf_overlay_battery_temp_units_desc),
+                    selectedValue = perfOverlayBatteryTempUnit.value,
+                    options = BatteryTempUnit.entries.toList(),
+                    getDisplayText = { opt ->
+                        when (opt) {
+                            BatteryTempUnit.Celsius -> stringResource(R.string.perf_overlay_temp_celsius)
+                            BatteryTempUnit.Fahrenheit -> stringResource(R.string.perf_overlay_temp_fahrenheit)
+                        }
+                    },
+                    onOptionSelected = { unit ->
+                        perfOverlayBatteryTempUnit.value = unit
+                        val qs = QuickSettings(mainViewModel.activity)
+                        qs.perfOverlayBatteryTempUnit = unit
+                        qs.save()
+                    },
+                    searchQuery = searchQuery
+                )
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                SettingSwitchItem(
+                    title = stringResource(R.string.perf_overlay_show_battery_info),
+                    description = stringResource(R.string.perf_overlay_show_battery_info_desc),
+                    isChecked = perfOverlayShowBatteryInfo.value,
+                    onCheckedChange = {
+                        perfOverlayShowBatteryInfo.value = it
+                        val qs = QuickSettings(mainViewModel.activity)
+                        qs.perfOverlayShowBatteryInfo = it
+                        qs.save()
+                    },
                     searchQuery = searchQuery
                 )
             }
