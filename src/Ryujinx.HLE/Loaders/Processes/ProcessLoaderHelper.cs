@@ -442,10 +442,18 @@ namespace Ryujinx.HLE.Loaders.Processes
             // Keep the build ids because the tamper machine uses them to know which process to associate a
             // tamper to and also keep the starting address of each executable inside a process because some
             // memory modifications are relative to this address.
+            // Actual load addresses.
+            ulong[] codeAddresses = new ulong[executables.Length];
+
+            for (int index = 0; index < executables.Length; index++)
+            {
+                codeAddresses[index] = process.Context.ReservedSize + nsoBase[index];
+            }
+
             ProcessTamperInfo tamperInfo = new(
                 process,
                 buildIds,
-                nsoBase,
+                codeAddresses,
                 process.MemoryManager.HeapRegionStart,
                 process.MemoryManager.AliasRegionStart,
                 process.MemoryManager.CodeRegionStart);

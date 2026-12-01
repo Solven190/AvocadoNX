@@ -406,6 +406,12 @@ namespace Ryujinx.HLE.HOS
                 }
                 else if (line.Length > 0)
                 {
+                    // Skip comments and section markers.
+                    if (line[0] == ';' || (line[0] == '{' && line[^1] == '}'))
+                    {
+                        continue;
+                    }
+
                     // The line contains an instruction.
                     instructions.Add(line);
                 }

@@ -3,6 +3,7 @@ using LibHac.FsSystem;
 using LibHac.Loader;
 using LibHac.Ncm;
 using LibHac.Ns;
+using Ryujinx.HLE.HOS;
 using Ryujinx.HLE.Loaders.Processes.Extensions;
 
 namespace Ryujinx.HLE.Loaders.Processes
@@ -15,7 +16,10 @@ namespace Ryujinx.HLE.Loaders.Processes
             BlitStruct<ApplicationControlProperty> nacpData = new(1);
             ulong programId = metaLoader.GetProgramId();
 
-            device.Configuration.VirtualFileSystem.ModLoader.CollectMods([programId]);
+            device.Configuration.VirtualFileSystem.ModLoader.CollectMods(
+                [programId],
+                ModLoader.GetModsBasePath(),
+                ModLoader.GetSdModsBasePath());
 
             if (programId != 0)
             {

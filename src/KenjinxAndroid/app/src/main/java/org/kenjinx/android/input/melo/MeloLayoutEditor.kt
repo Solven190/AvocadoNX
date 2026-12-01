@@ -308,7 +308,6 @@ fun MeloLayoutEditor(
                         ) {
                             Row(
                                 modifier = Modifier.clickable {
-                                    MeloHeaderLog.tap(context, isLandscape, inspectorExpanded)
                                     inspectorExpanded = !inspectorExpanded
                                 },
                                 verticalAlignment = Alignment.CenterVertically,
