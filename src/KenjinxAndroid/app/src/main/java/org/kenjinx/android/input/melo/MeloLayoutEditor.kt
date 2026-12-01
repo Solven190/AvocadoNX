@@ -4,8 +4,7 @@ import android.content.Context
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -41,13 +40,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -79,38 +75,6 @@ fun meloDisplayName(id: String): String {
             else -> word.replaceFirstChar { it.uppercase() }
         }
     }.replace("D Pad", "D-Pad")
-}
-
-// Header tap: claims the touch so a button under the card cannot take it,
-// then toggles on a clean lift.
-@Composable
-private fun Modifier.meloHeaderTap(onTap: () -> Unit): Modifier {
-    val latestOnTap by rememberUpdatedState(onTap)
-    return this.pointerInput(Unit) {
-        val slop = viewConfiguration.touchSlop
-        awaitEachGesture {
-            val down = awaitFirstDown()
-            if (down.isConsumed) return@awaitEachGesture
-            down.consume()
-            var moved = Offset.Zero
-            var tapped = false
-            while (true) {
-                val event = awaitPointerEvent()
-                val change = event.changes.firstOrNull { it.id == down.id } ?: continue
-                if (change.isConsumed) break
-                if (!change.pressed) {
-                    change.consume()
-                    tapped = moved.getDistance() <= slop
-                    break
-                }
-                val delta = change.position - change.previousPosition
-                if (delta == Offset.Zero) continue
-                change.consume()
-                moved += delta
-            }
-            if (tapped) latestOnTap()
-        }
-    }
 }
 
 // Full-screen layout editor: the controller in edit mode plus a toolbar and
@@ -206,7 +170,7 @@ fun MeloLayoutEditor(
         val isLandscape = maxWidth > maxHeight
         // The inspector starts collapsed in landscape: the full card
         // covers the centre buttons, so it opens only when asked.
-        var inspectorExpanded by remember(isLandscape) { mutableStateOf(!isLandscape) }
+        var inspectorExpanded by remember { mutableStateOf(!isLandscape) }
         // Keep the inspector short enough that the bottom clusters stay
         // visible; in landscape it can show the whole controller card
         // without scrolling. It scrolls internally for the rest.
@@ -343,7 +307,10 @@ fun MeloLayoutEditor(
                             verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
                             Row(
-                                modifier = Modifier.meloHeaderTap { inspectorExpanded = !inspectorExpanded },
+                                modifier = Modifier.clickable {
+                                    MeloHeaderLog.tap(context, isLandscape, inspectorExpanded)
+                                    inspectorExpanded = !inspectorExpanded
+                                },
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
@@ -370,12 +337,10 @@ fun MeloLayoutEditor(
                                     fontWeight = FontWeight.SemiBold,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
-                                IconButton(onClick = { inspectorExpanded = !inspectorExpanded }) {
-                                    Icon(
-                                        imageVector = if (inspectorExpanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
-                                        contentDescription = null
-                                    )
-                                }
+                                Icon(
+                                    imageVector = if (inspectorExpanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
+                                    contentDescription = null
+                                )
                             }
                             if (inspectorExpanded) {
                                 Column(
