@@ -88,7 +88,7 @@ class GameHost(context: Context?, private val mainViewModel: MainViewModel) : Su
     }
 
     private fun ghLog(msg: String) {
-        val enabled = BuildConfig.DEBUG && org.kenjinx.android.viewmodels.QuickSettings(mainViewModel.activity).enableDebugLogs
+        val enabled = BuildConfig.DEBUG && org.kenjinx.android.viewmodels.QuickSettings.forGameplay(mainViewModel.activity).enableDebugLogs
         if (enabled) Log.d("GameHost", msg)
     }
 
@@ -246,7 +246,7 @@ class GameHost(context: Context?, private val mainViewModel: MainViewModel) : Su
             }
         } catch (_: Throwable) {}
 
-        val qs = org.kenjinx.android.viewmodels.QuickSettings(mainViewModel.activity)
+        val qs = org.kenjinx.android.viewmodels.QuickSettings.forGameplay(mainViewModel.activity)
         try { KenjinxNative.graphicsSetFullscreenStretch(qs.stretchToFullscreen) } catch (_: Throwable) {}
 
         // The host is now considered "started".

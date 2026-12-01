@@ -303,8 +303,6 @@
     <string name="overlay_position_top_middle">اوپر درمیان</string>
     <string name="overlay_position_top_right">اوپر دائیں</string>
     <string name="overlay_transparency">اوورلے شفافیت</string>
-    <string name="per_game_off">آف</string>
-    <string name="per_game_on">آن</string>
     <string name="per_game_reset">عالمی پر ری سیٹ کریں</string>
     <string name="per_game_settings_desc">صرف اس گیم کے لیے سیٹنگز۔ غیر تبدیل شدہ سیٹنگز عالمی سیٹنگ کی پیروی کرتی ہیں۔</string>
     <string name="per_game_use_global">عالمی استعمال کریں</string>

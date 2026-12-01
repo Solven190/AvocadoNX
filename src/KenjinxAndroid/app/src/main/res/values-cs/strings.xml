@@ -303,8 +303,6 @@
     <string name="overlay_position_top_middle">nahoře uprostřed</string>
     <string name="overlay_position_top_right">nahoře vpravo</string>
     <string name="overlay_transparency">Průhlednost překryvu</string>
-    <string name="per_game_off">Vypnuto</string>
-    <string name="per_game_on">Zapnuto</string>
     <string name="per_game_reset">Obnovit globální</string>
     <string name="per_game_settings_desc">Nastavení pouze pro tuto hru. Nezměněná nastavení se řídí globálním nastavením.</string>
     <string name="per_game_use_global">Použít globální</string>

@@ -259,4 +259,15 @@ class QuickSettings(val activity: Activity) {
             useNce = false
         }
     }
+
+    companion object {
+        // Settings for gameplay: the globals with the running game's
+        // overrides applied. Read-only; never save an instance built this
+        // way, it would write the game's overrides into the globals.
+        fun forGameplay(activity: Activity): QuickSettings {
+            val settings = QuickSettings(activity)
+            PerGameSettingsStore.applyActiveTo(settings)
+            return settings
+        }
+    }
 }

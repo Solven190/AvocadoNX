@@ -303,8 +303,6 @@
     <string name="overlay_position_top_middle">ऊपर मध्य</string>
     <string name="overlay_position_top_right">ऊपर दायाँ</string>
     <string name="overlay_transparency">ओवरले पारदर्शिता</string>
-    <string name="per_game_off">बंद</string>
-    <string name="per_game_on">चालू</string>
     <string name="per_game_reset">वैश्विक पर रीसेट करें</string>
     <string name="per_game_settings_desc">केवल इस गेम के लिए सेटिंग्स। अपरिवर्तित सेटिंग्स वैश्विक सेटिंग का पालन करती हैं।</string>
     <string name="per_game_use_global">वैश्विक उपयोग करें</string>

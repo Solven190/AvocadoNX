@@ -303,8 +303,6 @@
     <string name="overlay_position_top_middle">atas tengah</string>
     <string name="overlay_position_top_right">atas kanan</string>
     <string name="overlay_transparency">Transparansi overlay</string>
-    <string name="per_game_off">Nonaktif</string>
-    <string name="per_game_on">Aktif</string>
     <string name="per_game_reset">Atur ulang ke global</string>
     <string name="per_game_settings_desc">Pengaturan hanya untuk game ini. Pengaturan yang tidak diubah mengikuti pengaturan global.</string>
     <string name="per_game_use_global">Gunakan global</string>

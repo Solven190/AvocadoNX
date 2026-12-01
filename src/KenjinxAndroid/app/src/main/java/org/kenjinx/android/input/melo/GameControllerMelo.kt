@@ -62,10 +62,10 @@ class GameControllerMelo(var activity: Activity) : IGameController {
 
             LaunchedEffect(controller) {
                 viewModel.setGameController(controller)
-                controller.setVisible(QuickSettings(viewModel.activity).useVirtualController)
+                controller.setVisible(QuickSettings.forGameplay(viewModel.activity).useVirtualController)
             }
 
-            val qs = QuickSettings(viewModel.activity)
+            val qs = QuickSettings.forGameplay(viewModel.activity)
             val gameId = viewModel.loadGameModel.value?.titleId
             var layout by remember(gameId) { mutableStateOf(MeloLayoutStore.load(context, gameId)) }
             // Read the scale fresh every composition, so a size changed in

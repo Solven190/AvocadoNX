@@ -51,6 +51,7 @@ import org.kenjinx.android.Icons
 import org.kenjinx.android.MainActivity
 import org.kenjinx.android.KenjinxNative
 import org.kenjinx.android.viewmodels.MainViewModel
+import org.kenjinx.android.viewmodels.PerGameSettingsStore
 import org.kenjinx.android.viewmodels.QuickSettings
 import org.kenjinx.android.viewmodels.VSyncMode
 import org.kenjinx.android.widgets.SimpleAlertDialog
@@ -86,7 +87,7 @@ class GameViews {
             val isLarge = (cfg.smallestScreenWidthDp >= 600) || (cfg.screenWidthDp >= 900)
 
             // Setting from the preferences (read at game start)
-            val stretch = QuickSettings(mainViewModel.activity).stretchToFullscreen
+            val stretch = QuickSettings.forGameplay(mainViewModel.activity).stretchToFullscreen
 
             // Standard aspect ratio (Switch 16:9). If you want to read the aspect ratio dynamically from the renderer later,
             // you can update gameAspect here at runtime.
@@ -149,9 +150,9 @@ class GameViews {
         fun GameOverlay(mainViewModel: MainViewModel) {
             Box(modifier = Modifier.fillMaxSize()) {
                 val showStats = remember { mutableStateOf(false) }
-                val showController = remember { mutableStateOf(QuickSettings(mainViewModel.activity).useVirtualController) }
-                val vSyncMode = remember { mutableStateOf(QuickSettings(mainViewModel.activity).vSyncMode) }
-                val enableMotion = remember { mutableStateOf(QuickSettings(mainViewModel.activity).enableMotion) }
+                val showController = remember { mutableStateOf(QuickSettings.forGameplay(mainViewModel.activity).useVirtualController) }
+                val vSyncMode = remember { mutableStateOf(QuickSettings.forGameplay(mainViewModel.activity).vSyncMode) }
+                val enableMotion = remember { mutableStateOf(QuickSettings.forGameplay(mainViewModel.activity).enableMotion) }
                 val showMore = remember { mutableStateOf(false) }
                 val showLoading = remember { mutableStateOf(true) }
                 val progressValue = remember { mutableFloatStateOf(0.0f) }
@@ -160,10 +161,10 @@ class GameViews {
 
                 // --- Read overlay settings
                 val overlayPositionState = remember {
-                    mutableStateOf(QuickSettings(mainViewModel.activity).overlayMenuPosition)
+                    mutableStateOf(QuickSettings.forGameplay(mainViewModel.activity).overlayMenuPosition)
                 }
                 val overlayOpacityState = remember {
-                    mutableFloatStateOf(QuickSettings(mainViewModel.activity).overlayMenuOpacity.coerceIn(0f, 1f))
+                    mutableFloatStateOf(QuickSettings.forGameplay(mainViewModel.activity).overlayMenuOpacity.coerceIn(0f, 1f))
                 }
 
                 // Auxiliary mapping position → alignment
@@ -231,7 +232,7 @@ class GameViews {
 
                 if (!showLoading.value) {
                     // Retrieve the current preset from QuickSettings (this happens again with every recomposition – so changes made after saving will also be reflected)
-                    val preset = QuickSettings(mainViewModel.activity).virtualControllerPreset
+                    val preset = QuickSettings.forGameplay(mainViewModel.activity).virtualControllerPreset
 
                     when (preset) {
                         VirtualControllerPreset.Default -> GameControllerMelo.Compose(mainViewModel)
@@ -306,9 +307,18 @@ class GameViews {
                                         IconButton(modifier = Modifier.padding(4.dp), onClick = {
                                             showMore.value = false
                                             enableMotion.value = !enableMotion.value
-                                            val settings = QuickSettings(mainViewModel.activity)
-                                            settings.enableMotion = enableMotion.value
-                                            settings.save()
+                                            // Motion lives in the game's own settings when the
+                                            // game overrides it, otherwise in the globals.
+                                            val titleId = mainViewModel.gameModel?.titleId
+                                            val perGame = if (!titleId.isNullOrEmpty()) PerGameSettingsStore.load(mainViewModel.activity, titleId) else null
+                                            if (perGame?.enableMotion != null && !titleId.isNullOrEmpty()) {
+                                                PerGameSettingsStore.save(mainViewModel.activity, titleId, perGame.copy(enableMotion = enableMotion.value))
+                                                PerGameSettingsStore.activate(mainViewModel.activity, titleId)
+                                            } else {
+                                                val settings = QuickSettings(mainViewModel.activity)
+                                                settings.enableMotion = enableMotion.value
+                                                settings.save()
+                                            }
                                             if (enableMotion.value)
                                                 mainViewModel.motionSensorManager?.register()
                                             else

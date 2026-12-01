@@ -43,14 +43,14 @@ class GameController6(var activity: Activity) : IGameController {
             rightContainer.addView(controller.rightGamePad)
 
             leftContainer.addOnLayoutChangeListener { v, _, _, _, _, _, _, _, _ ->
-                val scale = QuickSettings(controller.activity).controllerScale.coerceIn(0.5f, 1.5f)
+                val scale = QuickSettings.forGameplay(controller.activity).controllerScale.coerceIn(0.5f, 1.5f)
                 v.pivotX = 0f
                 v.pivotY = v.height.toFloat()
                 v.scaleX = scale
                 v.scaleY = scale
             }
             rightContainer.addOnLayoutChangeListener { v, _, _, _, _, _, _, _, _ ->
-                val scale = QuickSettings(controller.activity).controllerScale.coerceIn(0.5f, 1.5f)
+                val scale = QuickSettings.forGameplay(controller.activity).controllerScale.coerceIn(0.5f, 1.5f)
                 v.pivotX = v.width.toFloat()
                 v.pivotY = v.height.toFloat()
                 v.scaleX = scale
@@ -81,7 +81,7 @@ class GameController6(var activity: Activity) : IGameController {
 
                     controller.controllerView = c
                     viewModel.setGameController(controller)
-                    controller.setVisible(QuickSettings(viewModel.activity).useVirtualController)
+                    controller.setVisible(QuickSettings.forGameplay(viewModel.activity).useVirtualController)
                     c
                 }
             )
@@ -96,7 +96,7 @@ class GameController6(var activity: Activity) : IGameController {
         get() = controllerView?.isVisible ?: false
 
     init {
-        val useSwitchLayout = QuickSettings(activity).useSwitchLayout
+        val useSwitchLayout = QuickSettings.forGameplay(activity).useSwitchLayout
         leftGamePad = RadialGamePad(generateConfig6(true,  useSwitchLayout), 16f, activity)
         rightGamePad = RadialGamePad(generateConfig6(false, useSwitchLayout), 16f, activity)
 
@@ -159,13 +159,13 @@ class GameController6(var activity: Activity) : IGameController {
                             }
                         }
                         GamePadButtonInputId.LeftStick.ordinal -> {
-                            val setting = QuickSettings(activity)
+                            val setting = QuickSettings.forGameplay(activity)
                             val x = MathUtils.clamp(ev.xAxis * setting.controllerStickSensitivity, -1f, 1f)
                             val y = MathUtils.clamp(ev.yAxis * setting.controllerStickSensitivity, -1f, 1f)
                             KenjinxNative.inputSetStickAxis(1, x, -y, this)
                         }
                         GamePadButtonInputId.RightStick.ordinal -> {
-                            val setting = QuickSettings(activity)
+                            val setting = QuickSettings.forGameplay(activity)
                             val x = MathUtils.clamp(ev.xAxis * setting.controllerStickSensitivity, -1f, 1f)
                             val y = MathUtils.clamp(ev.yAxis * setting.controllerStickSensitivity, -1f, 1f)
                             KenjinxNative.inputSetStickAxis(2, x, -y, this)

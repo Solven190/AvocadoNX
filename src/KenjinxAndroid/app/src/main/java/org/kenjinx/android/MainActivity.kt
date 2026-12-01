@@ -89,7 +89,7 @@ class MainActivity : BaseActivity() {
     private val TAG_ROT = "RotationDebug"
 
     private fun rotLog(msg: String) {
-        val enabled = BuildConfig.DEBUG && QuickSettings(this).enableDebugLogs
+        val enabled = BuildConfig.DEBUG && QuickSettings.forGameplay(this).enableDebugLogs
         if (enabled) Log.d(TAG_ROT, msg)
     }
 
@@ -141,7 +141,7 @@ class MainActivity : BaseActivity() {
 
             rotLog("onDisplayChanged: display.rotation=$rot → ${deg(rot)}°")
 
-            val pref = QuickSettings(this@MainActivity).orientationPreference
+            val pref = QuickSettings.forGameplay(this@MainActivity).orientationPreference
             val old = lastKnownRotation
             lastKnownRotation = rot
 
@@ -270,7 +270,7 @@ class MainActivity : BaseActivity() {
         @JvmStatic
         fun frameEnded() {
             mainViewModel?.activity?.apply {
-                if (isActive && QuickSettings(this).enablePerformanceMode) {
+                if (isActive && QuickSettings.forGameplay(this).enablePerformanceMode) {
                     mainViewModel?.performanceManager?.setTurboMode(true)
                 }
             }
@@ -475,7 +475,7 @@ class MainActivity : BaseActivity() {
 
         handler.postDelayed(delayedHandleIntent, 10)
 
-        if (isGameRunning && QuickSettings(this).enableMotion) {
+        if (isGameRunning && QuickSettings.forGameplay(this).enableMotion) {
             motionSensorManager.register()
         }
 
@@ -591,7 +591,7 @@ class MainActivity : BaseActivity() {
     }
 
     private fun applyOrientationPreference() {
-        val pref = QuickSettings(this).orientationPreference
+        val pref = QuickSettings.forGameplay(this).orientationPreference
         requestedOrientation = pref.value
         val rot = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             this.display?.rotation
@@ -614,7 +614,7 @@ class MainActivity : BaseActivity() {
 
         try { KenjinxNative.setSurfaceRotationByAndroidRotation(rot) } catch (_: Throwable) {}
 
-        val pref = QuickSettings(this).orientationPreference
+        val pref = QuickSettings.forGameplay(this).orientationPreference
         val shouldPropagate =
             pref == QuickSettings.OrientationPreference.Sensor ||
                 pref == QuickSettings.OrientationPreference.SensorLandscape

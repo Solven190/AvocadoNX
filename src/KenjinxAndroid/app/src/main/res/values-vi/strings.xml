@@ -303,8 +303,6 @@
     <string name="overlay_position_top_middle">trên giữa</string>
     <string name="overlay_position_top_right">trên phải</string>
     <string name="overlay_transparency">Độ trong suốt của lớp phủ</string>
-    <string name="per_game_off">Tắt</string>
-    <string name="per_game_on">Bật</string>
     <string name="per_game_reset">Đặt lại về chung</string>
     <string name="per_game_settings_desc">Cài đặt chỉ cho game này. Các cài đặt không thay đổi sẽ theo cài đặt chung.</string>
     <string name="per_game_use_global">Dùng chung</string>

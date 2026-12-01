@@ -303,8 +303,6 @@
     <string name="overlay_position_top_middle">boven in het midden</string>
     <string name="overlay_position_top_right">boven rechts</string>
     <string name="overlay_transparency">Transparantie van overlay</string>
-    <string name="per_game_off">Uit</string>
-    <string name="per_game_on">Aan</string>
     <string name="per_game_reset">Terugzetten naar globaal</string>
     <string name="per_game_settings_desc">Instellingen alleen voor dit spel. Ongewijzigde instellingen volgen de globale instelling.</string>
     <string name="per_game_use_global">Globaal gebruiken</string>

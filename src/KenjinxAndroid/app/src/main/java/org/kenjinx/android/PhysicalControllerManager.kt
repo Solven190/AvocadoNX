@@ -158,7 +158,7 @@ class PhysicalControllerManager(val activity: MainActivity) {
     }
 
     private fun getGamePadButtonInputId(keycode: Int): GamePadButtonInputId {
-        val quickSettings = QuickSettings(activity)
+        val quickSettings = QuickSettings.forGameplay(activity)
         return when (keycode) {
             // ABXY (Switch/Xbox Layout)
             KeyEvent.KEYCODE_BUTTON_A -> if (!quickSettings.useSwitchLayout) GamePadButtonInputId.A else GamePadButtonInputId.B
