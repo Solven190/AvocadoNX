@@ -118,15 +118,6 @@ namespace Ryujinx.HLE.HOS
 
                         mode = MemoryManagerMode.SoftwarePageTable;
                     }
-                    else if (asNoMirror != null && asNoMirror.Size < addressSpaceSize)
-                    {
-                        Logger.Warning?.Print(LogClass.Cpu, "Allocated address space is smaller than guest application requirements, falling back to software page table");
-
-                        asNoMirror.Dispose();
-                        asNoMirror = null;
-
-                        mode = MemoryManagerMode.SoftwarePageTable;
-                    }
                 }
 
                 ICpuEngine cpuEngine = isArm64Host && mode is MemoryManagerMode.HostMapped or MemoryManagerMode.HostMappedUnsafe
