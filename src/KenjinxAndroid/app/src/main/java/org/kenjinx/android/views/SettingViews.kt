@@ -80,7 +80,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -1168,16 +1167,6 @@ class SettingViews {
             RegisterSearchMatch()
 
             val interactionSource = remember { MutableInteractionSource() }
-            val sliderState = rememberSliderState(
-                value = value,
-                steps = steps,
-                trackRange = valueRange
-            )
-            LaunchedEffect(value) {
-                if (sliderState.value != value) {
-                    sliderState.value = value
-                }
-            }
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -1193,15 +1182,14 @@ class SettingViews {
                     )
                 }
                 Slider(
-                    state = sliderState,
-                    onValueChange = { newValue ->
-                        sliderState.value = newValue
-                        onValueChange(newValue)
-                    },
                     modifier = Modifier.fillMaxWidth(),
+                    value = value,
+                    onValueChange = onValueChange,
+                    valueRange = valueRange,
+                    steps = steps,
                     interactionSource = interactionSource,
                     onValueChangeFinished = onValueChangeFinished,
-                    thumb = { thumbState ->
+                    thumb = {
                         Label(
                             label = {
                                 PlainTooltip(
@@ -1209,7 +1197,7 @@ class SettingViews {
                                         .sizeIn(45.dp, 25.dp)
                                         .wrapContentWidth()
                                 ) {
-                                    Text(valueText(thumbState.value))
+                                    Text(valueText(value))
                                 }
                             },
                             interactionSource = interactionSource
