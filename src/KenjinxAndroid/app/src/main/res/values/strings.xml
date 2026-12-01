@@ -305,7 +305,6 @@
     <string name="overlay_transparency">Overlay transparency</string>
     <string name="per_game_reset">Reset to global</string>
     <string name="per_game_settings_desc">Settings for this game only. Unchanged settings follow the global setting.</string>
-    <string name="per_game_use_global">Use global</string>
     <string name="performance_mode">Performance Mode</string>
     <string name="region">Region</string>
     <string name="region_australia">Australia</string>

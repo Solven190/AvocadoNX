@@ -305,7 +305,6 @@
     <string name="overlay_transparency">Transparansi overlay</string>
     <string name="per_game_reset">Atur ulang ke global</string>
     <string name="per_game_settings_desc">Pengaturan hanya untuk game ini. Pengaturan yang tidak diubah mengikuti pengaturan global.</string>
-    <string name="per_game_use_global">Gunakan global</string>
     <string name="performance_mode">Mode Performa</string>
     <string name="region">Wilayah</string>
     <string name="region_australia">Australia</string>

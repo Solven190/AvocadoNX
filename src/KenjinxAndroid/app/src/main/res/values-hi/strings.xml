@@ -305,7 +305,6 @@
     <string name="overlay_transparency">ओवरले पारदर्शिता</string>
     <string name="per_game_reset">वैश्विक पर रीसेट करें</string>
     <string name="per_game_settings_desc">केवल इस गेम के लिए सेटिंग्स। अपरिवर्तित सेटिंग्स वैश्विक सेटिंग का पालन करती हैं।</string>
-    <string name="per_game_use_global">वैश्विक उपयोग करें</string>
     <string name="performance_mode">परफ़ॉर्मेंस मोड</string>
     <string name="region">क्षेत्र</string>
     <string name="region_australia">ऑस्ट्रेलिया</string>

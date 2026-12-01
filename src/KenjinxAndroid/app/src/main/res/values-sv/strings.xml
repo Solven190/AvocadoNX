@@ -305,7 +305,6 @@
     <string name="overlay_transparency">Transparens för överlägg</string>
     <string name="per_game_reset">Återställ till global</string>
     <string name="per_game_settings_desc">Inställningar endast för det här spelet. Oändrade inställningar följer den globala inställningen.</string>
-    <string name="per_game_use_global">Använd global</string>
     <string name="performance_mode">Prestaläge</string>
     <string name="region">Region</string>
     <string name="region_australia">Australien</string>

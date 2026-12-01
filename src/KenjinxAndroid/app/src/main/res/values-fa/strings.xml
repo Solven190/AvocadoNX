@@ -305,7 +305,6 @@
     <string name="overlay_transparency">شفافیت همپوشانی</string>
     <string name="per_game_reset">بازنشانی به سراسری</string>
     <string name="per_game_settings_desc">تنظیمات فقط برای این بازی. تنظیمات تغییرنیافته از تنظیم سراسری پیروی می‌کنند.</string>
-    <string name="per_game_use_global">استفاده از سراسری</string>
     <string name="performance_mode">حالت عملکرد</string>
     <string name="region">منطقه</string>
     <string name="region_australia">استرالیا</string>

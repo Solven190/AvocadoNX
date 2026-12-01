@@ -305,7 +305,6 @@
     <string name="overlay_transparency">ওভারলে স্বচ্ছতা</string>
     <string name="per_game_reset">গ্লোবালে ফিরিয়ে নিন</string>
     <string name="per_game_settings_desc">শুধুমাত্র এই গেমের জন্য সেটিংস। অপরিবর্তিত সেটিংস গ্লোবাল সেটিং অনুসরণ করে।</string>
-    <string name="per_game_use_global">গ্লোবাল ব্যবহার করুন</string>
     <string name="performance_mode">পারফরম্যান্স মোড</string>
     <string name="region">অঞ্চল</string>
     <string name="region_australia">অস্ট্রেলিয়া</string>

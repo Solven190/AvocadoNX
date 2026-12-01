@@ -305,7 +305,6 @@
     <string name="overlay_transparency">شفافية الترسية</string>
     <string name="per_game_reset">إعادة إلى العام</string>
     <string name="per_game_settings_desc">إعدادات خاصة بهذه اللعبة فقط. الإعدادات التي لم تتغير تتبع الإعداد العام.</string>
-    <string name="per_game_use_global">استخدام العام</string>
     <string name="performance_mode">وضع الأداء</string>
     <string name="region">المنطقة</string>
     <string name="region_australia">أستراليا</string>

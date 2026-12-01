@@ -16,11 +16,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ColorLens
-import androidx.compose.material.icons.outlined.Dashboard
-import androidx.compose.material.icons.outlined.FileOpen
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Speed
-import androidx.compose.material.icons.outlined.VideogameAsset
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -49,10 +46,12 @@ import org.kenjinx.android.viewmodels.PerGameSettingsStore
 import org.kenjinx.android.viewmodels.QuickSettings
 import org.kenjinx.android.viewmodels.VSyncMode
 
-// Per-game settings screen, laid out exactly like the general settings
-// screen: the same category tabs across the top, the same sections and the
-// same rows inside each tab. Every setting is either an explicit value or
-// null (use the global setting); the global value is shown next to it.
+// Per-game settings screen, laid out like the general settings screen:
+// the important tabs across the top (System, Graphics, CPU), the same
+// sections and rows inside each tab. Every setting is either an explicit
+// per-game value or null (follows the global setting). A row shows the
+// effective value; a bullet before its title marks a setting changed
+// for this game.
 @Composable
 fun PerGameSettingsDialog(
     titleId: String,
@@ -87,49 +86,15 @@ fun PerGameSettingsDialog(
     var enableLowPowerPptc by remember { mutableStateOf(initial.enableLowPowerPptc) }
     var enableJitCacheEviction by remember { mutableStateOf(initial.enableJitCacheEviction) }
     var memoryManagerMode by remember { mutableStateOf(initial.memoryManagerMode) }
-    // Input tab
-    var useVirtualController by remember { mutableStateOf(initial.useVirtualController) }
-    var useSwitchLayout by remember { mutableStateOf(initial.useSwitchLayout) }
-    var virtualControllerPreset by remember { mutableStateOf(initial.virtualControllerPreset) }
-    var meloControllerScale by remember { mutableStateOf(initial.meloControllerScale) }
-    var meloControllerOpacity by remember { mutableStateOf(initial.meloControllerOpacity) }
-    var meloStickButtons by remember { mutableStateOf(initial.meloStickButtons) }
-    var meloButtonSlide by remember { mutableStateOf(initial.meloButtonSlide) }
-    var meloJoystickDpad by remember { mutableStateOf(initial.meloJoystickDpad) }
-    var meloHaptics by remember { mutableStateOf(initial.meloHaptics) }
-    var controllerScale by remember { mutableStateOf(initial.controllerScale) }
-    var controllerStickSensitivity by remember { mutableStateOf(initial.controllerStickSensitivity) }
-    var enableDocked by remember { mutableStateOf(initial.enableDocked) }
-    var enableMotion by remember { mutableStateOf(initial.enableMotion) }
-    // Interface tab
-    var orientationPreference by remember { mutableStateOf(initial.orientationPreference) }
-    var overlayMenuPosition by remember { mutableStateOf(initial.overlayMenuPosition) }
-    var overlayMenuOpacity by remember { mutableStateOf(initial.overlayMenuOpacity) }
-    // Logging tab
-    var enableStubLogs by remember { mutableStateOf(initial.enableStubLogs) }
-    var enableInfoLogs by remember { mutableStateOf(initial.enableInfoLogs) }
-    var enableWarningLogs by remember { mutableStateOf(initial.enableWarningLogs) }
-    var enableErrorLogs by remember { mutableStateOf(initial.enableErrorLogs) }
-    var enableGuestLogs by remember { mutableStateOf(initial.enableGuestLogs) }
-    var enableTraceLogs by remember { mutableStateOf(initial.enableTraceLogs) }
-    var enableFsAccessLogs by remember { mutableStateOf(initial.enableFsAccessLogs) }
-    var enableDebugLogs by remember { mutableStateOf(initial.enableDebugLogs) }
-    var enableGraphicsLogs by remember { mutableStateOf(initial.enableGraphicsLogs) }
-    var fsGlobalAccessLogMode by remember { mutableStateOf(initial.fsGlobalAccessLogMode) }
 
     var selectedCategoryIndex by remember { mutableIntStateOf(0) }
-    val useGlobal = stringResource(R.string.per_game_use_global)
 
-    // Same tabs as the general settings screen, in the same order, minus
-    // System Files (firmware, keys and folders are device actions, not
-    // per-game settings).
+    // The important tabs of the general settings screen, in the same
+    // order. Input, Interface and Logging stay global.
     val categories = listOf(
         Triple(stringResource(R.string.settings_tab_system), Icons.Outlined.Settings, 0),
         Triple(stringResource(R.string.section_graphics), Icons.Outlined.ColorLens, 1),
         Triple("CPU", Icons.Outlined.Speed, 2),
-        Triple(stringResource(R.string.settings_tab_input), Icons.Outlined.VideogameAsset, 3),
-        Triple(stringResource(R.string.settings_tab_interface), Icons.Outlined.Dashboard, 4),
-        Triple(stringResource(R.string.settings_tab_logging), Icons.Outlined.FileOpen, 5)
     )
 
     Dialog(
@@ -168,7 +133,6 @@ fun PerGameSettingsDialog(
                                     enableLowPowerPptc = enableLowPowerPptc,
                                     enableJitCacheEviction = enableJitCacheEviction,
                                     memoryConfiguration = memoryConfiguration,
-                                    enableDocked = enableDocked,
                                     vSyncMode = vSyncMode,
                                     enableMacroHLE = enableMacroHLE,
                                     enableShaderCache = enableShaderCache,
@@ -176,35 +140,10 @@ fun PerGameSettingsDialog(
                                     disableThreadedRendering = disableThreadedRendering,
                                     stretchToFullscreen = stretchToFullscreen,
                                     enableFsIntegrityChecks = enableFsIntegrityChecks,
-                                    fsGlobalAccessLogMode = fsGlobalAccessLogMode,
                                     ignoreMissingServices = ignoreMissingServices,
                                     enablePerformanceMode = enablePerformanceMode,
                                     systemLanguage = systemLanguage,
                                     regionCode = regionCode,
-                                    virtualControllerPreset = virtualControllerPreset,
-                                    useVirtualController = useVirtualController,
-                                    useSwitchLayout = useSwitchLayout,
-                                    controllerScale = controllerScale,
-                                    controllerStickSensitivity = controllerStickSensitivity,
-                                    enableMotion = enableMotion,
-                                    meloControllerScale = meloControllerScale,
-                                    meloControllerOpacity = meloControllerOpacity,
-                                    meloStickButtons = meloStickButtons,
-                                    meloButtonSlide = meloButtonSlide,
-                                    meloJoystickDpad = meloJoystickDpad,
-                                    meloHaptics = meloHaptics,
-                                    orientationPreference = orientationPreference,
-                                    overlayMenuPosition = overlayMenuPosition,
-                                    overlayMenuOpacity = overlayMenuOpacity,
-                                    enableStubLogs = enableStubLogs,
-                                    enableInfoLogs = enableInfoLogs,
-                                    enableWarningLogs = enableWarningLogs,
-                                    enableErrorLogs = enableErrorLogs,
-                                    enableGuestLogs = enableGuestLogs,
-                                    enableTraceLogs = enableTraceLogs,
-                                    enableFsAccessLogs = enableFsAccessLogs,
-                                    enableDebugLogs = enableDebugLogs,
-                                    enableGraphicsLogs = enableGraphicsLogs
                                 )
                             )
                             onDismiss()
@@ -262,7 +201,7 @@ fun PerGameSettingsDialog(
                 ) {
                     when (selectedCategoryIndex) {
                         0 -> SystemTab(
-                            global, globalLanguage, globalRegion, useGlobal,
+                            global, globalLanguage, globalRegion,
                             systemLanguage, { systemLanguage = it },
                             regionCode, { regionCode = it },
                             vSyncMode, { vSyncMode = it },
@@ -272,7 +211,7 @@ fun PerGameSettingsDialog(
                             enablePerformanceMode, { enablePerformanceMode = it }
                         )
                         1 -> GraphicsTab(
-                            global, useGlobal,
+                            global,
                             resScale, { resScale = it },
                             maxAnisotropy, { maxAnisotropy = it },
                             disableThreadedRendering, { disableThreadedRendering = it },
@@ -282,47 +221,12 @@ fun PerGameSettingsDialog(
                             enableMacroHLE, { enableMacroHLE = it }
                         )
                         2 -> CpuTab(
-                            global, useGlobal,
+                            global,
                             useNce, { useNce = it },
                             enablePptc, { enablePptc = it },
                             enableLowPowerPptc, { enableLowPowerPptc = it },
                             enableJitCacheEviction, { enableJitCacheEviction = it },
                             memoryManagerMode, { memoryManagerMode = it }
-                        )
-                        3 -> InputTab(
-                            global, useGlobal,
-                            useVirtualController, { useVirtualController = it },
-                            useSwitchLayout, { useSwitchLayout = it },
-                            virtualControllerPreset, { virtualControllerPreset = it },
-                            meloControllerScale, { meloControllerScale = it },
-                            meloControllerOpacity, { meloControllerOpacity = it },
-                            meloStickButtons, { meloStickButtons = it },
-                            meloButtonSlide, { meloButtonSlide = it },
-                            meloJoystickDpad, { meloJoystickDpad = it },
-                            meloHaptics, { meloHaptics = it },
-                            controllerScale, { controllerScale = it },
-                            controllerStickSensitivity, { controllerStickSensitivity = it },
-                            enableDocked, { enableDocked = it },
-                            enableMotion, { enableMotion = it }
-                        )
-                        4 -> InterfaceTab(
-                            global, useGlobal,
-                            orientationPreference, { orientationPreference = it },
-                            overlayMenuPosition, { overlayMenuPosition = it },
-                            overlayMenuOpacity, { overlayMenuOpacity = it }
-                        )
-                        5 -> LoggingTab(
-                            global, useGlobal,
-                            enableStubLogs, { enableStubLogs = it },
-                            enableInfoLogs, { enableInfoLogs = it },
-                            enableWarningLogs, { enableWarningLogs = it },
-                            enableErrorLogs, { enableErrorLogs = it },
-                            enableGuestLogs, { enableGuestLogs = it },
-                            enableTraceLogs, { enableTraceLogs = it },
-                            enableFsAccessLogs, { enableFsAccessLogs = it },
-                            enableDebugLogs, { enableDebugLogs = it },
-                            enableGraphicsLogs, { enableGraphicsLogs = it },
-                            fsGlobalAccessLogMode, { fsGlobalAccessLogMode = it }
                         )
                     }
                 }
@@ -351,7 +255,6 @@ private fun SystemTab(
     global: QuickSettings,
     globalLanguage: SystemLanguage,
     globalRegion: RegionCode,
-    useGlobal: String,
     systemLanguage: SystemLanguage?, onSystemLanguage: (SystemLanguage?) -> Unit,
     regionCode: RegionCode?, onRegionCode: (RegionCode?) -> Unit,
     vSyncMode: VSyncMode?, onVSyncMode: (VSyncMode?) -> Unit,
@@ -362,71 +265,59 @@ private fun SystemTab(
 ) {
     SettingViews.SettingsCard(title = stringResource(R.string.settings_section_region_language)) {
         SettingViews.SettingSelectionItem(
-            title = stringResource(R.string.system_language),
+            title = (if (systemLanguage != null) "• " else "") + stringResource(R.string.system_language),
             description = stringResource(R.string.desc_system_language),
-            selectedValue = systemLanguage,
-            options = listOf(null) + SystemLanguage.entries,
-            getDisplayText = { lang ->
-                if (lang == null) "$useGlobal (${systemLanguageLabel(globalLanguage)})"
-                else systemLanguageLabel(lang)
-            },
+            selectedValue = systemLanguage ?: globalLanguage,
+            options = SystemLanguage.entries,
+            getDisplayText = { lang -> systemLanguageLabel(lang) },
             onOptionSelected = onSystemLanguage
         )
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
         SettingViews.SettingSelectionItem(
-            title = stringResource(R.string.region),
+            title = (if (regionCode != null) "• " else "") + stringResource(R.string.region),
             description = stringResource(R.string.desc_region),
-            selectedValue = regionCode,
-            options = listOf(null) + RegionCode.entries,
-            getDisplayText = { region ->
-                if (region == null) "$useGlobal (${regionCodeLabel(globalRegion)})"
-                else regionCodeLabel(region)
-            },
+            selectedValue = regionCode ?: globalRegion,
+            options = RegionCode.entries,
+            getDisplayText = { region -> regionCodeLabel(region) },
             onOptionSelected = onRegionCode
         )
     }
 
     SettingViews.SettingsCard(title = stringResource(R.string.settings_section_system_behaviour)) {
         SettingViews.SettingSelectionItem(
-            title = stringResource(R.string.vsync),
+            title = (if (vSyncMode != null) "• " else "") + stringResource(R.string.vsync),
             description = stringResource(R.string.desc_vsync),
-            selectedValue = vSyncMode,
-            options = listOf(null) + VSyncMode.entries,
-            getDisplayText = { mode ->
-                if (mode == null) "$useGlobal (${vSyncModeLabel(global.vSyncMode)})"
-                else vSyncModeLabel(mode)
-            },
+            selectedValue = vSyncMode ?: global.vSyncMode,
+            options = VSyncMode.entries,
+            getDisplayText = { mode -> vSyncModeLabel(mode) },
             onOptionSelected = onVSyncMode
         )
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
         SettingViews.SettingSelectionItem(
-            title = stringResource(R.string.dram_size),
+            title = (if (memoryConfiguration != null) "• " else "") + stringResource(R.string.dram_size),
             description = stringResource(R.string.desc_dram_size),
-            selectedValue = memoryConfiguration,
-            options = listOf(null) + MemoryConfiguration.entries,
-            getDisplayText = { configuration ->
-                if (configuration == null) "$useGlobal (${memoryConfigurationLabel(global.memoryConfiguration)})"
-                else memoryConfigurationLabel(configuration)
-            },
+            selectedValue = memoryConfiguration ?: global.memoryConfiguration,
+            options = MemoryConfiguration.entries,
+            getDisplayText = { configuration -> memoryConfigurationLabel(configuration) },
             onOptionSelected = onMemoryConfiguration
         )
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
         SettingViews.SettingSwitchItem(
-            title = stringResource(R.string.fs_integrity_check),
+            title = (if (enableFsIntegrityChecks != null) "• " else "") + stringResource(R.string.fs_integrity_check),
             description = stringResource(R.string.desc_fs_integrity_check),
             isChecked = enableFsIntegrityChecks ?: global.enableFsIntegrityChecks,
             onCheckedChange = { newValue -> onEnableFsIntegrityChecks(newValue) }
         )
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
         SettingViews.SettingSwitchItem(
-            title = stringResource(R.string.ignore_missing_services),
+            title = (if (ignoreMissingServices != null) "• " else "") + stringResource(R.string.ignore_missing_services),
             description = stringResource(R.string.desc_ignore_missing_services),
             isChecked = ignoreMissingServices ?: global.ignoreMissingServices,
             onCheckedChange = { newValue -> onIgnoreMissingServices(newValue) }
         )
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
         SettingViews.SettingSwitchItem(
-            title = stringResource(R.string.performance_mode),
+            title = (if (enablePerformanceMode != null) "• " else "") + stringResource(R.string.performance_mode),
             description = stringResource(R.string.desc_performance_mode),
             isChecked = enablePerformanceMode ?: global.enablePerformanceMode,
             onCheckedChange = { newValue -> onEnablePerformanceMode(newValue) }
@@ -438,7 +329,6 @@ private fun SystemTab(
 @Composable
 private fun GraphicsTab(
     global: QuickSettings,
-    useGlobal: String,
     resScale: Float?, onResScale: (Float?) -> Unit,
     maxAnisotropy: Float?, onMaxAnisotropy: (Float?) -> Unit,
     disableThreadedRendering: Boolean?, onDisableThreadedRendering: (Boolean?) -> Unit,
@@ -449,38 +339,32 @@ private fun GraphicsTab(
 ) {
     SettingViews.SettingsCard(title = stringResource(R.string.settings_section_rendering)) {
         SettingViews.SettingSelectionItem(
-            title = stringResource(R.string.setting_resolution),
+            title = (if (resScale != null) "• " else "") + stringResource(R.string.setting_resolution),
             description = stringResource(R.string.desc_resolution_scale),
-            selectedValue = resScale,
-            options = listOf(null, 0.5f, 0.75f, 1f, 2f, 3f, 4f),
-            getDisplayText = { scale ->
-                if (scale == null) "$useGlobal (${resScaleLabel(global.resScale)})"
-                else resScaleLabel(scale)
-            },
+            selectedValue = resScale ?: global.resScale,
+            options = listOf(0.5f, 0.75f, 1f, 2f, 3f, 4f),
+            getDisplayText = { scale -> resScaleLabel(scale) },
             onOptionSelected = onResScale
         )
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
         SettingViews.SettingSelectionItem(
-            title = stringResource(R.string.anisotropic_filtering),
+            title = (if (maxAnisotropy != null) "• " else "") + stringResource(R.string.anisotropic_filtering),
             description = stringResource(R.string.desc_anisotropic_filtering),
-            selectedValue = maxAnisotropy,
-            options = listOf(null, 0.0f, 1.0f, 2.0f, 3.0f, 4.0f),
-            getDisplayText = { anisotropy ->
-                if (anisotropy == null) "$useGlobal (${maxAnisotropyLabel(global.maxAnisotropy)})"
-                else maxAnisotropyLabel(anisotropy)
-            },
+            selectedValue = maxAnisotropy ?: global.maxAnisotropy,
+            options = listOf(0.0f, 1.0f, 2.0f, 3.0f, 4.0f),
+            getDisplayText = { anisotropy -> maxAnisotropyLabel(anisotropy) },
             onOptionSelected = onMaxAnisotropy
         )
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
         SettingViews.SettingSwitchItem(
-            title = stringResource(R.string.disable_threaded_rendering),
+            title = (if (disableThreadedRendering != null) "• " else "") + stringResource(R.string.disable_threaded_rendering),
             description = stringResource(R.string.desc_disable_threaded_rendering),
             isChecked = disableThreadedRendering ?: global.disableThreadedRendering,
             onCheckedChange = { newValue -> onDisableThreadedRendering(newValue) }
         )
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
         SettingViews.SettingSwitchItem(
-            title = stringResource(R.string.stretch_to_fullscreen),
+            title = (if (stretchToFullscreen != null) "• " else "") + stringResource(R.string.stretch_to_fullscreen),
             description = stringResource(R.string.desc_stretch_to_fullscreen),
             isChecked = stretchToFullscreen ?: global.stretchToFullscreen,
             onCheckedChange = { newValue -> onStretchToFullscreen(newValue) }
@@ -489,21 +373,21 @@ private fun GraphicsTab(
 
     SettingViews.SettingsCard(title = stringResource(R.string.settings_section_post_processing)) {
         SettingViews.SettingSwitchItem(
-            title = stringResource(R.string.shader_cache),
+            title = (if (enableShaderCache != null) "• " else "") + stringResource(R.string.shader_cache),
             description = stringResource(R.string.desc_shader_cache),
             isChecked = enableShaderCache ?: global.enableShaderCache,
             onCheckedChange = { newValue -> onEnableShaderCache(newValue) }
         )
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
         SettingViews.SettingSwitchItem(
-            title = stringResource(R.string.texture_recompression),
+            title = (if (enableTextureRecompression != null) "• " else "") + stringResource(R.string.texture_recompression),
             description = stringResource(R.string.desc_texture_recompression),
             isChecked = enableTextureRecompression ?: global.enableTextureRecompression,
             onCheckedChange = { newValue -> onEnableTextureRecompression(newValue) }
         )
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
         SettingViews.SettingSwitchItem(
-            title = stringResource(R.string.macro_hle),
+            title = (if (enableMacroHLE != null) "• " else "") + stringResource(R.string.macro_hle),
             description = stringResource(R.string.desc_macro_hle),
             isChecked = enableMacroHLE ?: global.enableMacroHLE,
             onCheckedChange = { newValue -> onEnableMacroHLE(newValue) }
@@ -515,7 +399,6 @@ private fun GraphicsTab(
 @Composable
 private fun CpuTab(
     global: QuickSettings,
-    useGlobal: String,
     useNce: Boolean?, onUseNce: (Boolean?) -> Unit,
     enablePptc: Boolean?, onEnablePptc: (Boolean?) -> Unit,
     enableLowPowerPptc: Boolean?, onEnableLowPowerPptc: (Boolean?) -> Unit,
@@ -524,303 +407,46 @@ private fun CpuTab(
 ) {
     SettingViews.SettingsCard(title = stringResource(R.string.settings_section_cpu_emulation)) {
         SettingViews.SettingSwitchItem(
-            title = stringResource(R.string.nce_native_code_execution),
+            title = (if (useNce != null) "• " else "") + stringResource(R.string.nce_native_code_execution),
             description = stringResource(R.string.desc_nce),
             isChecked = useNce ?: global.useNce,
             onCheckedChange = { newValue -> onUseNce(newValue) }
         )
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
         SettingViews.SettingSwitchItem(
-            title = "PPTC",
+            title = (if (enablePptc != null) "• " else "") + "PPTC",
             description = stringResource(R.string.desc_pptc),
             isChecked = enablePptc ?: global.enablePptc,
             onCheckedChange = { newValue -> onEnablePptc(newValue) }
         )
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
         SettingViews.SettingSwitchItem(
-            title = stringResource(R.string.low_power_pptc),
+            title = (if (enableLowPowerPptc != null) "• " else "") + stringResource(R.string.low_power_pptc),
             description = stringResource(R.string.desc_low_power_pptc),
             isChecked = enableLowPowerPptc ?: global.enableLowPowerPptc,
             onCheckedChange = { newValue -> onEnableLowPowerPptc(newValue) }
         )
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
         SettingViews.SettingSwitchItem(
-            title = stringResource(R.string.jit_cache_eviction),
+            title = (if (enableJitCacheEviction != null) "• " else "") + stringResource(R.string.jit_cache_eviction),
             description = stringResource(R.string.desc_jit_cache_eviction),
             isChecked = enableJitCacheEviction ?: global.enableJitCacheEviction,
             onCheckedChange = { newValue -> onEnableJitCacheEviction(newValue) }
         )
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
         SettingViews.SettingSelectionItem(
-            title = stringResource(R.string.memory_manager_mode),
+            title = (if (memoryManagerMode != null) "• " else "") + stringResource(R.string.memory_manager_mode),
             description = stringResource(R.string.desc_memory_manager_mode),
-            selectedValue = memoryManagerMode,
-            options = listOf(null) + MemoryManagerMode.entries,
-            getDisplayText = { mode ->
-                if (mode == null) "$useGlobal (${memoryManagerModeLabel(global.memoryManagerMode)})"
-                else memoryManagerModeLabel(mode)
-            },
+            selectedValue = memoryManagerMode ?: global.memoryManagerMode,
+            options = MemoryManagerMode.entries,
+            getDisplayText = { mode -> memoryManagerModeLabel(mode) },
             onOptionSelected = onMemoryManagerMode
-        )
-    }
-}
-
-// --- Input tab ---
-@Composable
-private fun InputTab(
-    global: QuickSettings,
-    useGlobal: String,
-    useVirtualController: Boolean?, onUseVirtualController: (Boolean?) -> Unit,
-    useSwitchLayout: Boolean?, onUseSwitchLayout: (Boolean?) -> Unit,
-    virtualControllerPreset: QuickSettings.VirtualControllerPreset?, onVirtualControllerPreset: (QuickSettings.VirtualControllerPreset?) -> Unit,
-    meloControllerScale: Float?, onMeloControllerScale: (Float?) -> Unit,
-    meloControllerOpacity: Float?, onMeloControllerOpacity: (Float?) -> Unit,
-    meloStickButtons: Boolean?, onMeloStickButtons: (Boolean?) -> Unit,
-    meloButtonSlide: Boolean?, onMeloButtonSlide: (Boolean?) -> Unit,
-    meloJoystickDpad: Boolean?, onMeloJoystickDpad: (Boolean?) -> Unit,
-    meloHaptics: Boolean?, onMeloHaptics: (Boolean?) -> Unit,
-    controllerScale: Float?, onControllerScale: (Float?) -> Unit,
-    controllerStickSensitivity: Float?, onControllerStickSensitivity: (Float?) -> Unit,
-    enableDocked: Boolean?, onEnableDocked: (Boolean?) -> Unit,
-    enableMotion: Boolean?, onEnableMotion: (Boolean?) -> Unit
-) {
-    SettingViews.SettingsCard(title = stringResource(R.string.settings_section_virtual_controller)) {
-        SettingViews.SettingSwitchItem(
-            title = stringResource(R.string.use_virtual_controller),
-            description = stringResource(R.string.desc_use_virtual_controller),
-            isChecked = useVirtualController ?: global.useVirtualController,
-            onCheckedChange = { newValue -> onUseVirtualController(newValue) }
-        )
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-        SettingViews.SettingSwitchItem(
-            title = stringResource(R.string.use_switch_controller_layout),
-            description = stringResource(R.string.desc_use_switch_controller_layout),
-            isChecked = useSwitchLayout ?: global.useSwitchLayout,
-            onCheckedChange = { newValue -> onUseSwitchLayout(newValue) }
-        )
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-        SettingViews.SettingSelectionItem(
-            title = stringResource(R.string.controller_layout),
-            description = stringResource(R.string.desc_controller_layout),
-            selectedValue = virtualControllerPreset,
-            options = listOf(null) + QuickSettings.VirtualControllerPreset.entries,
-            getDisplayText = { preset ->
-                if (preset == null) "$useGlobal (${virtualControllerPresetLabel(global.virtualControllerPreset)})"
-                else virtualControllerPresetLabel(preset)
-            },
-            onOptionSelected = onVirtualControllerPreset
-        )
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-        SettingViews.SettingSelectionItem(
-            title = stringResource(R.string.melo_controller_size),
-            description = stringResource(R.string.desc_melo_controller_size),
-            selectedValue = meloControllerScale,
-            options = listOf(null, 0.5f, 0.8f, 1.0f, 1.5f, 2.0f, 3.0f),
-            getDisplayText = { scale ->
-                if (scale == null) "$useGlobal (${scaleLabel(global.meloControllerScale)})"
-                else scaleLabel(scale)
-            },
-            onOptionSelected = onMeloControllerScale
-        )
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-        SettingViews.SettingSelectionItem(
-            title = stringResource(R.string.melo_controller_opacity),
-            description = stringResource(R.string.desc_melo_controller_opacity),
-            selectedValue = meloControllerOpacity,
-            options = listOf(null, 0.25f, 0.5f, 0.75f, 1.0f),
-            getDisplayText = { opacity ->
-                if (opacity == null) "$useGlobal (${percentLabel(global.meloControllerOpacity)})"
-                else percentLabel(opacity)
-            },
-            onOptionSelected = onMeloControllerOpacity
-        )
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-        SettingViews.SettingSwitchItem(
-            title = stringResource(R.string.melo_show_stick_buttons),
-            description = stringResource(R.string.desc_melo_show_stick_buttons),
-            isChecked = meloStickButtons ?: global.meloStickButtons,
-            onCheckedChange = { newValue -> onMeloStickButtons(newValue) }
-        )
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-        SettingViews.SettingSwitchItem(
-            title = stringResource(R.string.melo_roll_between_buttons),
-            description = stringResource(R.string.desc_melo_roll_between_buttons),
-            isChecked = meloButtonSlide ?: global.meloButtonSlide,
-            onCheckedChange = { newValue -> onMeloButtonSlide(newValue) }
-        )
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-        SettingViews.SettingSwitchItem(
-            title = stringResource(R.string.melo_dpad_as_stick),
-            description = stringResource(R.string.desc_melo_dpad_as_stick),
-            isChecked = meloJoystickDpad ?: global.meloJoystickDpad,
-            onCheckedChange = { newValue -> onMeloJoystickDpad(newValue) }
-        )
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-        SettingViews.SettingSwitchItem(
-            title = stringResource(R.string.melo_haptics),
-            description = stringResource(R.string.desc_melo_haptics),
-            isChecked = meloHaptics ?: global.meloHaptics,
-            onCheckedChange = { newValue -> onMeloHaptics(newValue) }
-        )
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-        SettingViews.SettingSelectionItem(
-            title = stringResource(R.string.settings_controller_scale_title),
-            description = stringResource(R.string.desc_controller_scale),
-            selectedValue = controllerScale,
-            options = listOf(null, 0.5f, 0.75f, 1.0f, 1.25f, 1.5f),
-            getDisplayText = { scale ->
-                if (scale == null) "$useGlobal (${scaleLabel(global.controllerScale)})"
-                else scaleLabel(scale)
-            },
-            onOptionSelected = onControllerScale
-        )
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-        SettingViews.SettingSelectionItem(
-            title = stringResource(R.string.setting_stick_sensitivity),
-            description = stringResource(R.string.desc_controller_stick_sensitivity),
-            selectedValue = controllerStickSensitivity,
-            options = listOf(null, 0.5f, 1.0f, 1.5f, 2.0f),
-            getDisplayText = { sensitivity ->
-                if (sensitivity == null) "$useGlobal (${decimalLabel(global.controllerStickSensitivity)})"
-                else decimalLabel(sensitivity)
-            },
-            onOptionSelected = onControllerStickSensitivity
-        )
-    }
-
-    SettingViews.SettingsCard(title = stringResource(R.string.settings_section_hardware_input)) {
-        SettingViews.SettingSwitchItem(
-            title = stringResource(R.string.docked_mode),
-            description = stringResource(R.string.desc_docked_mode),
-            isChecked = enableDocked ?: global.enableDocked,
-            onCheckedChange = { newValue -> onEnableDocked(newValue) }
-        )
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-        SettingViews.SettingSwitchItem(
-            title = stringResource(R.string.motion_sensor),
-            description = stringResource(R.string.desc_motion_sensor),
-            isChecked = enableMotion ?: global.enableMotion,
-            onCheckedChange = { newValue -> onEnableMotion(newValue) }
-        )
-    }
-}
-
-// --- Interface tab ---
-@Composable
-private fun InterfaceTab(
-    global: QuickSettings,
-    useGlobal: String,
-    orientationPreference: QuickSettings.OrientationPreference?, onOrientationPreference: (QuickSettings.OrientationPreference?) -> Unit,
-    overlayMenuPosition: QuickSettings.OverlayMenuPosition?, onOverlayMenuPosition: (QuickSettings.OverlayMenuPosition?) -> Unit,
-    overlayMenuOpacity: Float?, onOverlayMenuOpacity: (Float?) -> Unit
-) {
-    SettingViews.SettingsCard(title = stringResource(R.string.settings_section_display)) {
-        SettingViews.SettingSelectionItem(
-            title = stringResource(R.string.screen_orientation),
-            description = stringResource(R.string.desc_screen_orientation),
-            selectedValue = orientationPreference,
-            options = listOf(null) + QuickSettings.OrientationPreference.entries,
-            getDisplayText = { preference ->
-                if (preference == null) "$useGlobal (${orientationPreferenceLabel(global.orientationPreference)})"
-                else orientationPreferenceLabel(preference)
-            },
-            onOptionSelected = onOrientationPreference
-        )
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-        SettingViews.SettingSelectionItem(
-            title = stringResource(R.string.overlay_menu_position),
-            description = stringResource(R.string.desc_overlay_menu_position),
-            selectedValue = overlayMenuPosition,
-            options = listOf(null) + QuickSettings.OverlayMenuPosition.entries,
-            getDisplayText = { position ->
-                if (position == null) "$useGlobal (${overlayMenuPositionLabel(global.overlayMenuPosition)})"
-                else overlayMenuPositionLabel(position)
-            },
-            onOptionSelected = onOverlayMenuPosition
-        )
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-        SettingViews.SettingSelectionItem(
-            title = stringResource(R.string.overlay_transparency),
-            description = stringResource(R.string.desc_overlay_transparency),
-            selectedValue = overlayMenuOpacity,
-            options = listOf(null, 0.25f, 0.5f, 0.75f, 1.0f),
-            getDisplayText = { opacity ->
-                if (opacity == null) "$useGlobal (${percentLabel(global.overlayMenuOpacity)})"
-                else percentLabel(opacity)
-            },
-            onOptionSelected = onOverlayMenuOpacity
-        )
-    }
-}
-
-// --- Logging tab ---
-@Composable
-private fun LoggingTab(
-    global: QuickSettings,
-    useGlobal: String,
-    enableStubLogs: Boolean?, onEnableStubLogs: (Boolean?) -> Unit,
-    enableInfoLogs: Boolean?, onEnableInfoLogs: (Boolean?) -> Unit,
-    enableWarningLogs: Boolean?, onEnableWarningLogs: (Boolean?) -> Unit,
-    enableErrorLogs: Boolean?, onEnableErrorLogs: (Boolean?) -> Unit,
-    enableGuestLogs: Boolean?, onEnableGuestLogs: (Boolean?) -> Unit,
-    enableTraceLogs: Boolean?, onEnableTraceLogs: (Boolean?) -> Unit,
-    enableFsAccessLogs: Boolean?, onEnableFsAccessLogs: (Boolean?) -> Unit,
-    enableDebugLogs: Boolean?, onEnableDebugLogs: (Boolean?) -> Unit,
-    enableGraphicsLogs: Boolean?, onEnableGraphicsLogs: (Boolean?) -> Unit,
-    fsGlobalAccessLogMode: Int?, onFsGlobalAccessLogMode: (Int?) -> Unit
-) {
-    SettingViews.SettingsCard(title = stringResource(R.string.settings_section_log_levels)) {
-        logRow(stringResource(R.string.stub_logs), stringResource(R.string.desc_stub_logs), global.enableStubLogs, enableStubLogs, onEnableStubLogs)
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-        logRow(stringResource(R.string.info_logs), stringResource(R.string.desc_info_logs), global.enableInfoLogs, enableInfoLogs, onEnableInfoLogs)
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-        logRow(stringResource(R.string.warning_logs), stringResource(R.string.desc_warning_logs), global.enableWarningLogs, enableWarningLogs, onEnableWarningLogs)
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-        logRow(stringResource(R.string.error_logs), stringResource(R.string.desc_error_logs), global.enableErrorLogs, enableErrorLogs, onEnableErrorLogs)
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-        logRow(stringResource(R.string.guest_logs), stringResource(R.string.desc_guest_logs), global.enableGuestLogs, enableGuestLogs, onEnableGuestLogs)
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-        logRow(stringResource(R.string.trace_logs), stringResource(R.string.desc_trace_logs), global.enableTraceLogs, enableTraceLogs, onEnableTraceLogs)
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-        logRow(stringResource(R.string.fs_access_logs), stringResource(R.string.desc_fs_access_logs), global.enableFsAccessLogs, enableFsAccessLogs, onEnableFsAccessLogs)
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-        logRow(stringResource(R.string.debug_logs), stringResource(R.string.desc_debug_logs), global.enableDebugLogs, enableDebugLogs, onEnableDebugLogs)
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-        logRow(stringResource(R.string.graphics_logs), stringResource(R.string.desc_graphics_logs), global.enableGraphicsLogs, enableGraphicsLogs, onEnableGraphicsLogs)
-    }
-
-    SettingViews.SettingsCard(title = stringResource(R.string.settings_section_advanced)) {
-        SettingViews.SettingSelectionItem(
-            title = stringResource(R.string.fs_global_access_log_mode),
-            description = stringResource(R.string.desc_fs_global_access_log_mode),
-            selectedValue = fsGlobalAccessLogMode,
-            options = listOf(null, 0, 1, 2, 3),
-            getDisplayText = { mode ->
-                if (mode == null) "$useGlobal (${global.fsGlobalAccessLogMode})"
-                else mode.toString()
-            },
-            onOptionSelected = onFsGlobalAccessLogMode
         )
     }
 }
 
 // One log toggle row, to keep the nine identical rows short.
 @Composable
-private fun logRow(
-    title: String,
-    description: String,
-    globalValue: Boolean,
-    value: Boolean?,
-    onValue: (Boolean?) -> Unit
-) {
-    SettingViews.SettingSwitchItem(
-        title = title,
-        description = description,
-        isChecked = value ?: globalValue,
-        onCheckedChange = { newValue -> onValue(newValue) }
-    )
-}
-
 // Value labels, matching the global settings screen.
 @Composable
 private fun resScaleLabel(scale: Float): String {
@@ -913,39 +539,8 @@ private fun regionCodeLabel(region: RegionCode): String {
 }
 
 @Composable
-private fun virtualControllerPresetLabel(preset: QuickSettings.VirtualControllerPreset): String {
-    return when (preset) {
-        QuickSettings.VirtualControllerPreset.Default -> stringResource(R.string.controller_layout_default)
-        QuickSettings.VirtualControllerPreset.Layout2 -> stringResource(R.string.controller_layout_2)
-        QuickSettings.VirtualControllerPreset.Layout3 -> stringResource(R.string.controller_layout_3)
-        QuickSettings.VirtualControllerPreset.Layout4 -> stringResource(R.string.controller_layout_4)
-        QuickSettings.VirtualControllerPreset.Layout5 -> stringResource(R.string.controller_layout_5)
-        QuickSettings.VirtualControllerPreset.Layout6 -> stringResource(R.string.controller_layout_6)
-        QuickSettings.VirtualControllerPreset.Layout7 -> stringResource(R.string.controller_layout_7)
-    }
-}
-
 @Composable
-private fun orientationPreferenceLabel(preference: QuickSettings.OrientationPreference): String {
-    return when (preference) {
-        QuickSettings.OrientationPreference.Sensor -> stringResource(R.string.orientation_sensor)
-        QuickSettings.OrientationPreference.SensorLandscape -> stringResource(R.string.orientation_sensor_landscape)
-        QuickSettings.OrientationPreference.SensorPortrait -> stringResource(R.string.orientation_sensor_portrait)
-    }
-}
-
 @Composable
-private fun overlayMenuPositionLabel(position: QuickSettings.OverlayMenuPosition): String {
-    return when (position) {
-        QuickSettings.OverlayMenuPosition.BottomMiddle -> stringResource(R.string.overlay_position_bottom_middle)
-        QuickSettings.OverlayMenuPosition.BottomLeft -> stringResource(R.string.overlay_position_bottom_left)
-        QuickSettings.OverlayMenuPosition.BottomRight -> stringResource(R.string.overlay_position_bottom_right)
-        QuickSettings.OverlayMenuPosition.TopMiddle -> stringResource(R.string.overlay_position_top_middle)
-        QuickSettings.OverlayMenuPosition.TopLeft -> stringResource(R.string.overlay_position_top_left)
-        QuickSettings.OverlayMenuPosition.TopRight -> stringResource(R.string.overlay_position_top_right)
-    }
-}
-
 // A scale factor without trailing zeros ("1x", "0.8x", "1.25x").
 private fun scaleLabel(value: Float): String {
     return "%.2f".format(value).trimEnd('0').trimEnd('.') + "x"

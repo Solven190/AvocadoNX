@@ -24,7 +24,6 @@ import org.kenjinx.android.PerformanceManager
 import org.kenjinx.android.PhysicalControllerManager
 import org.kenjinx.android.RegionCode
 import org.kenjinx.android.KenjinxNative
-import org.kenjinx.android.LogLevel
 import org.kenjinx.android.PerformanceMonitor
 import org.kenjinx.android.SystemLanguage
 import org.kenjinx.android.UiHandler
@@ -102,9 +101,8 @@ class MainViewModel(val activity: MainActivity) {
         physicalControllerManager?.disconnect()
         motionSensorManager?.setControllerId(-1)
         rendererReady = false
-        // Per-game settings end with the game; restore the global log levels.
+        // Per-game settings end with the game.
         PerGameSettingsStore.deactivate()
-        applyLogLevels(QuickSettings(activity))
     }
 
     internal fun onEmulationStarted() {
@@ -114,23 +112,8 @@ class MainViewModel(val activity: MainActivity) {
     internal fun onEmulationStopped() {
         emulationRunning = false
         emulationClosing = false
-        // Per-game settings end with the game; restore the global log levels.
+        // Per-game settings end with the game.
         PerGameSettingsStore.deactivate()
-        applyLogLevels(QuickSettings(activity))
-    }
-
-    // Apply the log levels from a settings instance to the native logger.
-    // Mirrors the startup setup in MainActivity.initialize().
-    private fun applyLogLevels(settings: QuickSettings) {
-        KenjinxNative.loggingSetEnabled(LogLevel.Info, settings.enableInfoLogs)
-        KenjinxNative.loggingSetEnabled(LogLevel.Stub, settings.enableStubLogs)
-        KenjinxNative.loggingSetEnabled(LogLevel.Warning, settings.enableWarningLogs)
-        KenjinxNative.loggingSetEnabled(LogLevel.Error, settings.enableErrorLogs)
-        KenjinxNative.loggingSetEnabled(LogLevel.AccessLog, settings.enableFsAccessLogs)
-        KenjinxNative.loggingSetEnabled(LogLevel.Guest, settings.enableGuestLogs)
-        KenjinxNative.loggingSetEnabled(LogLevel.Trace, settings.enableTraceLogs)
-        KenjinxNative.loggingSetEnabled(LogLevel.Debug, settings.enableDebugLogs)
-        KenjinxNative.loggingEnabledGraphicsLog(settings.enableGraphicsLogs)
     }
 
     private fun waitForEmulationStop(timeoutMs: Long): Boolean {
@@ -206,9 +189,6 @@ class MainViewModel(val activity: MainActivity) {
 
         // Per-game settings
         PerGameSettingsStore.applyTo(settings, activity, game.titleId)
-
-        // Log levels follow the game's overrides for this run.
-        applyLogLevels(settings)
 
         // 0=Auto, 1=SingleThread, 2=Threaded
         val backendMode = if (settings.disableThreadedRendering) 1 else 2
@@ -530,7 +510,7 @@ class MainViewModel(val activity: MainActivity) {
     fun navigateToGame() {
         navController?.navigate("game")
         activity.isGameRunning = true
-        if (QuickSettings.forGameplay(activity).enableMotion)
+        if (QuickSettings(activity).enableMotion)
             motionSensorManager?.register()
     }
 

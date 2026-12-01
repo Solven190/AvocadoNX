@@ -305,7 +305,6 @@
     <string name="overlay_transparency">Transparantie van overlay</string>
     <string name="per_game_reset">Terugzetten naar globaal</string>
     <string name="per_game_settings_desc">Instellingen alleen voor dit spel. Ongewijzigde instellingen volgen de globale instelling.</string>
-    <string name="per_game_use_global">Globaal gebruiken</string>
     <string name="performance_mode">Prestatiemodus</string>
     <string name="region">Regio</string>
     <string name="region_australia">Australië</string>
