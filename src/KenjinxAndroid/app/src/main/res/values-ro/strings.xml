@@ -280,6 +280,7 @@
     <string name="menu_manage_mods">Gestionare moduri</string>
     <string name="menu_manage_saves">Gestionare salvări</string>
     <string name="menu_manage_updates">Gestionare actualizări</string>
+    <string name="menu_per_game_settings">Setări per joc</string>
     <string name="menu_purge_shader_cache">Golire cache shader</string>
     <string name="mods_empty">Nu s-au găsit moduri pentru acest titlu.</string>
     <string name="mods_import_zip">Importare .zip</string>
@@ -302,6 +303,11 @@
     <string name="overlay_position_top_middle">sus la mijloc</string>
     <string name="overlay_position_top_right">sus dreapta</string>
     <string name="overlay_transparency">Transparența suprapunerii</string>
+    <string name="per_game_off">Oprit</string>
+    <string name="per_game_on">Pornit</string>
+    <string name="per_game_reset">Resetează la global</string>
+    <string name="per_game_settings_desc">Setări doar pentru acest joc. Setările nemodificate urmează setarea globală.</string>
+    <string name="per_game_use_global">Folosește global</string>
     <string name="performance_mode">Mod performanță</string>
     <string name="region">Regiune</string>
     <string name="region_australia">Australia</string>

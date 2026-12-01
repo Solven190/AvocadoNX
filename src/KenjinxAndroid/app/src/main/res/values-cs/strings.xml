@@ -280,6 +280,7 @@
     <string name="menu_manage_mods">Spravovat mody</string>
     <string name="menu_manage_saves">Spravovat uložení</string>
     <string name="menu_manage_updates">Spravovat aktualizace</string>
+    <string name="menu_per_game_settings">Nastavení pro hru</string>
     <string name="menu_purge_shader_cache">Vymazat mezipaměť shaderů</string>
     <string name="mods_empty">Pro tento titul nebyly nalezeny žádné mody.</string>
     <string name="mods_import_zip">Importovat .zip</string>
@@ -302,6 +303,11 @@
     <string name="overlay_position_top_middle">nahoře uprostřed</string>
     <string name="overlay_position_top_right">nahoře vpravo</string>
     <string name="overlay_transparency">Průhlednost překryvu</string>
+    <string name="per_game_off">Vypnuto</string>
+    <string name="per_game_on">Zapnuto</string>
+    <string name="per_game_reset">Obnovit globální</string>
+    <string name="per_game_settings_desc">Nastavení pouze pro tuto hru. Nezměněná nastavení se řídí globálním nastavením.</string>
+    <string name="per_game_use_global">Použít globální</string>
     <string name="performance_mode">Režim výkonu</string>
     <string name="region">Region</string>
     <string name="region_australia">Austrálie</string>

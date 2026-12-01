@@ -280,6 +280,7 @@
     <string name="menu_manage_mods">إدارة التعديلات</string>
     <string name="menu_manage_saves">إدارة الحفظ</string>
     <string name="menu_manage_updates">إدارة التحديثات</string>
+    <string name="menu_per_game_settings">إعدادات اللعبة</string>
     <string name="menu_purge_shader_cache">مسح ذاكرة الشيدر المؤقتة</string>
     <string name="mods_empty">لا توجد تعديلات لهذه اللعبة.</string>
     <string name="mods_import_zip">استيراد ‎.zip</string>
@@ -302,6 +303,11 @@
     <string name="overlay_position_top_middle">أعلى المنتصف</string>
     <string name="overlay_position_top_right">أعلى اليمين</string>
     <string name="overlay_transparency">شفافية الترسية</string>
+    <string name="per_game_off">متوقف</string>
+    <string name="per_game_on">مفعّل</string>
+    <string name="per_game_reset">إعادة إلى العام</string>
+    <string name="per_game_settings_desc">إعدادات خاصة بهذه اللعبة فقط. الإعدادات التي لم تتغير تتبع الإعداد العام.</string>
+    <string name="per_game_use_global">استخدام العام</string>
     <string name="performance_mode">وضع الأداء</string>
     <string name="region">المنطقة</string>
     <string name="region_australia">أستراليا</string>

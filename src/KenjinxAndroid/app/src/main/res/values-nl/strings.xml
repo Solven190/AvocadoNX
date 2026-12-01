@@ -280,6 +280,7 @@
     <string name="menu_manage_mods">Mods beheren</string>
     <string name="menu_manage_saves">Saves beheren</string>
     <string name="menu_manage_updates">Updates beheren</string>
+    <string name="menu_per_game_settings">Instellingen per spel</string>
     <string name="menu_purge_shader_cache">Shadercache wissen</string>
     <string name="mods_empty">Geen mods gevonden voor deze titel.</string>
     <string name="mods_import_zip">.zip importeren</string>
@@ -302,6 +303,11 @@
     <string name="overlay_position_top_middle">boven in het midden</string>
     <string name="overlay_position_top_right">boven rechts</string>
     <string name="overlay_transparency">Transparantie van overlay</string>
+    <string name="per_game_off">Uit</string>
+    <string name="per_game_on">Aan</string>
+    <string name="per_game_reset">Terugzetten naar globaal</string>
+    <string name="per_game_settings_desc">Instellingen alleen voor dit spel. Ongewijzigde instellingen volgen de globale instelling.</string>
+    <string name="per_game_use_global">Globaal gebruiken</string>
     <string name="performance_mode">Prestatiemodus</string>
     <string name="region">Regio</string>
     <string name="region_australia">Australië</string>

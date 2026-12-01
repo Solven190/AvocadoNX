@@ -280,6 +280,7 @@
     <string name="menu_manage_mods">Kelola Mod</string>
     <string name="menu_manage_saves">Kelola Save</string>
     <string name="menu_manage_updates">Kelola Update</string>
+    <string name="menu_per_game_settings">Pengaturan per game</string>
     <string name="menu_purge_shader_cache">Hapus Cache Shader</string>
     <string name="mods_empty">Tidak ada mod untuk judul ini.</string>
     <string name="mods_import_zip">Impor .zip</string>
@@ -302,6 +303,11 @@
     <string name="overlay_position_top_middle">atas tengah</string>
     <string name="overlay_position_top_right">atas kanan</string>
     <string name="overlay_transparency">Transparansi overlay</string>
+    <string name="per_game_off">Nonaktif</string>
+    <string name="per_game_on">Aktif</string>
+    <string name="per_game_reset">Atur ulang ke global</string>
+    <string name="per_game_settings_desc">Pengaturan hanya untuk game ini. Pengaturan yang tidak diubah mengikuti pengaturan global.</string>
+    <string name="per_game_use_global">Gunakan global</string>
     <string name="performance_mode">Mode Performa</string>
     <string name="region">Wilayah</string>
     <string name="region_australia">Australia</string>

@@ -280,6 +280,7 @@
     <string name="menu_manage_mods">مدیریت مادها</string>
     <string name="menu_manage_saves">مدیریت ذخیره‌ها</string>
     <string name="menu_manage_updates">مدیریت به‌روزرسانی‌ها</string>
+    <string name="menu_per_game_settings">تنظیمات هر بازی</string>
     <string name="menu_purge_shader_cache">پاک کردن حافظه پنهان شیدر</string>
     <string name="mods_empty">برای این عنوان مادی یافت نشد.</string>
     <string name="mods_import_zip">وارد کردن .zip</string>
@@ -302,6 +303,11 @@
     <string name="overlay_position_top_middle">بالا وسط</string>
     <string name="overlay_position_top_right">بالا راست</string>
     <string name="overlay_transparency">شفافیت همپوشانی</string>
+    <string name="per_game_off">خاموش</string>
+    <string name="per_game_on">روشن</string>
+    <string name="per_game_reset">بازنشانی به سراسری</string>
+    <string name="per_game_settings_desc">تنظیمات فقط برای این بازی. تنظیمات تغییرنیافته از تنظیم سراسری پیروی می‌کنند.</string>
+    <string name="per_game_use_global">استفاده از سراسری</string>
     <string name="performance_mode">حالت عملکرد</string>
     <string name="region">منطقه</string>
     <string name="region_australia">استرالیا</string>

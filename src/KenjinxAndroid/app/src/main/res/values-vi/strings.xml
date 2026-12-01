@@ -280,6 +280,7 @@
     <string name="menu_manage_mods">Quản lý mod</string>
     <string name="menu_manage_saves">Quản lý bản lưu</string>
     <string name="menu_manage_updates">Quản lý bản cập nhật</string>
+    <string name="menu_per_game_settings">Cài đặt cho từng game</string>
     <string name="menu_purge_shader_cache">Xóa bộ nhớ đệm shader</string>
     <string name="mods_empty">Không tìm thấy mod nào cho tiêu đề này.</string>
     <string name="mods_import_zip">Nhập .zip</string>
@@ -302,6 +303,11 @@
     <string name="overlay_position_top_middle">trên giữa</string>
     <string name="overlay_position_top_right">trên phải</string>
     <string name="overlay_transparency">Độ trong suốt của lớp phủ</string>
+    <string name="per_game_off">Tắt</string>
+    <string name="per_game_on">Bật</string>
+    <string name="per_game_reset">Đặt lại về chung</string>
+    <string name="per_game_settings_desc">Cài đặt chỉ cho game này. Các cài đặt không thay đổi sẽ theo cài đặt chung.</string>
+    <string name="per_game_use_global">Dùng chung</string>
     <string name="performance_mode">Chế độ hiệu năng</string>
     <string name="region">Khu vực</string>
     <string name="region_australia">Úc</string>

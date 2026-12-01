@@ -280,6 +280,7 @@
     <string name="menu_manage_mods">मॉड्स प्रबंधित करें</string>
     <string name="menu_manage_saves">सेव प्रबंधित करें</string>
     <string name="menu_manage_updates">अपडेट प्रबंधित करें</string>
+    <string name="menu_per_game_settings">प्रति-गेम सेटिंग्स</string>
     <string name="menu_purge_shader_cache">शेडर कैश हटाएँ</string>
     <string name="mods_empty">इस शीर्षक के लिए कोई मॉड नहीं मिला।</string>
     <string name="mods_import_zip">.zip आयात करें</string>
@@ -302,6 +303,11 @@
     <string name="overlay_position_top_middle">ऊपर मध्य</string>
     <string name="overlay_position_top_right">ऊपर दायाँ</string>
     <string name="overlay_transparency">ओवरले पारदर्शिता</string>
+    <string name="per_game_off">बंद</string>
+    <string name="per_game_on">चालू</string>
+    <string name="per_game_reset">वैश्विक पर रीसेट करें</string>
+    <string name="per_game_settings_desc">केवल इस गेम के लिए सेटिंग्स। अपरिवर्तित सेटिंग्स वैश्विक सेटिंग का पालन करती हैं।</string>
+    <string name="per_game_use_global">वैश्विक उपयोग करें</string>
     <string name="performance_mode">परफ़ॉर्मेंस मोड</string>
     <string name="region">क्षेत्र</string>
     <string name="region_australia">ऑस्ट्रेलिया</string>

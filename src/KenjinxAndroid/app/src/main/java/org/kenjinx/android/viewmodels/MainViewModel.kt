@@ -181,6 +181,9 @@ class MainViewModel(val activity: MainActivity) {
             settings.overrideSettings(forceNceAndPptc)
         }
 
+        // Per-game settings
+        PerGameSettingsStore.applyTo(settings, activity, game.titleId)
+
         // 0=Auto, 1=SingleThread, 2=Threaded
         val backendMode = if (settings.disableThreadedRendering) 1 else 2
 

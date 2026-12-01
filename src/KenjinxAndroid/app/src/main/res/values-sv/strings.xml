@@ -280,6 +280,7 @@
     <string name="menu_manage_mods">Hantera moddar</string>
     <string name="menu_manage_saves">Hantera sparfiler</string>
     <string name="menu_manage_updates">Hantera uppdateringar</string>
+    <string name="menu_per_game_settings">Inställningar per spel</string>
     <string name="menu_purge_shader_cache">Rensa shadercache</string>
     <string name="mods_empty">Inga moddar hittades för denna titel.</string>
     <string name="mods_import_zip">Importera .zip</string>
@@ -302,6 +303,11 @@
     <string name="overlay_position_top_middle">överst i mitten</string>
     <string name="overlay_position_top_right">överst till höger</string>
     <string name="overlay_transparency">Transparens för överlägg</string>
+    <string name="per_game_off">Av</string>
+    <string name="per_game_on">På</string>
+    <string name="per_game_reset">Återställ till global</string>
+    <string name="per_game_settings_desc">Inställningar endast för det här spelet. Oändrade inställningar följer den globala inställningen.</string>
+    <string name="per_game_use_global">Använd global</string>
     <string name="performance_mode">Prestaläge</string>
     <string name="region">Region</string>
     <string name="region_australia">Australien</string>

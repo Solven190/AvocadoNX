@@ -68,6 +68,7 @@ import androidx.compose.material.icons.outlined.VideogameAsset
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -443,6 +444,9 @@ class HomeViews {
             val openCheatsDialog = remember { mutableStateOf(false) }
             val cheatsForSelected = remember { mutableStateOf(listOf<CheatItem>()) }
             val enabledCheatKeys = remember { mutableStateOf(mutableSetOf<String>()) }
+
+            // Per-game settings UI state
+            val openPerGameSettingsDialog = remember { mutableStateOf(false) }
 
             // Mods UI state
             val openModsDialog = remember { mutableStateOf(false) }
@@ -1029,6 +1033,20 @@ class HomeViews {
                                             dismissAppActions()
                                             openSavesDialog.value = true
                                         }
+                                    ),
+                                    GameMenuAction(
+                                        label = stringResource(R.string.menu_per_game_settings),
+                                        icon = Icons.Filled.Settings,
+                                        onClick = {
+                                            dismissAppActions()
+                                            val gm = viewModel.mainViewModel?.selected
+                                            val act = viewModel.activity
+                                            if (gm != null && !gm.titleId.isNullOrEmpty() && act != null) {
+                                                openPerGameSettingsDialog.value = true
+                                            } else {
+                                                showError.value = act?.getString(R.string.home_no_title_selected) ?: ""
+                                            }
+                                        }
                                     )
                                 ),
                                 listOf(
@@ -1178,6 +1196,21 @@ class HomeViews {
                                 }
                             }
                         }
+                    }
+                }
+
+                // --- Per-game settings Dialog ---
+                if (openPerGameSettingsDialog.value) {
+                    val gm = viewModel.mainViewModel?.selected
+                    val act = viewModel.activity
+                    val titleId = gm?.titleId
+                    if (!titleId.isNullOrEmpty() && act != null) {
+                        PerGameSettingsDialog(
+                            titleId = titleId,
+                            gameTitle = gm.titleName,
+                            activity = act,
+                            onDismiss = { openPerGameSettingsDialog.value = false }
+                        )
                     }
                 }
 

@@ -280,6 +280,7 @@
     <string name="menu_manage_mods">Manage Mods</string>
     <string name="menu_manage_saves">Manage Saves</string>
     <string name="menu_manage_updates">Manage Updates</string>
+    <string name="menu_per_game_settings">Per-game settings</string>
     <string name="menu_purge_shader_cache">Purge Shader Cache</string>
     <string name="mods_empty">No mods found for this title.</string>
     <string name="mods_import_zip">Import .zip</string>
@@ -302,6 +303,11 @@
     <string name="overlay_position_top_middle">top middle</string>
     <string name="overlay_position_top_right">top right</string>
     <string name="overlay_transparency">Overlay transparency</string>
+    <string name="per_game_off">Off</string>
+    <string name="per_game_on">On</string>
+    <string name="per_game_reset">Reset to global</string>
+    <string name="per_game_settings_desc">Settings for this game only. Unchanged settings follow the global setting.</string>
+    <string name="per_game_use_global">Use global</string>
     <string name="performance_mode">Performance Mode</string>
     <string name="region">Region</string>
     <string name="region_australia">Australia</string>
