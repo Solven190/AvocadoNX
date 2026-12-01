@@ -5,7 +5,10 @@ plugins {
 
 android {
     namespace = 'org.kenjinx.android'
-    compileSdk 37
+    compileSdk {
+        release = 37
+        minorApiLevel = 2
+    }
 
     defaultConfig {
         applicationId "org.kenjinx.android"
