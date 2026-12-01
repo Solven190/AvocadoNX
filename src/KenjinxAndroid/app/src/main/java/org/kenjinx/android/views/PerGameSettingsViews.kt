@@ -445,8 +445,6 @@ private fun CpuTab(
     }
 }
 
-// One log toggle row, to keep the nine identical rows short.
-@Composable
 // Value labels, matching the global settings screen.
 @Composable
 private fun resScaleLabel(scale: Float): String {
@@ -538,8 +536,6 @@ private fun regionCodeLabel(region: RegionCode): String {
     }
 }
 
-@Composable
-@Composable
 @Composable
 // A scale factor without trailing zeros ("1x", "0.8x", "1.25x").
 private fun scaleLabel(value: Float): String {
