@@ -26,8 +26,6 @@ import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -52,6 +50,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.kenjinx.android.R
+import org.kenjinx.android.ui.theme.GlassSurface
 
 // Display name for an element id ("dPadUp" -> "D-Pad Up")
 fun meloDisplayName(id: String): String {
@@ -268,11 +267,9 @@ fun MeloLayoutEditor(
                     .padding(12.dp)
             ) {
                 // Toolbar
-                Card(
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.75f)
-                    ),
-                    shape = androidx.compose.foundation.shape.RoundedCornerShape(24.dp)
+                GlassSurface(
+                    shape = androidx.compose.foundation.shape.RoundedCornerShape(24.dp),
+                    isPopup = true
                 ) {
                     Row(
                         Modifier
@@ -311,14 +308,12 @@ fun MeloLayoutEditor(
                 ) {
                     if (isLandscape) Spacer(Modifier.weight(1f))
                     // Inspector
-                    Card(
+                    GlassSurface(
                         modifier = Modifier
                             .widthIn(max = 320.dp)
                             .heightIn(max = inspectorMaxHeight),
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.75f)
-                        ),
-                        shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp)
+                        shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
+                        isPopup = true
                     ) {
                         Column(
                             Modifier.padding(16.dp),
@@ -496,11 +491,9 @@ fun MeloLayoutEditor(
 
                     // Game badge
                     if (gameId != null) {
-                        Card(
-                            colors = CardDefaults.cardColors(
-                                containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.75f)
-                            ),
-                            shape = androidx.compose.foundation.shape.RoundedCornerShape(24.dp)
+                        GlassSurface(
+                            shape = androidx.compose.foundation.shape.RoundedCornerShape(24.dp),
+                            isPopup = true
                         ) {
                             Text(
                                 gameName ?: gameId,

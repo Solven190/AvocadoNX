@@ -15,83 +15,102 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
+// Glass panel colors
 @Immutable
 data class GlassColors(
     val fillTop: Color,
     val fillBottom: Color,
+    val raisedTop: Color,
+    val raisedBottom: Color,
     val borderTop: Color,
     val borderBottom: Color,
+    val hairlineTop: Color,
+    val hairlineBottom: Color,
+    val sheenTop: Color,
+    val popupTop: Color,
+    val popupBottom: Color,
     val shadow: Color,
 )
 
 object GlassDefaults {
     val Shape: Shape = RoundedCornerShape(16.dp)
     val BorderWidth: Dp = 1.dp
+    // Sheen fades out by this fraction of the panel height
+    const val SheenReach: Float = 0.6f
+    // Top edge light thickness
+    val HairlineWidth: Dp = 1.dp
 }
 
 fun glassColorsOf(scheme: ColorScheme, isDark: Boolean): GlassColors =
     if (isDark) {
         GlassColors(
-            fillTop = Color.White.copy(alpha = 0.14f),
-            fillBottom = Color.White.copy(alpha = 0.04f),
-            borderTop = Color.White.copy(alpha = 0.40f),
-            borderBottom = Color.White.copy(alpha = 0.05f),
+            fillTop = Color.White.copy(alpha = 0.085f),
+            fillBottom = Color.White.copy(alpha = 0.06f),
+            raisedTop = Color.White.copy(alpha = 0.12f),
+            raisedBottom = Color.White.copy(alpha = 0.10f),
+            borderTop = Color.White.copy(alpha = 0.13f),
+            borderBottom = Color.White.copy(alpha = 0.08f),
+            hairlineTop = Color.White.copy(alpha = 0.26f),
+            hairlineBottom = Color.White.copy(alpha = 0.08f),
+            sheenTop = Color.White.copy(alpha = 0.05f),
+            popupTop = lerp(scheme.surface, Color.White, 0.10f),
+            popupBottom = scheme.surface,
             shadow = Color.Black.copy(alpha = 0.60f),
         )
     } else {
         GlassColors(
-            fillTop = Color.White.copy(alpha = 0.65f),
-            fillBottom = Color.White.copy(alpha = 0.35f),
-            borderTop = Color.White.copy(alpha = 0.90f),
-            borderBottom = scheme.onSurface.copy(alpha = 0.10f),
+            fillTop = Color.White.copy(alpha = 0.45f),
+            fillBottom = Color.White.copy(alpha = 0.38f),
+            raisedTop = Color.White.copy(alpha = 0.60f),
+            raisedBottom = Color.White.copy(alpha = 0.50f),
+            borderTop = Color.Black.copy(alpha = 0.12f),
+            borderBottom = Color.Black.copy(alpha = 0.08f),
+            hairlineTop = Color.White.copy(alpha = 0.90f),
+            hairlineBottom = Color.White.copy(alpha = 0.60f),
+            sheenTop = Color.White.copy(alpha = 0.20f),
+            popupTop = Color.White,
+            popupBottom = scheme.surface,
             shadow = Color.Black.copy(alpha = 0.15f),
         )
     }
 
 val LocalGlassColors = staticCompositionLocalOf { glassColorsOf(darkColorScheme(), isDark = true) }
 
+// Glass panel
 @Composable
 fun Modifier.glassPanel(
     shape: Shape = GlassDefaults.Shape,
     elevation: Dp = 0.dp,
-    isPopup: Boolean = false
+    isPopup: Boolean = false,
+    raised: Boolean = false
 ): Modifier {
     val glass = LocalGlassColors.current
-    val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
-    
-    val fillColors = if (isPopup) {
-        if (isDark) {
-            listOf(
-                lerp(MaterialTheme.colorScheme.surface, Color.White, 0.10f).copy(alpha = 0.95f),
-                MaterialTheme.colorScheme.surface.copy(alpha = 0.90f)
-            )
-        } else {
-            listOf(
-                Color.White.copy(alpha = 0.95f),
-                MaterialTheme.colorScheme.surface.copy(alpha = 0.90f)
-            )
-        }
-    } else {
-        listOf(glass.fillTop, glass.fillBottom)
+
+    // Panel fill
+    val fillColors = when {
+        isPopup -> listOf(glass.popupTop, glass.popupBottom)
+        raised -> listOf(glass.raisedTop, glass.raisedBottom)
+        else -> listOf(glass.fillTop, glass.fillBottom)
     }
 
     return this
         .then(
             if (elevation > 0.dp || isPopup) {
                 Modifier.shadow(
-                    elevation = if (elevation > 0.dp) elevation else 16.dp, 
-                    shape = shape, 
-                    clip = false, 
-                    ambientColor = glass.shadow, 
+                    elevation = if (elevation > 0.dp) elevation else 16.dp,
+                    shape = shape,
+                    clip = false,
+                    ambientColor = glass.shadow,
                     spotColor = glass.shadow
                 )
             } else {
@@ -100,6 +119,30 @@ fun Modifier.glassPanel(
         )
         .clip(shape)
         .background(Brush.verticalGradient(fillColors))
+        .drawWithCache {
+            // Sheen, fading out by 60% of the panel height
+            val sheenBrush = Brush.verticalGradient(
+                colors = listOf(glass.sheenTop, Color.Transparent),
+                startY = 0f,
+                endY = size.height * GlassDefaults.SheenReach
+            )
+            // Top edge light
+            val hairlineBrush = Brush.verticalGradient(
+                colors = listOf(glass.hairlineTop, glass.hairlineBottom),
+                startY = 0f,
+                endY = GlassDefaults.HairlineWidth.toPx()
+            )
+            onDrawBehind {
+                drawRect(
+                    brush = sheenBrush,
+                    size = Size(size.width, size.height * GlassDefaults.SheenReach)
+                )
+                drawRect(
+                    brush = hairlineBrush,
+                    size = Size(size.width, GlassDefaults.HairlineWidth.toPx())
+                )
+            }
+        }
         .border(
             GlassDefaults.BorderWidth,
             Brush.verticalGradient(listOf(glass.borderTop, glass.borderBottom)),
@@ -107,14 +150,17 @@ fun Modifier.glassPanel(
         )
 }
 
+// Glass surface
 @Composable
 fun GlassSurface(
     modifier: Modifier = Modifier,
     shape: Shape = GlassDefaults.Shape,
     elevation: Dp = 0.dp,
+    isPopup: Boolean = false,
+    raised: Boolean = false,
     content: @Composable BoxScope.() -> Unit,
 ) {
     CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
-        Box(modifier = modifier.glassPanel(shape, elevation), content = content)
+        Box(modifier = modifier.glassPanel(shape, elevation, isPopup, raised), content = content)
     }
 }

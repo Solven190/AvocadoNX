@@ -10,7 +10,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -68,6 +67,7 @@ import org.kenjinx.android.KenjinxNative
 import org.kenjinx.android.viewmodels.MainViewModel
 import org.kenjinx.android.viewmodels.QuickSettings
 import org.kenjinx.android.viewmodels.VSyncMode
+import org.kenjinx.android.ui.theme.glassPanel
 import org.kenjinx.android.widgets.SimpleAlertDialog
 import java.util.Locale
 import kotlin.math.roundToInt
@@ -242,13 +242,13 @@ class GameViews {
                     }
 
                     // --- Top-right button: opens the game menu drawer
-                    Surface(
+                    Box(
                         modifier = Modifier
                             .align(Alignment.TopEnd)
                             .padding(8.dp)
-                            .size(48.dp),
-                        shape = CircleShape,
-                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.6f)
+                            .size(48.dp)
+                            .glassPanel(shape = CircleShape, isPopup = true),
+                        contentAlignment = Alignment.Center
                     ) {
                         IconButton(onClick = { menuOpen = true }) {
                             Icon(
@@ -443,11 +443,14 @@ class GameViews {
                 modifier = Modifier.fillMaxSize(),
                 contentAlignment = alignment
             ) {
-                Surface(
-                    modifier = Modifier.padding(6.dp),
-                    shape = RoundedCornerShape(10.dp),
-                    color = if (showBackground) MaterialTheme.colorScheme.surface.copy(alpha = 0.85f) else Color.Transparent,
-                    border = if (showBackground) BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)) else null
+                Box(
+                    modifier = Modifier.padding(6.dp).then(
+                        if (showBackground) Modifier.glassPanel(
+                            shape = RoundedCornerShape(10.dp),
+                            isPopup = true
+                        ) else Modifier
+                    ),
+                    contentAlignment = Alignment.Center
                 ) {
                     if (layout == QuickSettings.PerfOverlayLayout.Horizontal) {
                         Row(

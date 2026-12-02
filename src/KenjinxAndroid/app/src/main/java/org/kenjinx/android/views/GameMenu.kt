@@ -60,6 +60,7 @@ import androidx.core.net.toUri
 import org.kenjinx.android.Icons as KenjinxIcons
 import org.kenjinx.android.KenjinxNative
 import org.kenjinx.android.R
+import org.kenjinx.android.ui.theme.GlassSurface
 import org.kenjinx.android.viewmodels.MainViewModel
 import org.kenjinx.android.viewmodels.PerGameSettingsStore
 import org.kenjinx.android.viewmodels.QuickSettings
@@ -100,13 +101,12 @@ class GameMenu {
                 horizontalArrangement = Arrangement.End,
                 verticalAlignment = Alignment.Top
             ) {
-                Surface(
+                GlassSurface(
                     modifier = Modifier
                         .fillMaxHeight()
                         .widthIn(min = 300.dp, max = 420.dp),
                     shape = RoundedCornerShape(28.dp),
-                    color = MaterialTheme.colorScheme.surface,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.48f))
+                    isPopup = true
                 ) {
                     Column(
                         modifier = Modifier
@@ -115,10 +115,9 @@ class GameMenu {
                             .padding(horizontal = 16.dp, vertical = 12.dp)
                     ) {
                         // Game header
-                        Surface(
+                        GlassSurface(
                             shape = RoundedCornerShape(22.dp),
-                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.30f),
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f))
+                            raised = true
                         ) {
                             Text(
                                 text = if (gameTitle.isBlank()) stringResource(R.string.game_menu_title) else gameTitle,
@@ -235,13 +234,12 @@ class GameMenu {
                     }
                 }
                 Spacer(modifier = Modifier.width(12.dp))
-                Surface(
+                GlassSurface(
                     modifier = Modifier
                         .fillMaxHeight()
                         .width(74.dp),
                     shape = RoundedCornerShape(24.dp),
-                    color = MaterialTheme.colorScheme.surface,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.48f))
+                    isPopup = true
                 ) {
                     Column(
                         modifier = Modifier
@@ -346,9 +344,9 @@ class GameMenu {
             label: String? = null,
             content: @Composable ColumnScope.() -> Unit
         ) {
-            Surface(
+            GlassSurface(
                 shape = RoundedCornerShape(16.dp),
-                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)
+                raised = true
             ) {
                 Column(
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
@@ -617,10 +615,9 @@ class GameMenu {
             }
             if (showDialog) {
                 Dialog(onDismissRequest = { showDialog = false }) {
-                    Surface(
+                    GlassSurface(
                         shape = RoundedCornerShape(24.dp),
-                        color = MaterialTheme.colorScheme.surface,
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.48f))
+                        isPopup = true
                     ) {
                         Column(
                             modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp)
