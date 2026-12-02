@@ -34,6 +34,8 @@
     <string name="anisotropic_filtering">Pemfilteran Anisotropik</string>
     <string name="app_name">Kenji-NX</string>
     <string name="app_name_optimized">Kenji-NX Optimized</string>
+    <string name="aspect_ratio">Rasio aspek</string>
+    <string name="aspect_ratio_stretch">Regangkan ke jendela</string>
     <string name="available_users">Pengguna Tersedia</string>
     <string name="cheat_import_select_txt">Silakan pilih file .txt</string>
     <string name="cheats_empty">Tidak ada cheat untuk judul ini.</string>
@@ -101,6 +103,7 @@
     <string name="desc_add_game_folder">Pilih folder untuk memindai game.</string>
     <string name="desc_anisotropic_filtering">Meningkatkan kualitas tekstur pada sudut miring.</string>
     <string name="desc_app_theme">Pilih palet warna kustom.</string>
+    <string name="desc_aspect_ratio">Pilih cara gambar game menyesuaikan tampilan.</string>
     <string name="desc_controller_layout">Pilih tata letak overlay yang telah ditentukan.</string>
     <string name="desc_controller_scale">Sesuaikan ukuran tombol virtual.</string>
     <string name="desc_controller_stick_sensitivity">Sesuaikan responsivitas stik analog.</string>
@@ -138,7 +141,6 @@
     <string name="desc_select_updates_dlc_folder">Pilih folder untuk pembaruan dan DLC.</string>
     <string name="desc_send_logs">Kirim file log saat ini untuk analisis.</string>
     <string name="desc_shader_cache">Menyimpan shader yang dikompilasi untuk mengurangi gangguan saat bermain.</string>
-    <string name="desc_stretch_to_fullscreen">Memaksa gambar memenuhi seluruh layar, mengabaikan rasio aspek.</string>
     <string name="desc_stub_logs">Mencatat panggilan ke fungsi yang belum diimplementasikan.</string>
     <string name="desc_system_language">Bahasa yang digunakan oleh sistem yang diemulasikan.</string>
     <string name="desc_texture_recompression">Mengompresi ulang tekstur untuk menghemat memori dengan sedikit overhead CPU.</string>
@@ -361,7 +363,6 @@
     <string name="shortcut_next_icon">Berikutnya (Ikon)</string>
     <string name="shortcut_select_icon">Pilih ikon</string>
     <string name="shortcut_use_app_icon">Gunakan ikon aplikasi</string>
-    <string name="stretch_to_fullscreen">Regangkan ke Layar Penuh</string>
     <string name="stub_logs">Log Stub</string>
     <string name="system_firmware">Firmware Sistem</string>
     <string name="system_language">Bahasa Sistem</string>

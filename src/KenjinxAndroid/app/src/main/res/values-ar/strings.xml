@@ -34,6 +34,8 @@
     <string name="anisotropic_filtering">الترشيح متباين الخواص</string>
     <string name="app_name">Kenji-NX</string>
     <string name="app_name_optimized">Kenji-NX Optimized</string>
+    <string name="aspect_ratio">نسبة العرض إلى الارتفاع</string>
+    <string name="aspect_ratio_stretch">تمديد لملء النافذة</string>
     <string name="available_users">المستخدمون المتاحون</string>
     <string name="cheat_import_select_txt">اختر ملف .txt</string>
     <string name="cheats_empty">لا توجد شفرات لهذه اللعبة.</string>
@@ -101,6 +103,7 @@
     <string name="desc_add_game_folder">اختر مجلدًا لفحص الألعاب فيه.</string>
     <string name="desc_anisotropic_filtering">يحسّن جودة القوام عند الزوايا المائلة.</string>
     <string name="desc_app_theme">اختر لوحة ألوان مخصصة.</string>
+    <string name="desc_aspect_ratio">اختر كيفية ملاءمة صورة اللعبة للشاشة.</string>
     <string name="desc_controller_layout">اختر تخطيطًا جاهزًا للأزرار.</string>
     <string name="desc_controller_scale">اضبط حجم الأزرار الافتراضية.</string>
     <string name="desc_controller_stick_sensitivity">اضبط استجابة عصا التحكم التناظرية.</string>
@@ -138,7 +141,6 @@
     <string name="desc_select_updates_dlc_folder">اختر مجلدًا للتحديثات ومحتوى DLC.</string>
     <string name="desc_send_logs">إرسال ملف السجل الحالي للتحليل.</string>
     <string name="desc_shader_cache">تخزين الشيدرات المترجمة مؤقتًا لتقليل التقطيع أثناء اللعب.</string>
-    <string name="desc_stretch_to_fullscreen">يجبر الصورة على ملء الشاشة بالكامل متجاهلًا نسبة الأبعاد.</string>
     <string name="desc_stub_logs">تسجيل استدعاءات الدوال غير المُنفذة.</string>
     <string name="desc_system_language">لغة النظام المُحاكى.</string>
     <string name="desc_texture_recompression">إعادة ضغط القوام لتوفير الذاكرة على حساب بعض استهلاك المعالج.</string>
@@ -361,7 +363,6 @@
     <string name="shortcut_next_icon">التالي (الأيقونة)</string>
     <string name="shortcut_select_icon">اختيار أيقونة</string>
     <string name="shortcut_use_app_icon">استخدام أيقونة التطبيق</string>
-    <string name="stretch_to_fullscreen">التمدد لملء الشاشة</string>
     <string name="stub_logs">سجلات الدوال غير المُنفذة</string>
     <string name="system_firmware">فيرموير النظام</string>
     <string name="system_language">لغة النظام</string>

@@ -100,13 +100,12 @@ class GameViews {
             val isLarge = (cfg.smallestScreenWidthDp >= 600) || (cfg.screenWidthDp >= 900)
 
             // Setting from the preferences (read at game start)
-            val stretch = QuickSettings.forGameplay(mainViewModel.activity).stretchToFullscreen
+            val aspectRatio = QuickSettings.forGameplay(mainViewModel.activity).aspectRatio
 
-            // Standard aspect ratio (Switch 16:9). If you want to read the aspect ratio dynamically from the renderer later,
-            // you can update gameAspect here at runtime.
-            val gameAspect = 16f / 9f
+            // Game aspect ratio from the setting; Stretch fills the screen.
+            val gameAspect = aspectRatio.ratio
 
-            if (stretch) {
+            if (aspectRatio == QuickSettings.AspectRatio.Stretch) {
                 // Stretch to full screen (no letterboxing), anchored at the top
                 Box(
                     modifier = Modifier.fillMaxSize(),

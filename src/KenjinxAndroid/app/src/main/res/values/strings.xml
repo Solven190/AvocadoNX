@@ -34,6 +34,8 @@
     <string name="anisotropic_filtering">Anisotropic Filtering</string>
     <string name="app_name">Kenji-NX</string>
     <string name="app_name_optimized">Kenji-NX Optimized</string>
+    <string name="aspect_ratio">Aspect ratio</string>
+    <string name="aspect_ratio_stretch">Stretch to window</string>
     <string name="available_users">Available Users</string>
     <string name="cheat_import_select_txt">Please select a .txt file</string>
     <string name="cheats_empty">No cheats found for this title.</string>
@@ -101,6 +103,7 @@
     <string name="desc_add_game_folder">Select a folder to scan for games.</string>
     <string name="desc_anisotropic_filtering">Enhances texture quality at oblique angles.</string>
     <string name="desc_app_theme">Choose a custom color palette.</string>
+    <string name="desc_aspect_ratio">Choose how the game image fits the display.</string>
     <string name="desc_controller_layout">Select a predefined overlay layout.</string>
     <string name="desc_controller_scale">Adjust the size of the virtual buttons.</string>
     <string name="desc_controller_stick_sensitivity">Adjust the responsiveness of the analog sticks.</string>
@@ -138,7 +141,6 @@
     <string name="desc_select_updates_dlc_folder">Select a folder for updates and DLC.</string>
     <string name="desc_send_logs">Send the current log file for analysis.</string>
     <string name="desc_shader_cache">Caches compiled shaders to reduce stuttering during gameplay.</string>
-    <string name="desc_stretch_to_fullscreen">Forces the image to fill the entire display, ignoring aspect ratio.</string>
     <string name="desc_stub_logs">Log calls to unimplemented functions.</string>
     <string name="desc_system_language">Language used by the emulated system.</string>
     <string name="desc_texture_recompression">Recompresses textures to save memory at the cost of some CPU overhead.</string>
@@ -361,7 +363,6 @@
     <string name="shortcut_next_icon">Next (Icon)</string>
     <string name="shortcut_select_icon">Select icon</string>
     <string name="shortcut_use_app_icon">Use app icon</string>
-    <string name="stretch_to_fullscreen">Stretch to Fullscreen</string>
     <string name="stub_logs">Stub Logs</string>
     <string name="system_firmware">System Firmware</string>
     <string name="system_language">System Language</string>

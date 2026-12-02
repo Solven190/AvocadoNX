@@ -33,6 +33,16 @@ class QuickSettings(val activity: Activity) {
         Vertical, Horizontal
     }
 
+    // --- Aspect Ratio
+    enum class AspectRatio(val ratio: Float) {
+        Ratio16x9(16f / 9f),
+        Ratio4x3(4f / 3f),
+        Ratio21x9(21f / 9f),
+        Ratio16x10(16f / 10f),
+        // Unused; the game fills the screen instead of keeping a ratio.
+        Stretch(0f)
+    }
+
     // --- Virtual Controller Preset
     enum class VirtualControllerPreset {
         Default, Layout2, Layout3, Layout4, Layout5, Layout6, Layout7
@@ -81,7 +91,7 @@ class QuickSettings(val activity: Activity) {
     var enableShaderCache: Boolean
     var enableTextureRecompression: Boolean
     var enableMacroHLE: Boolean
-    var stretchToFullscreen: Boolean
+    var aspectRatio: AspectRatio
     var resScale: Float
     var maxAnisotropy: Float
     var isGrid: Boolean
@@ -168,7 +178,17 @@ class QuickSettings(val activity: Activity) {
         enableShaderCache = sharedPref.getBoolean("enableShaderCache", true)
         enableTextureRecompression = sharedPref.getBoolean("enableTextureRecompression", false)
         enableMacroHLE = sharedPref.getBoolean("enableMacroHLE", false)
-        stretchToFullscreen = sharedPref.getBoolean("stretchToFullscreen", false)
+        // Aspect ratio: new "aspectRatio" int key; fall back to the old
+        // "stretchToFullscreen" boolean once (true -> Stretch, false -> 16:9).
+        aspectRatio = if (sharedPref.contains("aspectRatio")) {
+            AspectRatio.entries[
+                sharedPref.getInt("aspectRatio", AspectRatio.Ratio16x9.ordinal)
+                    .coerceIn(0, AspectRatio.entries.size - 1)
+            ]
+        } else {
+            if (sharedPref.getBoolean("stretchToFullscreen", false)) AspectRatio.Stretch
+            else AspectRatio.Ratio16x9
+        }
         resScale = sharedPref.getFloat("resScale", 1f)
         maxAnisotropy = sharedPref.getFloat("maxAnisotropy", 0f)
         useVirtualController = sharedPref.getBoolean("useVirtualController", true)
@@ -252,7 +272,8 @@ class QuickSettings(val activity: Activity) {
             putBoolean("enableShaderCache", enableShaderCache)
             putBoolean("enableTextureRecompression", enableTextureRecompression)
             putBoolean("enableMacroHLE", enableMacroHLE)
-            putBoolean("stretchToFullscreen", stretchToFullscreen)
+            putInt("aspectRatio", aspectRatio.ordinal)
+            remove("stretchToFullscreen")
             putFloat("resScale", resScale)
             putFloat("maxAnisotropy", maxAnisotropy)
             putBoolean("useVirtualController", useVirtualController)

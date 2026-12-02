@@ -23,7 +23,7 @@ data class PerGameSettings(
     var resScale: Float? = null,
     var maxAnisotropy: Float? = null,
     var disableThreadedRendering: Boolean? = null,
-    var stretchToFullscreen: Boolean? = null,
+    var aspectRatio: QuickSettings.AspectRatio? = null,
     var enableShaderCache: Boolean? = null,
     var enableTextureRecompression: Boolean? = null,
     var enableMacroHLE: Boolean? = null,
@@ -39,7 +39,7 @@ data class PerGameSettings(
             memoryConfiguration != null || enableFsIntegrityChecks != null ||
             ignoreMissingServices != null || enablePerformanceMode != null ||
             resScale != null || maxAnisotropy != null ||
-            disableThreadedRendering != null || stretchToFullscreen != null ||
+            disableThreadedRendering != null || aspectRatio != null ||
             enableShaderCache != null || enableTextureRecompression != null ||
             enableMacroHLE != null || useNce != null || enablePptc != null ||
             enableLowPowerPptc != null || enableJitCacheEviction != null ||
@@ -135,7 +135,7 @@ object PerGameSettingsStore {
         overrides.resScale?.let { settings.resScale = it }
         overrides.maxAnisotropy?.let { settings.maxAnisotropy = it }
         overrides.disableThreadedRendering?.let { settings.disableThreadedRendering = it }
-        overrides.stretchToFullscreen?.let { settings.stretchToFullscreen = it }
+        overrides.aspectRatio?.let { settings.aspectRatio = it }
         overrides.enableShaderCache?.let { settings.enableShaderCache = it }
         overrides.enableTextureRecompression?.let { settings.enableTextureRecompression = it }
         overrides.enableMacroHLE?.let { settings.enableMacroHLE = it }
@@ -160,7 +160,13 @@ object PerGameSettingsStore {
                 resScale = floatInRange(root, "resScale", 0.5f, 4.0f),
                 maxAnisotropy = floatInRange(root, "maxAnisotropy", 0.0f, 4.0f),
                 disableThreadedRendering = root.opt("disableThreadedRendering") as? Boolean,
-                stretchToFullscreen = root.opt("stretchToFullscreen") as? Boolean,
+                // Aspect ratio: new "aspectRatio" name; fall back to the old
+                // "stretchToFullscreen" boolean once (true -> Stretch, false -> 16:9).
+                aspectRatio = enumByName<QuickSettings.AspectRatio>(root, "aspectRatio")
+                    ?: (root.opt("stretchToFullscreen") as? Boolean)?.let {
+                        if (it) QuickSettings.AspectRatio.Stretch
+                        else QuickSettings.AspectRatio.Ratio16x9
+                    },
                 enableShaderCache = root.opt("enableShaderCache") as? Boolean,
                 enableTextureRecompression = root.opt("enableTextureRecompression") as? Boolean,
                 enableMacroHLE = root.opt("enableMacroHLE") as? Boolean,
@@ -195,7 +201,7 @@ object PerGameSettingsStore {
         settings.resScale?.let { root.put("resScale", it.toDouble()) }
         settings.maxAnisotropy?.let { root.put("maxAnisotropy", it.toDouble()) }
         settings.disableThreadedRendering?.let { root.put("disableThreadedRendering", it) }
-        settings.stretchToFullscreen?.let { root.put("stretchToFullscreen", it) }
+        settings.aspectRatio?.let { root.put("aspectRatio", it.name) }
         settings.enableShaderCache?.let { root.put("enableShaderCache", it) }
         settings.enableTextureRecompression?.let { root.put("enableTextureRecompression", it) }
         settings.enableMacroHLE?.let { root.put("enableMacroHLE", it) }

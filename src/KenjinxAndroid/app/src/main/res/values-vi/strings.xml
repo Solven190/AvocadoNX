@@ -34,6 +34,8 @@
     <string name="anisotropic_filtering">Lọc bất đẳng hướng</string>
     <string name="app_name">Kenji-NX</string>
     <string name="app_name_optimized">Kenji-NX Optimized</string>
+    <string name="aspect_ratio">Tỉ lệ khung hình</string>
+    <string name="aspect_ratio_stretch">Kéo giãn tới cửa sổ</string>
     <string name="available_users">Người dùng khả dụng</string>
     <string name="cheat_import_select_txt">Vui lòng chọn tệp .txt</string>
     <string name="cheats_empty">Không tìm thấy cheat nào cho tiêu đề này.</string>
@@ -101,6 +103,7 @@
     <string name="desc_add_game_folder">Chọn một thư mục để quét trò chơi.</string>
     <string name="desc_anisotropic_filtering">Cải thiện chất lượng họa tiết ở góc xiên.</string>
     <string name="desc_app_theme">Chọn bảng màu tùy chỉnh.</string>
+    <string name="desc_aspect_ratio">Chọn cách hình ảnh trò chơi vừa với màn hình.</string>
     <string name="desc_controller_layout">Chọn bố cục phủ có sẵn.</string>
     <string name="desc_controller_scale">Điều chỉnh kích thước nút ảo.</string>
     <string name="desc_controller_stick_sensitivity">Điều chỉnh độ nhạy của cần analog.</string>
@@ -138,7 +141,6 @@
     <string name="desc_select_updates_dlc_folder">Chọn một thư mục cho bản cập nhật và DLC.</string>
     <string name="desc_send_logs">Gửi tệp nhật ký hiện tại để phân tích.</string>
     <string name="desc_shader_cache">Lưu shader đã biên dịch để giảm giật khi chơi.</string>
-    <string name="desc_stretch_to_fullscreen">Buộc hình ảnh lấp đầy toàn bộ màn hình, bỏ qua tỉ lệ khung hình.</string>
     <string name="desc_stub_logs">Ghi lại các lệnh gọi tới hàm chưa triển khai.</string>
     <string name="desc_system_language">Ngôn ngữ hệ thống mô phỏng sử dụng.</string>
     <string name="desc_texture_recompression">Nén lại họa tiết để tiết kiệm bộ nhớ với một ít chi phí CPU.</string>
@@ -361,7 +363,6 @@
     <string name="shortcut_next_icon">Tiếp theo (Biểu tượng)</string>
     <string name="shortcut_select_icon">Chọn biểu tượng</string>
     <string name="shortcut_use_app_icon">Dùng biểu tượng ứng dụng</string>
-    <string name="stretch_to_fullscreen">Kéo giãn toàn màn hình</string>
     <string name="stub_logs">Nhật ký Stub</string>
     <string name="system_firmware">Firmware hệ thống</string>
     <string name="system_language">Ngôn ngữ hệ thống</string>

@@ -34,6 +34,8 @@
     <string name="anisotropic_filtering">Filtrare anizotropă</string>
     <string name="app_name">Kenji-NX</string>
     <string name="app_name_optimized">Kenji-NX Optimized</string>
+    <string name="aspect_ratio">Raport de aspect</string>
+    <string name="aspect_ratio_stretch">Întindere pe fereastră</string>
     <string name="available_users">Utilizatori disponibili</string>
     <string name="cheat_import_select_txt">Selectați un fișier .txt</string>
     <string name="cheats_empty">Nu s-au găsit cheat-uri pentru acest titlu.</string>
@@ -101,6 +103,7 @@
     <string name="desc_add_game_folder">Selectează un dosar pentru scanarea jocurilor.</string>
     <string name="desc_anisotropic_filtering">Îmbunătățește calitatea texturilor la unghiuri oblice.</string>
     <string name="desc_app_theme">Alege o paletă de culori personalizată.</string>
+    <string name="desc_aspect_ratio">Alegeți cum se potrivește imaginea jocului pe ecran.</string>
     <string name="desc_controller_layout">Selectează un aspect predefinit al suprapunerii.</string>
     <string name="desc_controller_scale">Ajustează dimensiunea butoanelor virtuale.</string>
     <string name="desc_controller_stick_sensitivity">Ajustează sensibilitatea stick-urilor analogice.</string>
@@ -138,7 +141,6 @@
     <string name="desc_select_updates_dlc_folder">Selectează un dosar pentru actualizări și DLC.</string>
     <string name="desc_send_logs">Trimite fișierul jurnal curent pentru analiză.</string>
     <string name="desc_shader_cache">Memorează shaderele compilate pentru a reduce sacadările în timpul jocului.</string>
-    <string name="desc_stretch_to_fullscreen">Forțează imaginea să umple întregul ecran, ignorând raportul de aspect.</string>
     <string name="desc_stub_logs">Înregistrează apelurile către funcții neimplementate.</string>
     <string name="desc_system_language">Limba folosită de sistemul emulat.</string>
     <string name="desc_texture_recompression">Recomprimă texturile pentru a economisi memorie cu un cost mic de CPU.</string>
@@ -361,7 +363,6 @@
     <string name="shortcut_next_icon">Următorul (pictogramă)</string>
     <string name="shortcut_select_icon">Selectați pictograma</string>
     <string name="shortcut_use_app_icon">Utilizare pictogramă aplicație</string>
-    <string name="stretch_to_fullscreen">Întindere pe tot ecranul</string>
     <string name="stub_logs">Jurnale stub</string>
     <string name="system_firmware">Firmware de sistem</string>
     <string name="system_language">Limba sistemului</string>

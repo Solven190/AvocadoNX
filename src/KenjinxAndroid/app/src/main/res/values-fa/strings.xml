@@ -34,6 +34,8 @@
     <string name="anisotropic_filtering">فیلتر ناهمسانگرد</string>
     <string name="app_name">Kenji-NX</string>
     <string name="app_name_optimized">Kenji-NX Optimized</string>
+    <string name="aspect_ratio">نسبت ابعاد</string>
+    <string name="aspect_ratio_stretch">کشیدن تا پنجره</string>
     <string name="available_users">کاربران موجود</string>
     <string name="cheat_import_select_txt">لطفاً یک فایل .txt انتخاب کنید</string>
     <string name="cheats_empty">برای این عنوان چیتی یافت نشد.</string>
@@ -101,6 +103,7 @@
     <string name="desc_add_game_folder">پوشه‌ای را برای اسکن بازی‌ها انتخاب کنید.</string>
     <string name="desc_anisotropic_filtering">کیفیت بافت را در زوایای مایل بهبود می‌بخشد.</string>
     <string name="desc_app_theme">یک پالت رنگ سفارشی انتخاب کنید.</string>
+    <string name="desc_aspect_ratio">انتخاب کنید تصویر بازی چگونه در صفحه نمایش جا شود.</string>
     <string name="desc_controller_layout">یک چیدمان از پیش تعریف‌شده انتخاب کنید.</string>
     <string name="desc_controller_scale">اندازه دکمه‌های مجازی را تنظیم کنید.</string>
     <string name="desc_controller_stick_sensitivity">پاسخگویی استیک‌های آنالوگ را تنظیم کنید.</string>
@@ -138,7 +141,6 @@
     <string name="desc_select_updates_dlc_folder">پوشه‌ای را برای به‌روزرسانی‌ها و DLC انتخاب کنید.</string>
     <string name="desc_send_logs">فایل گزارش فعلی را برای تحلیل ارسال کنید.</string>
     <string name="desc_shader_cache">شیدرهای کامپایل‌شده را برای کاهش لگ در حین بازی ذخیره می‌کند.</string>
-    <string name="desc_stretch_to_fullscreen">تصویر را با نادیده گرفتن نسبت ابعاد، تمام صفحه می‌کند.</string>
     <string name="desc_stub_logs">فراخوانی توابع پیاده‌نشده را ثبت کنید.</string>
     <string name="desc_system_language">زبانی که سیستم شبیه‌سازی‌شده استفاده می‌کند.</string>
     <string name="desc_texture_recompression">بافت‌ها را با کمی هزینه CPU دوباره فشرده می‌کند تا حافظه ذخیره شود.</string>
@@ -361,7 +363,6 @@
     <string name="shortcut_next_icon">بعدی (نماد)</string>
     <string name="shortcut_select_icon">انتخاب نماد</string>
     <string name="shortcut_use_app_icon">استفاده از نماد برنامه</string>
-    <string name="stretch_to_fullscreen">کشیدن تا تمام‌صفحه</string>
     <string name="stub_logs">گزارش‌های Stub</string>
     <string name="system_firmware">فریم‌ور سیستم</string>
     <string name="system_language">زبان سیستم</string>

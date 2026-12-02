@@ -34,6 +34,8 @@
     <string name="anisotropic_filtering">एनिसोट्रोपिक फ़िल्टरिंग</string>
     <string name="app_name">Kenji-NX</string>
     <string name="app_name_optimized">Kenji-NX Optimized</string>
+    <string name="aspect_ratio">पहलू अनुपात</string>
+    <string name="aspect_ratio_stretch">विंडो तक खींचें</string>
     <string name="available_users">उपलब्ध उपयोगकर्ता</string>
     <string name="cheat_import_select_txt">कृपया .txt फ़ाइल चुनें</string>
     <string name="cheats_empty">इस शीर्षक के लिए कोई चीट नहीं मिली।</string>
@@ -101,6 +103,7 @@
     <string name="desc_add_game_folder">गेम स्कैन करने के लिए फ़ोल्डर चुनें।</string>
     <string name="desc_anisotropic_filtering">तिरछे कोणों पर बनावट की गुणवत्ता बढ़ाता है।</string>
     <string name="desc_app_theme">कस्टम रंग पैलेट चुनें।</string>
+    <string name="desc_aspect_ratio">चुनें कि गेम की छवि डिस्प्ले पर कैसे फिट हो।</string>
     <string name="desc_controller_layout">पूर्वनिर्धारित ओवरले लेआउट चुनें।</string>
     <string name="desc_controller_scale">वर्चुअल बटन का आकार समायोजित करें।</string>
     <string name="desc_controller_stick_sensitivity">एनालॉग स्टिक की प्रतिक्रिया समायोजित करें।</string>
@@ -138,7 +141,6 @@
     <string name="desc_select_updates_dlc_folder">अपडेट और DLC के लिए फ़ोल्डर चुनें।</string>
     <string name="desc_send_logs">विश्लेषण के लिए वर्तमान लॉग फ़ाइल भेजें।</string>
     <string name="desc_shader_cache">गेमप्ले के दौरान रुकावट कम करने के लिए संकलित शेडर कैश करता है।</string>
-    <string name="desc_stretch_to_fullscreen">पहलू अनुपात को नज़रअंदाज़ करके छवि को पूरे डिस्प्ले पर फैलाता है।</string>
     <string name="desc_stub_logs">लागू नहीं किए गए फ़ंक्शन की कॉल लॉग करें।</string>
     <string name="desc_system_language">एम्यूलेटेड सिस्टम द्वारा प्रयुक्त भाषा।</string>
     <string name="desc_texture_recompression">कुछ CPU ओवरहेड की कीमत पर मेमोरी बचाने के लिए बनावट पुनः संपीड़ित करता है।</string>
@@ -361,7 +363,6 @@
     <string name="shortcut_next_icon">आगे (आइकन)</string>
     <string name="shortcut_select_icon">आइकन चुनें</string>
     <string name="shortcut_use_app_icon">ऐप आइकन उपयोग करें</string>
-    <string name="stretch_to_fullscreen">फ़ुलस्क्रीन तक खींचें</string>
     <string name="stub_logs">स्टब लॉग्स</string>
     <string name="system_firmware">सिस्टम फ़र्मवेयर</string>
     <string name="system_language">सिस्टम भाषा</string>

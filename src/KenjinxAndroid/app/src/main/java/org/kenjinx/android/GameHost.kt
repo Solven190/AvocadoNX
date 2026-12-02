@@ -248,7 +248,7 @@ class GameHost(context: Context?, private val mainViewModel: MainViewModel) : Su
         } catch (_: Throwable) {}
 
         val qs = org.kenjinx.android.viewmodels.QuickSettings.forGameplay(mainViewModel.activity)
-        try { KenjinxNative.graphicsSetFullscreenStretch(qs.stretchToFullscreen) } catch (_: Throwable) {}
+        try { KenjinxNative.graphicsSetFullscreenStretch(qs.aspectRatio == org.kenjinx.android.viewmodels.QuickSettings.AspectRatio.Stretch) } catch (_: Throwable) {}
 
         // The host is now considered "started".
         _isStarted = true

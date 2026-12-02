@@ -34,6 +34,8 @@
     <string name="anisotropic_filtering">অ্যানিসোট্রপিক ফিল্টারিং</string>
     <string name="app_name">Kenji-NX</string>
     <string name="app_name_optimized">Kenji-NX Optimized</string>
+    <string name="aspect_ratio">আকৃতির অনুপাত</string>
+    <string name="aspect_ratio_stretch">উইন্ডো পর্যন্ত প্রসারিত করুন</string>
     <string name="available_users">উপলব্ধ ব্যবহারকারী</string>
     <string name="cheat_import_select_txt">অনুগ্রহ করে একটি .txt ফাইল নির্বাচন করুন</string>
     <string name="cheats_empty">এই শিরোনামের জন্য কোনো চিট পাওয়া যায়নি।</string>
@@ -101,6 +103,7 @@
     <string name="desc_add_game_folder">গেম স্ক্যান করতে একটি ফোল্ডার নির্বাচন করুন।</string>
     <string name="desc_anisotropic_filtering">তির্যক কোণে টেক্সচারের গুণমান বাড়ায়।</string>
     <string name="desc_app_theme">কাস্টম রঙের প্যালেট নির্বাচন করুন।</string>
+    <string name="desc_aspect_ratio">গেমের ছবিটি ডিসপ্লেতে কীভাবে ফিট হবে তা বেছে নিন।</string>
     <string name="desc_controller_layout">পূর্বনির্ধারিত ওভারলে বিন্যাস নির্বাচন করুন।</string>
     <string name="desc_controller_scale">ভার্চুয়াল বোতামের আকার সামঞ্জস্য করুন।</string>
     <string name="desc_controller_stick_sensitivity">অ্যানালগ স্টিকের প্রতিক্রিয়া সামঞ্জস্য করুন।</string>
@@ -138,7 +141,6 @@
     <string name="desc_select_updates_dlc_folder">আপডেট ও DLC-এর জন্য একটি ফোল্ডার নির্বাচন করুন।</string>
     <string name="desc_send_logs">বিশ্লেষণের জন্য বর্তমান লগ ফাইল পাঠান।</string>
     <string name="desc_shader_cache">গেমপ্লে চলাকালীন আটকে যাওয়া কমাতে কম্পাইল করা শেডার ক্যাশ করে।</string>
-    <string name="desc_stretch_to_fullscreen">আকৃতির অনুপাত উপেক্ষা করে ছবিটিকে পুরো ডিসপ্লে জুড়ে প্রসারিত করে।</string>
     <string name="desc_stub_logs">বাস্তবায়িত হয়নি এমন ফাংশনের কল লগ করুন।</string>
     <string name="desc_system_language">এমুলেটেড সিস্টেম ব্যবহৃত ভাষা।</string>
     <string name="desc_texture_recompression">কিছু CPU ওভারহেডের বিনিময়ে মেমরি বাঁচাতে টেক্সচার পুনরায় সংকুচিত করে।</string>
@@ -361,7 +363,6 @@
     <string name="shortcut_next_icon">পরবর্তী (আইকন)</string>
     <string name="shortcut_select_icon">আইকন নির্বাচন করুন</string>
     <string name="shortcut_use_app_icon">অ্যাপ আইকন ব্যবহার করুন</string>
-    <string name="stretch_to_fullscreen">পূর্ণস্ক্রিনে প্রসারিত করুন</string>
     <string name="stub_logs">স্টাব লগ</string>
     <string name="system_firmware">সিস্টেম ফার্মওয়্যার</string>
     <string name="system_language">সিস্টেম ভাষা</string>

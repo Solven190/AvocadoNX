@@ -34,6 +34,8 @@
     <string name="anisotropic_filtering">Anizotropní filtrování</string>
     <string name="app_name">Kenji-NX</string>
     <string name="app_name_optimized">Kenji-NX Optimized</string>
+    <string name="aspect_ratio">Poměr stran</string>
+    <string name="aspect_ratio_stretch">Roztáhnout na okno</string>
     <string name="available_users">Dostupní uživatelé</string>
     <string name="cheat_import_select_txt">Vyberte prosím soubor .txt</string>
     <string name="cheats_empty">Pro tento titul nebyly nalezeny žádné cheaty.</string>
@@ -101,6 +103,7 @@
     <string name="desc_add_game_folder">Vyberte složku pro vyhledávání her.</string>
     <string name="desc_anisotropic_filtering">Zlepšuje kvalitu textur při šikmých úhlech.</string>
     <string name="desc_app_theme">Vyberte vlastní barevnou paletu.</string>
+    <string name="desc_aspect_ratio">Zvolte, jak se má obraz hry přizpůsobit displeji.</string>
     <string name="desc_controller_layout">Vyberte předdefinované překryvné rozložení.</string>
     <string name="desc_controller_scale">Upravte velikost virtuálních tlačítek.</string>
     <string name="desc_controller_stick_sensitivity">Upravte citlivost analogových páček.</string>
@@ -138,7 +141,6 @@
     <string name="desc_select_updates_dlc_folder">Vyberte složku pro aktualizace a DLC.</string>
     <string name="desc_send_logs">Odešlete aktuální soubor protokolu k analýze.</string>
     <string name="desc_shader_cache">Ukládá zkompilované shadery do mezipaměti, aby se snížilo zasekávání během hraní.</string>
-    <string name="desc_stretch_to_fullscreen">Vynutí, aby obraz vyplnil celou obrazovku, bez ohledu na poměr stran.</string>
     <string name="desc_stub_logs">Zaznamenávejte volání neimplementovaných funkcí.</string>
     <string name="desc_system_language">Jazyk používaný emulovaným systémem.</string>
     <string name="desc_texture_recompression">Znovu komprimuje textury, aby ušetřil paměť za cenu určité režie CPU.</string>
@@ -361,7 +363,6 @@
     <string name="shortcut_next_icon">Další (ikona)</string>
     <string name="shortcut_select_icon">Vybrat ikonu</string>
     <string name="shortcut_use_app_icon">Použít ikonu aplikace</string>
-    <string name="stretch_to_fullscreen">Roztáhnout na celou obrazovku</string>
     <string name="stub_logs">Protokoly stub</string>
     <string name="system_firmware">Systémový firmware</string>
     <string name="system_language">Jazyk systému</string>

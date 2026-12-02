@@ -79,7 +79,7 @@ fun PerGameSettingsDialog(
     var resScale by remember { mutableStateOf(initial.resScale) }
     var maxAnisotropy by remember { mutableStateOf(initial.maxAnisotropy) }
     var disableThreadedRendering by remember { mutableStateOf(initial.disableThreadedRendering) }
-    var stretchToFullscreen by remember { mutableStateOf(initial.stretchToFullscreen) }
+    var aspectRatio by remember { mutableStateOf(initial.aspectRatio) }
     var enableShaderCache by remember { mutableStateOf(initial.enableShaderCache) }
     var enableTextureRecompression by remember { mutableStateOf(initial.enableTextureRecompression) }
     var enableMacroHLE by remember { mutableStateOf(initial.enableMacroHLE) }
@@ -128,7 +128,7 @@ fun PerGameSettingsDialog(
                         resScale = null
                         maxAnisotropy = null
                         disableThreadedRendering = null
-                        stretchToFullscreen = null
+                        aspectRatio = null
                         enableShaderCache = null
                         enableTextureRecompression = null
                         enableMacroHLE = null
@@ -159,7 +159,7 @@ fun PerGameSettingsDialog(
                                     enableShaderCache = enableShaderCache,
                                     enableTextureRecompression = enableTextureRecompression,
                                     disableThreadedRendering = disableThreadedRendering,
-                                    stretchToFullscreen = stretchToFullscreen,
+                                    aspectRatio = aspectRatio,
                                     enableFsIntegrityChecks = enableFsIntegrityChecks,
                                     ignoreMissingServices = ignoreMissingServices,
                                     enablePerformanceMode = enablePerformanceMode,
@@ -236,7 +236,7 @@ fun PerGameSettingsDialog(
                             resScale, { resScale = it },
                             maxAnisotropy, { maxAnisotropy = it },
                             disableThreadedRendering, { disableThreadedRendering = it },
-                            stretchToFullscreen, { stretchToFullscreen = it },
+                            aspectRatio, { aspectRatio = it },
                             enableShaderCache, { enableShaderCache = it },
                             enableTextureRecompression, { enableTextureRecompression = it },
                             enableMacroHLE, { enableMacroHLE = it }
@@ -388,7 +388,7 @@ private fun GraphicsTab(
     resScale: Float?, onResScale: (Float?) -> Unit,
     maxAnisotropy: Float?, onMaxAnisotropy: (Float?) -> Unit,
     disableThreadedRendering: Boolean?, onDisableThreadedRendering: (Boolean?) -> Unit,
-    stretchToFullscreen: Boolean?, onStretchToFullscreen: (Boolean?) -> Unit,
+    aspectRatio: QuickSettings.AspectRatio?, onAspectRatio: (QuickSettings.AspectRatio?) -> Unit,
     enableShaderCache: Boolean?, onEnableShaderCache: (Boolean?) -> Unit,
     enableTextureRecompression: Boolean?, onEnableTextureRecompression: (Boolean?) -> Unit,
     enableMacroHLE: Boolean?, onEnableMacroHLE: (Boolean?) -> Unit
@@ -425,12 +425,22 @@ private fun GraphicsTab(
             )
         }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-        PerGameRow(overrideSet = stretchToFullscreen != null, onReset = { onStretchToFullscreen(null) }) {
-            SettingViews.SettingSwitchItem(
-                title = (if (stretchToFullscreen != null) "• " else "") + stringResource(R.string.stretch_to_fullscreen),
-                description = stringResource(R.string.desc_stretch_to_fullscreen),
-                isChecked = stretchToFullscreen ?: global.stretchToFullscreen,
-                onCheckedChange = { newValue -> onStretchToFullscreen(newValue) }
+        PerGameRow(overrideSet = aspectRatio != null, onReset = { onAspectRatio(null) }) {
+            SettingViews.SettingSelectionItem(
+                title = (if (aspectRatio != null) "• " else "") + stringResource(R.string.aspect_ratio),
+                description = stringResource(R.string.desc_aspect_ratio),
+                selectedValue = aspectRatio ?: global.aspectRatio,
+                options = QuickSettings.AspectRatio.entries.toList(),
+                getDisplayText = { ratio ->
+                    when (ratio) {
+                        QuickSettings.AspectRatio.Ratio16x9 -> "16:9"
+                        QuickSettings.AspectRatio.Ratio4x3 -> "4:3"
+                        QuickSettings.AspectRatio.Ratio21x9 -> "21:9"
+                        QuickSettings.AspectRatio.Ratio16x10 -> "16:10"
+                        QuickSettings.AspectRatio.Stretch -> stringResource(R.string.aspect_ratio_stretch)
+                    }
+                },
+                onOptionSelected = onAspectRatio
             )
         }
     }

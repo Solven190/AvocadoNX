@@ -55,7 +55,7 @@ class SettingsViewModel(val activity: MainActivity) {
         enableShaderCache: MutableState<Boolean>,
         enableTextureRecompression: MutableState<Boolean>,
         enableMacroHLE: MutableState<Boolean>,
-        stretchToFullscreen: MutableState<Boolean>,
+        aspectRatio: MutableState<QuickSettings.AspectRatio>,
         resScale: MutableState<Float>,
         maxAnisotropy: MutableState<Float>,
         useVirtualController: MutableState<Boolean>,
@@ -90,7 +90,17 @@ class SettingsViewModel(val activity: MainActivity) {
         enableShaderCache.value = sharedPref.getBoolean("enableShaderCache", true)
         enableTextureRecompression.value = sharedPref.getBoolean("enableTextureRecompression", false)
         enableMacroHLE.value = sharedPref.getBoolean("enableMacroHLE", false)
-        stretchToFullscreen.value = sharedPref.getBoolean("stretchToFullscreen", false)
+        // Aspect ratio: new "aspectRatio" int key; fall back to the old
+        // "stretchToFullscreen" boolean once (true -> Stretch, false -> 16:9).
+        aspectRatio.value = if (sharedPref.contains("aspectRatio")) {
+            QuickSettings.AspectRatio.entries[
+                sharedPref.getInt("aspectRatio", QuickSettings.AspectRatio.Ratio16x9.ordinal)
+                    .coerceIn(0, QuickSettings.AspectRatio.entries.size - 1)
+            ]
+        } else {
+            if (sharedPref.getBoolean("stretchToFullscreen", false)) QuickSettings.AspectRatio.Stretch
+            else QuickSettings.AspectRatio.Ratio16x9
+        }
         resScale.value = sharedPref.getFloat("resScale", 1f)
         maxAnisotropy.value = sharedPref.getFloat("maxAnisotropy", 0f)
         useVirtualController.value = sharedPref.getBoolean("useVirtualController", true)
@@ -133,7 +143,7 @@ class SettingsViewModel(val activity: MainActivity) {
         enableShaderCache: MutableState<Boolean>,
         enableTextureRecompression: MutableState<Boolean>,
         enableMacroHLE: MutableState<Boolean>,
-        stretchToFullscreen: MutableState<Boolean>,
+        aspectRatio: MutableState<QuickSettings.AspectRatio>,
         resScale: MutableState<Float>,
         maxAnisotropy: MutableState<Float>,
         useVirtualController: MutableState<Boolean>,
@@ -169,7 +179,8 @@ class SettingsViewModel(val activity: MainActivity) {
             putBoolean("enableShaderCache", enableShaderCache.value)
             putBoolean("enableTextureRecompression", enableTextureRecompression.value)
             putBoolean("enableMacroHLE", enableMacroHLE.value)
-            putBoolean("stretchToFullscreen", stretchToFullscreen.value)
+            putInt("aspectRatio", aspectRatio.value.ordinal)
+            remove("stretchToFullscreen")
             putFloat("resScale", resScale.value)
             putFloat("maxAnisotropy", maxAnisotropy.value)
             putBoolean("useVirtualController", useVirtualController.value)
@@ -219,7 +230,7 @@ class SettingsViewModel(val activity: MainActivity) {
         enableShaderCache: MutableState<Boolean>,
         enableTextureRecompression: MutableState<Boolean>,
         enableMacroHLE: MutableState<Boolean>,
-        stretchToFullscreen: MutableState<Boolean>,
+        aspectRatio: MutableState<QuickSettings.AspectRatio>,
         resScale: MutableState<Float>,
         maxAnisotropy: MutableState<Float>,
         useVirtualController: MutableState<Boolean>,
@@ -255,7 +266,7 @@ class SettingsViewModel(val activity: MainActivity) {
             enableShaderCache,
             enableTextureRecompression,
             enableMacroHLE,
-            stretchToFullscreen,
+            aspectRatio,
             resScale,
             maxAnisotropy,
             useVirtualController,

@@ -34,6 +34,8 @@
     <string name="anisotropic_filtering">اینیسوٹروپک فلٹرنگ</string>
     <string name="app_name">Kenji-NX</string>
     <string name="app_name_optimized">Kenji-NX Optimized</string>
+    <string name="aspect_ratio">تناسب</string>
+    <string name="aspect_ratio_stretch">ونڈو تک کھینچیں</string>
     <string name="available_users">دستیاب صارفین</string>
     <string name="cheat_import_select_txt">براہ کرم .txt فائل منتخب کریں</string>
     <string name="cheats_empty">اس عنوان کے لیے کوئی چیٹ نہیں ملی۔</string>
@@ -101,6 +103,7 @@
     <string name="desc_add_game_folder">گیمز اسکین کرنے کے لیے فولڈر منتخب کریں۔</string>
     <string name="desc_anisotropic_filtering">ترچھے زاویوں پر ٹیکسچر کا معیار بہتر کرتا ہے۔</string>
     <string name="desc_app_theme">کسٹم رنگ پیلیٹ منتخب کریں۔</string>
+    <string name="desc_aspect_ratio">منتخب کریں کہ گیم کی تصویر ڈسپلے پر کیسے فٹ ہو۔</string>
     <string name="desc_controller_layout">پہلے سے طے شدہ اوورلے لے آؤٹ منتخب کریں۔</string>
     <string name="desc_controller_scale">ورچوئل بٹنوں کا سائز ایڈجسٹ کریں۔</string>
     <string name="desc_controller_stick_sensitivity">اینالاگ اسٹک کی حساسیت ایڈجسٹ کریں۔</string>
@@ -138,7 +141,6 @@
     <string name="desc_select_updates_dlc_folder">اپڈیٹس اور DLC کے لیے فولڈر منتخب کریں۔</string>
     <string name="desc_send_logs">تجزیے کے لیے موجودہ لاگ فائل بھیجیں۔</string>
     <string name="desc_shader_cache">گیم پلے کے دوران رکاوٹ کم کرنے کے لیے کمپائل شدہ شیڈرز کیش کرتا ہے۔</string>
-    <string name="desc_stretch_to_fullscreen">تناسب کو نظر انداز کرتے ہوئے تصویر کو پورے ڈسپلے پر پھیلا دیتا ہے۔</string>
     <string name="desc_stub_logs">نافذ نہ کیے گئے فنکشنز کی کالز لاگ کریں۔</string>
     <string name="desc_system_language">ایمولیٹڈ سسٹم کی استعمال شدہ زبان۔</string>
     <string name="desc_texture_recompression">کچھ CPU اوورہیڈ کے بدلے میموری بچانے کے لیے ٹیکسچرز کو دوبارہ کمپریس کرتا ہے۔</string>
@@ -361,7 +363,6 @@
     <string name="shortcut_next_icon">اگلا (آئیکن)</string>
     <string name="shortcut_select_icon">آئیکن منتخب کریں</string>
     <string name="shortcut_use_app_icon">ایپ آئیکن استعمال کریں</string>
-    <string name="stretch_to_fullscreen">فل اسکرین تک کھینچیں</string>
     <string name="stub_logs">اسٹب لاگز</string>
     <string name="system_firmware">سسٹم فرم ویئر</string>
     <string name="system_language">سسٹم زبان</string>

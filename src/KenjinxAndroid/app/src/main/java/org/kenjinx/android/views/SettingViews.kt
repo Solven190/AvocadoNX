@@ -180,7 +180,7 @@ class SettingViews {
             val enableShaderCache = remember { mutableStateOf(false) }
             val enableTextureRecompression = remember { mutableStateOf(false) }
             val enableMacroHLE = remember { mutableStateOf(false) }
-            val stretchToFullscreen = remember { mutableStateOf(false) }
+            val aspectRatio = remember { mutableStateOf(QuickSettings.AspectRatio.Ratio16x9) }
             val resScale = remember { mutableFloatStateOf(1f) }
             val maxAnisotropy = remember { mutableFloatStateOf(0f) }
             val useVirtualController = remember { mutableStateOf(true) }
@@ -300,7 +300,7 @@ class SettingViews {
                     enableShaderCache,
                     enableTextureRecompression,
                     enableMacroHLE,
-                    stretchToFullscreen,
+                    aspectRatio,
                     resScale,
                     maxAnisotropy,
                     useVirtualController,
@@ -345,7 +345,7 @@ class SettingViews {
                         enableShaderCache.value,
                         enableTextureRecompression.value,
                         enableMacroHLE.value,
-                        stretchToFullscreen.value,
+                        aspectRatio.value,
                         resScale.value,
                         maxAnisotropy.value,
                         useVirtualController.value,
@@ -382,7 +382,7 @@ class SettingViews {
                         enableShaderCache,
                         enableTextureRecompression,
                         enableMacroHLE,
-                        stretchToFullscreen,
+                        aspectRatio,
                         resScale,
                         maxAnisotropy,
                         useVirtualController,
@@ -422,7 +422,7 @@ class SettingViews {
                     enableShaderCache,
                     enableTextureRecompression,
                     enableMacroHLE,
-                    stretchToFullscreen,
+                    aspectRatio,
                     resScale,
                     maxAnisotropy,
                     useVirtualController,
@@ -561,7 +561,7 @@ class SettingViews {
                             )
                             1 -> GraphicsTab(
                                 enableShaderCache, enableTextureRecompression, enableMacroHLE,
-                                disableThreadedRendering, stretchToFullscreen, resScale,
+                                disableThreadedRendering, aspectRatio, resScale,
                                 maxAnisotropy, settingsViewModel, mainViewModel, threadToggleInitialized,
                                 searchQuery
                             )
@@ -1223,7 +1223,7 @@ class SettingViews {
             enableTextureRecompression: MutableState<Boolean>,
             enableMacroHLE: MutableState<Boolean>,
             disableThreadedRendering: MutableState<Boolean>,
-            stretchToFullscreen: MutableState<Boolean>,
+            aspectRatio: MutableState<QuickSettings.AspectRatio>,
             resScale: MutableState<Float>,
             maxAnisotropy: MutableState<Float>,
             settingsViewModel: SettingsViewModel,
@@ -1279,11 +1279,22 @@ class SettingViews {
             }
 
             SettingsCard(title = stringResource(R.string.settings_section_post_processing), searchQuery = searchQuery) {
-                SettingSwitchItem(
-                    title = stringResource(R.string.stretch_to_fullscreen),
-                    description = stringResource(R.string.desc_stretch_to_fullscreen),
-                    isChecked = stretchToFullscreen.value,
-                    onCheckedChange = { stretchToFullscreen.value = it },
+                val aspectRatios = QuickSettings.AspectRatio.entries.toTypedArray()
+                SettingSelectionItem(
+                    title = stringResource(R.string.aspect_ratio),
+                    description = stringResource(R.string.desc_aspect_ratio),
+                    selectedValue = aspectRatio.value,
+                    options = aspectRatios.toList(),
+                    getDisplayText = { ratio ->
+                        when (ratio) {
+                            QuickSettings.AspectRatio.Ratio16x9 -> "16:9"
+                            QuickSettings.AspectRatio.Ratio4x3 -> "4:3"
+                            QuickSettings.AspectRatio.Ratio21x9 -> "21:9"
+                            QuickSettings.AspectRatio.Ratio16x10 -> "16:10"
+                            QuickSettings.AspectRatio.Stretch -> stringResource(R.string.aspect_ratio_stretch)
+                        }
+                    },
+                    onOptionSelected = { ratio -> aspectRatio.value = ratio },
                     searchQuery = searchQuery
                 )
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
