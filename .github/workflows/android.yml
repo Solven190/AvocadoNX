@@ -86,8 +86,6 @@ jobs:
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
-        with:
-          validate-wrappers: false
 
       - name: Install native CMake ${{ env.CMAKE_NATIVE_VERSION }}
         run: |
