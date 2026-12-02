@@ -19,6 +19,8 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.outlined.ColorLens
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Speed
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -42,7 +44,7 @@ import androidx.preference.PreferenceManager
 import org.kenjinx.android.R
 import org.kenjinx.android.RegionCode
 import org.kenjinx.android.SystemLanguage
-import org.kenjinx.android.ui.theme.GlassTabPill
+import org.kenjinx.android.ui.theme.LocalGlassColors
 import org.kenjinx.android.ui.theme.glassBackdropBrush
 import org.kenjinx.android.viewmodels.MemoryConfiguration
 import org.kenjinx.android.viewmodels.MemoryManagerMode
@@ -102,6 +104,7 @@ fun PerGameSettingsDialog(
         Triple("CPU", Icons.Outlined.Speed, 2),
     )
 
+    val glass = LocalGlassColors.current
     val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
 
     Dialog(
@@ -203,11 +206,21 @@ fun PerGameSettingsDialog(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     itemsIndexed(categories) { index, category ->
-                        GlassTabPill(
+                        FilterChip(
                             selected = selectedCategoryIndex == index,
                             onClick = { selectedCategoryIndex = index },
-                            icon = category.second,
-                            label = category.first
+                            label = { Text(category.first) },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = category.second,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            },
+                            colors = FilterChipDefaults.filterChipColors(
+                                containerColor = glass.fillTop,
+                                selectedContainerColor = glass.raisedTop
+                            )
                         )
                     }
                 }

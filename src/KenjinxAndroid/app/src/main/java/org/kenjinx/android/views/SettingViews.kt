@@ -63,6 +63,8 @@ import androidx.compose.material.icons.outlined.VideogameAsset
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -122,7 +124,7 @@ import org.kenjinx.android.ui.theme.getSavedTheme
 import org.kenjinx.android.ui.theme.getSavedThemeMode
 import org.kenjinx.android.ui.theme.saveThemeMode
 import org.kenjinx.android.ui.theme.saveThemePreference
-import org.kenjinx.android.ui.theme.GlassTabPill
+import org.kenjinx.android.ui.theme.LocalGlassColors
 import org.kenjinx.android.ui.theme.glassPanel
 import org.kenjinx.android.viewmodels.DataImportState
 import org.kenjinx.android.viewmodels.DataResetState
@@ -471,6 +473,8 @@ class SettingViews {
                 Triple(stringResource(R.string.settings_tab_logging), Icons.Outlined.FileOpen, 7)
             )
 
+            val glass = LocalGlassColors.current
+
             Scaffold(
                 modifier = Modifier.fillMaxSize(),
                 containerColor = Color.Transparent,
@@ -527,11 +531,21 @@ class SettingViews {
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             itemsIndexed(categories) { index, category ->
-                                GlassTabPill(
+                                FilterChip(
                                     selected = selectedCategoryIndex == index,
                                     onClick = { selectedCategoryIndex = index },
-                                    icon = category.second,
-                                    label = category.first
+                                    label = { Text(category.first) },
+                                    leadingIcon = {
+                                        Icon(
+                                            imageVector = category.second,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(18.dp)
+                                        )
+                                    },
+                                    colors = FilterChipDefaults.filterChipColors(
+                                        containerColor = glass.fillTop,
+                                        selectedContainerColor = glass.raisedTop
+                                    )
                                 )
                             }
                         }
