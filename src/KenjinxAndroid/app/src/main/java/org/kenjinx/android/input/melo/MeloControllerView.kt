@@ -37,7 +37,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -101,15 +100,6 @@ private fun Modifier.meloEditGesture(
                 while (true) {
                     val event = awaitPointerEvent()
                     val change = event.changes.firstOrNull { it.id == down.id } ?: continue
-                    if (event.type == PointerEventType.Cancel) {
-                        // A system interruption commits a drag in progress
-                        // rather than dropping it.
-                        if (dragging) {
-                            latestOnDragEnd()
-                            dragging = false
-                        }
-                        break
-                    }
                     if (change.isConsumed) {
                         if (dragging) {
                             latestOnDragEnd()

@@ -488,13 +488,6 @@ fun MeloButton(
                                             change.consume()
                                         }
                                     }
-                                    PointerEventType.Cancel -> {
-                                        for (change in event.changes) {
-                                            if (!router.owns(change.id)) continue
-                                            router.release(change.id)
-                                            change.consume()
-                                        }
-                                    }
                                     else -> {}
                                 }
                             }

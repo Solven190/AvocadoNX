@@ -144,60 +144,59 @@ fun MeloJoystick(
         modifier = modifier
             .onSizeChanged { framePx = it.width.toFloat() }
             .pointerInput(Unit) {
-                awaitPointerEventScope {
-                    while (true) {
-                        val event = awaitPointerEvent()
-                        val center = Offset(size.width / 2f, size.height / 2f)
-                        when (event.type) {
-                            PointerEventType.Press -> {
-                                if (activePointerId == null) {
-                                    // Only a finger actually inside this
-                                    // stick's frame: the event can also carry
-                                    // a finger held on the other stick, and
-                                    // taking it would steal that stick.
-                                    val change = event.changes.firstOrNull { c ->
-                                        c.pressed && !c.previousPressed &&
-                                            c.position.x in 0f..size.width.toFloat() &&
-                                            c.position.y in 0f..size.height.toFloat()
-                                    }
-                                    if (change != null) {
-                                        activePointerId = change.id
-                                        change.consume()
-                                        beginTracking(center, change.position)
+                try {
+                    awaitPointerEventScope {
+                        while (true) {
+                            val event = awaitPointerEvent()
+                            val center = Offset(size.width / 2f, size.height / 2f)
+                            when (event.type) {
+                                PointerEventType.Press -> {
+                                    if (activePointerId == null) {
+                                        // Only a finger actually inside this
+                                        // stick's frame: the event can also carry
+                                        // a finger held on the other stick, and
+                                        // taking it would steal that stick.
+                                        val change = event.changes.firstOrNull { c ->
+                                            c.pressed && !c.previousPressed &&
+                                                c.position.x in 0f..size.width.toFloat() &&
+                                                c.position.y in 0f..size.height.toFloat()
+                                        }
+                                        if (change != null) {
+                                            activePointerId = change.id
+                                            change.consume()
+                                            beginTracking(center, change.position)
+                                        }
                                     }
                                 }
+                                PointerEventType.Move -> {
+                                    val id = activePointerId ?: continue
+                                    val change = event.changes.firstOrNull { it.id == id } ?: continue
+                                    if (!change.pressed) continue
+                                    change.consume()
+                                    val raw = change.position - center
+                                    val clamped = clampOffset(raw)
+                                    scope.launch { knobOffset.snapTo(clamped) }
+                                    val (x, y) = normalized(clamped)
+                                    onPositionChanged(x, y)
+                                }
+                                PointerEventType.Release -> {
+                                    val id = activePointerId ?: continue
+                                    val change = event.changes.firstOrNull { it.id == id } ?: continue
+                                    // Only our own finger lifting ends the
+                                    // stick: a Release event also carries the
+                                    // fingers still held, and releasing on
+                                    // their behalf is what made the stick slip
+                                    // the moment a second finger touched.
+                                    if (change.pressed) continue
+                                    change.consume()
+                                    endTracking()
+                                }
+                                else -> {}
                             }
-                            PointerEventType.Move -> {
-                                val id = activePointerId ?: continue
-                                val change = event.changes.firstOrNull { it.id == id } ?: continue
-                                if (!change.pressed) continue
-                                change.consume()
-                                val raw = change.position - center
-                                val clamped = clampOffset(raw)
-                                scope.launch { knobOffset.snapTo(clamped) }
-                                val (x, y) = normalized(clamped)
-                                onPositionChanged(x, y)
-                            }
-                            PointerEventType.Release -> {
-                                val id = activePointerId ?: continue
-                                val change = event.changes.firstOrNull { it.id == id } ?: continue
-                                // Only our own finger lifting ends the
-                                // stick: a Release event also carries the
-                                // fingers still held, and releasing on
-                                // their behalf is what made the stick slip
-                                // the moment a second finger touched.
-                                if (change.pressed) continue
-                                change.consume()
-                                endTracking()
-                            }
-                            PointerEventType.Cancel -> {
-                                val id = activePointerId ?: continue
-                                event.changes.firstOrNull { it.id == id }?.consume()
-                                endTracking()
-                            }
-                            else -> {}
                         }
                     }
+                } finally {
+                    endTracking()
                 }
             }
     ) {

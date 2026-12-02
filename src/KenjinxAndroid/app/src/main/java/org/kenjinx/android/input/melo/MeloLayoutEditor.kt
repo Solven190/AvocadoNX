@@ -126,7 +126,7 @@ fun MeloLayoutEditor(
     // closing the editor never creates a layout file.
     DisposableEffect(Unit) {
         onDispose {
-            val current = latestLayout.value
+            val current = latestLayout
             if (MeloLayoutStore.load(context, gameId) != current) {
                 MeloLayoutStore.save(context, current, gameId)
             }
