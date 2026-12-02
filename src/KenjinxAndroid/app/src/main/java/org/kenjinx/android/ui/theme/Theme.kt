@@ -20,9 +20,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
@@ -137,24 +135,8 @@ fun KenjinxAndroidTheme(
 
     val glassColors = remember(colorScheme, isDark) { glassColorsOf(colorScheme, isDark) }
 
-    val backgroundBrush = remember(preset, isDark) {
-        if (isDark) {
-            Brush.radialGradient(
-                colors = listOf(
-                    lerp(preset.background, preset.primary, 0.30f),
-                    lerp(preset.background, preset.surfaceVariant, 0.15f),
-                    preset.background
-                ),
-                radius = 1800f
-            )
-        } else {
-            Brush.linearGradient(
-                colors = listOf(
-                    preset.toLightColorScheme().background,
-                    preset.toLightColorScheme().surface
-                )
-            )
-        }
+    val backgroundBrush = remember(colorScheme, isDark) {
+        glassBackdropBrush(colorScheme, isDark)
     }
 
     val shapes = remember {

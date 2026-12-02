@@ -19,7 +19,6 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.outlined.ColorLens
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Speed
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -42,6 +41,8 @@ import androidx.preference.PreferenceManager
 import org.kenjinx.android.R
 import org.kenjinx.android.RegionCode
 import org.kenjinx.android.SystemLanguage
+import org.kenjinx.android.ui.theme.GlassTabPill
+import org.kenjinx.android.ui.theme.glassBackdropBrush
 import org.kenjinx.android.viewmodels.MemoryConfiguration
 import org.kenjinx.android.viewmodels.MemoryManagerMode
 import org.kenjinx.android.viewmodels.PerGameSettings
@@ -100,6 +101,8 @@ fun PerGameSettingsDialog(
         Triple("CPU", Icons.Outlined.Speed, 2),
     )
 
+    val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+
     Dialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false)
@@ -107,7 +110,7 @@ fun PerGameSettingsDialog(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background)
+                .background(glassBackdropBrush(MaterialTheme.colorScheme, isDark))
         ) {
             Column(modifier = Modifier.fillMaxSize()) {
                 Row(
@@ -199,17 +202,11 @@ fun PerGameSettingsDialog(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     itemsIndexed(categories) { index, category ->
-                        FilterChip(
+                        GlassTabPill(
                             selected = selectedCategoryIndex == index,
                             onClick = { selectedCategoryIndex = index },
-                            label = { Text(category.first) },
-                            leadingIcon = {
-                                Icon(
-                                    imageVector = category.second,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                            }
+                            icon = category.second,
+                            label = category.first
                         )
                     }
                 }

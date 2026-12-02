@@ -63,7 +63,6 @@ import androidx.compose.material.icons.outlined.VideogameAsset
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalIconButton
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -123,6 +122,7 @@ import org.kenjinx.android.ui.theme.getSavedTheme
 import org.kenjinx.android.ui.theme.getSavedThemeMode
 import org.kenjinx.android.ui.theme.saveThemeMode
 import org.kenjinx.android.ui.theme.saveThemePreference
+import org.kenjinx.android.ui.theme.GlassTabPill
 import org.kenjinx.android.ui.theme.glassPanel
 import org.kenjinx.android.viewmodels.DataImportState
 import org.kenjinx.android.viewmodels.DataResetState
@@ -527,17 +527,11 @@ class SettingViews {
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             itemsIndexed(categories) { index, category ->
-                                FilterChip(
+                                GlassTabPill(
                                     selected = selectedCategoryIndex == index,
                                     onClick = { selectedCategoryIndex = index },
-                                    label = { Text(category.first) },
-                                    leadingIcon = {
-                                        Icon(
-                                            imageVector = category.second,
-                                            contentDescription = null,
-                                            modifier = Modifier.size(18.dp)
-                                        )
-                                    }
+                                    icon = category.second,
+                                    label = category.first
                                 )
                             }
                         }

@@ -11,6 +11,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.horizontalScroll
@@ -246,14 +247,18 @@ class GameViews {
                         modifier = Modifier
                             .align(Alignment.TopEnd)
                             .padding(8.dp)
-                            .size(48.dp)
+                            .size(40.dp)
                             .glassPanel(shape = CircleShape, isPopup = true),
                         contentAlignment = Alignment.Center
                     ) {
-                        IconButton(onClick = { menuOpen = true }) {
+                        IconButton(
+                            onClick = { menuOpen = true },
+                            modifier = Modifier.size(40.dp)
+                        ) {
                             Icon(
                                 imageVector = Icons.Default.Pause,
-                                contentDescription = stringResource(R.string.game_menu_title)
+                                contentDescription = stringResource(R.string.game_menu_title),
+                                modifier = Modifier.size(20.dp)
                             )
                         }
                     }
@@ -443,14 +448,11 @@ class GameViews {
                 modifier = Modifier.fillMaxSize(),
                 contentAlignment = alignment
             ) {
-                Box(
-                    modifier = Modifier.padding(6.dp).then(
-                        if (showBackground) Modifier.glassPanel(
-                            shape = RoundedCornerShape(10.dp),
-                            isPopup = true
-                        ) else Modifier
-                    ),
-                    contentAlignment = Alignment.Center
+                Surface(
+                    modifier = Modifier.padding(6.dp),
+                    shape = RoundedCornerShape(10.dp),
+                    color = if (showBackground) MaterialTheme.colorScheme.surface.copy(alpha = 0.85f) else Color.Transparent,
+                    border = if (showBackground) BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)) else null
                 ) {
                     if (layout == QuickSettings.PerfOverlayLayout.Horizontal) {
                         Row(
