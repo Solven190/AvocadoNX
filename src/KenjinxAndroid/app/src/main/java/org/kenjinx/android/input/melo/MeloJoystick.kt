@@ -122,7 +122,7 @@ fun MeloJoystick(
         }
     }
 
-    val knobDp = with(density) { (framePx * 0.25f).toDp() }
+    val knobDp = with(density) { (framePx * 0.20f).toDp() }
 
     Box(
         modifier = modifier

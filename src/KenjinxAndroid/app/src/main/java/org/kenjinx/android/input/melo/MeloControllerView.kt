@@ -525,9 +525,11 @@ fun MeloControllerView(
         }
 
         @Composable
-        fun centerButtons(layout: MeloLayoutConfig, scale: Float) {
+        fun centerButtons(layout: MeloLayoutConfig, scale: Float, modifier: Modifier = Modifier) {
             Column(
-                horizontalAlignment = Alignment.CenterHorizontally
+                modifier = modifier,
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy((8f * fitScale).dp)
             ) {
                 if (stickButtons) {
                     Row(
@@ -538,6 +540,7 @@ fun MeloControllerView(
                         Box(Modifier.padding((16f * fitScale).dp)) {
                             button(MeloButtonById.getValue("leftStick"), layout.buttons["leftStick"], selectedButton == "leftStick")
                         }
+                        Spacer(Modifier.weight(1f))
                         Box(Modifier.padding((16f * fitScale).dp)) {
                             button(MeloButtonById.getValue("rightStick"), layout.buttons["rightStick"], selectedButton == "rightStick")
                         }
@@ -549,6 +552,7 @@ fun MeloControllerView(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     button(MeloButtonById.getValue("back"), layout.buttons["back"], selectedButton == "back")
+                    Spacer(Modifier.weight(1f))
                     button(MeloButtonById.getValue("start"), layout.buttons["start"], selectedButton == "start")
                 }
             }
@@ -580,16 +584,16 @@ fun MeloControllerView(
                 }
             } else {
                 Row(
-                    verticalAlignment = Alignment.Bottom
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column(verticalArrangement = Arrangement.spacedBy((26f * fitScale).dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy((20f * fitScale).dp)) {
                         shoulderRow(left = true, layout = layout, scale = scale)
                         stickCluster(isRight = false, stickLayout = leftStickLayout, layout = layout, scale = scale)
                     }
                     Spacer(Modifier.weight(1f))
-                    centerButtons(layout = layout, scale = scale)
+                    centerButtons(layout = layout, scale = scale, modifier = Modifier.weight(if (stickButtons) 2.5f else 1.8f))
                     Spacer(Modifier.weight(1f))
-                    Column(verticalArrangement = Arrangement.spacedBy((26f * fitScale).dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy((20f * fitScale).dp)) {
                         shoulderRow(left = false, layout = layout, scale = scale)
                         stickCluster(isRight = true, stickLayout = rightStickLayout, layout = layout, scale = scale)
                     }
