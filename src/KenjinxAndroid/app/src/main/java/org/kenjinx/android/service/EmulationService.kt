@@ -129,7 +129,6 @@ class EmulationService : Service() {
         try { KenjinxNative.detachWindow() } catch (_: Throwable) {}
         try { KenjinxNative.deviceCloseEmulation() } catch (_: Throwable) {}
         // Do NOT call graphicsSetPresentEnabled(false) here – it leads to a NullPointerException in VulkanRenderer.ReleaseSurface() on a cold start
-        // android.util.Log.d("EmuService", "hardCloseNativeIfStarted: $reason")
     }
 
     // ---- Notification ----

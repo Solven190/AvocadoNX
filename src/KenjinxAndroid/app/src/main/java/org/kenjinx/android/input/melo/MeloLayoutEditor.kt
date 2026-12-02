@@ -37,9 +37,11 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -117,6 +119,20 @@ fun MeloLayoutEditor(
         MeloDpadPoint(onStick = { _, _ -> })
     }
 
+    val latestLayout by rememberUpdatedState(layout)
+    // Save on dismiss too: a size, toggle, import, copy or reset that
+    // never reaches Done or a drag end is otherwise lost silently.
+    // Only writes when the disk copy differs, so merely opening and
+    // closing the editor never creates a layout file.
+    DisposableEffect(Unit) {
+        onDispose {
+            val current = latestLayout.value
+            if (MeloLayoutStore.load(context, gameId) != current) {
+                MeloLayoutStore.save(context, current, gameId)
+            }
+        }
+    }
+
     val importLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.GetContent()
     ) { uri ->
@@ -170,7 +186,9 @@ fun MeloLayoutEditor(
         val isLandscape = maxWidth > maxHeight
         // The inspector starts collapsed in landscape: the full card
         // covers the centre buttons, so it opens only when asked.
-        var inspectorExpanded by remember { mutableStateOf(!isLandscape) }
+        // It resets on rotation, so a collapsed portrait inspector does
+        // not stay collapsed in landscape and cover the buttons.
+        var inspectorExpanded by remember(isLandscape) { mutableStateOf(!isLandscape) }
         // Keep the inspector short enough that the bottom clusters stay
         // visible; in landscape it can show the whole controller card
         // without scrolling. It scrolls internally for the rest.
@@ -606,6 +624,7 @@ fun MeloLayoutEditor(
                 ) {
                     OutlinedButton(
                         onClick = {
+                            MeloLayoutStore.copyLayout(context, null, gameId)
                             layout = MeloLayoutStore.load(context, null)
                             showCopyDialog = false
                         },
@@ -617,6 +636,7 @@ fun MeloLayoutEditor(
                         if (other == gameId) continue
                         OutlinedButton(
                             onClick = {
+                                MeloLayoutStore.copyLayout(context, other, gameId)
                                 layout = MeloLayoutStore.load(context, other)
                                 showCopyDialog = false
                             },

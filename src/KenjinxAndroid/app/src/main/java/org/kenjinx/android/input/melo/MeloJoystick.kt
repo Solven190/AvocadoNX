@@ -1,6 +1,7 @@
 package org.kenjinx.android.input.melo
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.VectorConverter
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -12,10 +13,13 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -58,6 +62,13 @@ fun MeloJoystick(
     var framePx by remember { mutableStateOf(0f) }
     var activePointerId by remember { mutableStateOf<PointerId?>(null) }
     var didHitEdge by remember { mutableStateOf(false) }
+    val alwaysShowBackgroundState = rememberUpdatedState(alwaysShowBackground)
+    // Keep the background in step with the setting while the stick is idle.
+    LaunchedEffect(alwaysShowBackground) {
+        if (activePointerId == null) {
+            backgroundAlpha.animateTo(if (alwaysShowBackground) 1f else 0f, tween(150, easing = FastOutSlowInEasing))
+        }
+    }
 
     fun extendedRadiusPx(): Float {
         val boundary = if (framePx > 0f) framePx else 160f * density.density
@@ -94,10 +105,10 @@ fun MeloJoystick(
 
     fun beginTracking(center: Offset, position: Offset) {
         scope.launch { knobOffset.stop() }
-        scope.launch { knobScale.animateTo(1.12f, tween(120)) }
-        scope.launch { ringScale.animateTo(1.08f, tween(120)) }
-        if (!alwaysShowBackground) {
-            scope.launch { backgroundAlpha.animateTo(1f, tween(150)) }
+        scope.launch { knobScale.animateTo(1.12f, tween(150, easing = FastOutSlowInEasing)) }
+        scope.launch { ringScale.animateTo(1.08f, tween(150, easing = FastOutSlowInEasing)) }
+        if (!alwaysShowBackgroundState.value) {
+            scope.launch { backgroundAlpha.animateTo(1f, tween(150, easing = FastOutSlowInEasing)) }
         }
         didHitEdge = false
         val raw = position - center
@@ -110,16 +121,21 @@ fun MeloJoystick(
 
     fun endTracking() {
         activePointerId = null
-        scope.launch { knobScale.animateTo(1f, tween(150)) }
-        scope.launch { ringScale.animateTo(1f, tween(150)) }
-        if (!alwaysShowBackground) {
-            scope.launch { backgroundAlpha.animateTo(0f, tween(150)) }
+        scope.launch { knobScale.animateTo(1f, tween(150, easing = FastOutSlowInEasing)) }
+        scope.launch { ringScale.animateTo(1f, tween(150, easing = FastOutSlowInEasing)) }
+        if (!alwaysShowBackgroundState.value) {
+            scope.launch { backgroundAlpha.animateTo(0f, tween(150, easing = FastOutSlowInEasing)) }
         }
         onPositionChanged(0f, 0f)
         onActiveChanged(false)
         scope.launch {
             knobOffset.animateTo(Offset.Zero, spring(dampingRatio = 0.69f, stiffness = 467f))
         }
+    }
+
+    // Centre the stick if it leaves the composition while held.
+    DisposableEffect(Unit) {
+        onDispose { endTracking() }
     }
 
     val knobDp = with(density) { (framePx * 0.20f).toDp() }
@@ -172,6 +188,11 @@ fun MeloJoystick(
                                 // the moment a second finger touched.
                                 if (change.pressed) continue
                                 change.consume()
+                                endTracking()
+                            }
+                            PointerEventType.Cancel -> {
+                                val id = activePointerId ?: continue
+                                event.changes.firstOrNull { it.id == id }?.consume()
                                 endTracking()
                             }
                             else -> {}

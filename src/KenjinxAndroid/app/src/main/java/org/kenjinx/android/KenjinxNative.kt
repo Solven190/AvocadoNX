@@ -182,10 +182,12 @@ object KenjinxNative : KenjinxNativeJna by jnaInstance {
         val firstChoice =
             if (isQcom && requested == THREADING_AUTO) THREADING_SINGLE else requested
 
-        Log.i(
-            "KenjinxNative",
-            "graphicsInitialize: request=$requested firstChoice=$firstChoice hw=${Build.HARDWARE}"
-        )
+        if (BuildConfig.DEBUG) {
+            Log.i(
+                "KenjinxNative",
+                "graphicsInitialize: request=$requested firstChoice=$firstChoice hw=${Build.HARDWARE}"
+            )
+        }
 
         return try {
             jnaInstance.graphicsInitialize(

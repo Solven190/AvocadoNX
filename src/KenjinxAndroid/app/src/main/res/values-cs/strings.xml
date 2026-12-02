@@ -42,6 +42,7 @@
     <string name="common_close">Zavřít</string>
     <string name="common_delete">Odstranit</string>
     <string name="common_dismiss">Zavřít</string>
+    <string name="common_ok">OK</string>
     <string name="common_save">Uložit</string>
     <string name="common_starting">Spouštění…</string>
     <string name="content_description_expand">Rozbalit</string>
@@ -96,7 +97,6 @@
     <string name="controller_layout_default">Výchozí</string>
     <string name="copying_entry">Kopíruje se: %1$s</string>
     <string name="copying_progress">Kopíruje se… %1$d%%</string>
-    <string name="cpu_core_label">CPU %1$d</string>
     <string name="debug_logs">Protokoly ladění</string>
     <string name="desc_add_game_folder">Vyberte složku pro vyhledávání her.</string>
     <string name="desc_anisotropic_filtering">Zlepšuje kvalitu textur při šikmých úhlech.</string>
@@ -129,8 +129,6 @@
     <string name="desc_motion_sensor">Povolte vstup z gyroskopu a akcelerometru.</string>
     <string name="desc_nce">Spouštějte přeložený kód nativně pro lepší výkon.</string>
     <string name="desc_open_app_folder">Otevřete interní složku dat aplikace.</string>
-    <string name="desc_overlay_menu_position">Kde se zobrazuje plovoucí překryvná nabídka.</string>
-    <string name="desc_overlay_transparency">Upravte neprůhlednost plovoucí nabídky.</string>
     <string name="desc_performance_mode">Optimalizujte emulaci pro maximální výkon.</string>
     <string name="desc_pptc">Profilovaná trvalá mezipaměť překladu.</string>
     <string name="desc_region">Kód oblasti používaný emulovaným systémem.</string>
@@ -155,21 +153,21 @@
     <string name="dialog_app_data_import_done">Data byla úspěšně importována.</string>
     <string name="dialog_app_data_import_select_file">Vyberte soubor zip pro import složek bis, her, profilů a systému z jiné instalace Android.</string>
     <string name="dialog_app_data_import_title">Importovat data aplikace</string>
-    <string name="dialog_app_data_importing">Importují se data aplikace...</string>
+    <string name="dialog_app_data_importing">Importují se data aplikace…</string>
     <string name="dialog_app_data_reinit_confirm">Aktuální složky bis, her, profilů a systému budou resetovány. Chcete pokračovat?</string>
     <string name="dialog_app_data_reinit_title">Znovu inicializovat data aplikace</string>
     <string name="dialog_app_data_reset_done">Data byla úspěšně resetována.</string>
-    <string name="dialog_app_data_resetting">Resetují se data aplikace...</string>
+    <string name="dialog_app_data_resetting">Resetují se data aplikace…</string>
     <string name="dialog_firmware_install_confirm">Firmware %1$s bude nainstalován. Chcete pokračovat?</string>
     <string name="dialog_firmware_install_select_file">Vyberte soubor firmwaru (.zip nebo .xci) k instalaci.</string>
     <string name="dialog_firmware_installation_title">Instalace firmwaru</string>
     <string name="dialog_firmware_installed">Firmware %1$s.</string>
-    <string name="dialog_firmware_verifying">Ověřování vybraného souboru...</string>
+    <string name="dialog_firmware_verifying">Ověřování vybraného souboru…</string>
     <string name="dialog_key_install_confirm">Soubor klíče bude nainstalován. Chcete pokračovat?</string>
     <string name="dialog_key_install_select_file">Vyberte soubor prod.keys k instalaci.</string>
     <string name="dialog_key_installation_title">Instalace klíče</string>
     <string name="dialog_key_installed">Soubor klíče byl nainstalován.</string>
-    <string name="dialog_key_installing">Instaluje se soubor klíče...</string>
+    <string name="dialog_key_installing">Instaluje se soubor klíče…</string>
     <string name="dialog_loading">Načítání</string>
     <string name="dialog_no">Ne</string>
     <string name="dialog_select_file">Vybrat soubor</string>
@@ -198,16 +196,11 @@
     <string name="fs_global_access_log_mode">Režim globálního protokolu přístupu Fs</string>
     <string name="fs_integrity_check">Kontrola integrity Fs</string>
     <string name="game_amiibo_clear">Vymazat</string>
-    <string name="game_amiibo_slots_title">Sloty Amiibo</string>
     <string name="game_exit_game">Ukončit hru</string>
     <string name="game_exit_message">Opravdu chcete ukončit hru? Všechna neuložená data budou ztracena!</string>
     <string name="game_icon_desc">ikona %1$s</string>
     <string name="game_not_available">Není k dispozici</string>
     <string name="game_open_panel_desc">Otevřít panel</string>
-    <string name="game_toggle_motion_sensor_desc">Přepnout pohybový senzor</string>
-    <string name="game_toggle_stats_desc">Přepnout statistiky hry</string>
-    <string name="game_toggle_virtual_pad_desc">Přepnout virtuální pad</string>
-    <string name="game_toggle_vsync_desc">Přepnout VSync</string>
     <string name="graphics_logs">Protokoly grafiky</string>
     <string name="guest_logs">Protokoly hosta</string>
     <string name="home_error_loading_update">Chyba při načítání aktualizace. Přidejte prosím soubor aktualizace znovu</string>
@@ -226,7 +219,7 @@
     <string name="install_firmware">Nainstalovat firmware</string>
     <string name="install_keys">Nainstalovat klíče</string>
     <string name="installed_firmware_version">Nainstalovaná verze: %1$s</string>
-    <string name="installing_firmware">Instaluje se firmware %1$s...</string>
+    <string name="installing_firmware">Instaluje se firmware %1$s…</string>
     <string name="jit_cache_eviction">Vyprázdnění mezipaměti Jit</string>
     <string name="label_gpu_driver">Ovladač GPU</string>
     <string name="lang_american_english">Angličtina (USA)</string>
@@ -295,14 +288,6 @@
     <string name="orientation_sensor">Senzor</string>
     <string name="orientation_sensor_landscape">Senzor na šířku</string>
     <string name="orientation_sensor_portrait">Senzor na výšku</string>
-    <string name="overlay_menu_position">Pozice překryvné nabídky</string>
-    <string name="overlay_position_bottom_left">dole vlevo</string>
-    <string name="overlay_position_bottom_middle">dole uprostřed</string>
-    <string name="overlay_position_bottom_right">dole vpravo</string>
-    <string name="overlay_position_top_left">nahoře vlevo</string>
-    <string name="overlay_position_top_middle">nahoře uprostřed</string>
-    <string name="overlay_position_top_right">nahoře vpravo</string>
-    <string name="overlay_transparency">Průhlednost překryvu</string>
     <string name="per_game_reset">Obnovit globální</string>
     <string name="per_game_settings_desc">Nastavení pouze pro tuto hru. Nezměněná nastavení se řídí globálním nastavením.</string>
     <string name="performance_mode">Režim výkonu</string>
@@ -365,6 +350,7 @@
     <string name="shortcut_app_icon">Ikona aplikace</string>
     <string name="shortcut_choose_icon">Vybrat ikonu:</string>
     <string name="shortcut_created">Zástupce “%1$s” byl vytvořen.</string>
+    <string name="shortcut_creating">Vytváří se zástupce “%1$s”…</string>
     <string name="shortcut_custom_icon">Vlastní ikona</string>
     <string name="shortcut_default_label">Spustit hru</string>
     <string name="shortcut_dialog_title">Vytvořit zástupce</string>
@@ -372,10 +358,9 @@
     <string name="shortcut_failed_no_uri">Vytvoření zástupce se nezdařilo (nebylo nalezeno URI hry).</string>
     <string name="shortcut_name_label">Název</string>
     <string name="shortcut_name_title">Název zástupce</string>
+    <string name="shortcut_next_icon">Další (ikona)</string>
     <string name="shortcut_select_icon">Vybrat ikonu</string>
     <string name="shortcut_use_app_icon">Použít ikonu aplikace</string>
-    <string name="stats_total">Celkem</string>
-    <string name="stats_used">Použito</string>
     <string name="stretch_to_fullscreen">Roztáhnout na celou obrazovku</string>
     <string name="stub_logs">Protokoly stub</string>
     <string name="system_firmware">Systémový firmware</string>
@@ -417,7 +402,8 @@
     <string name="use_virtual_controller">Použít virtuální ovladač</string>
     <string name="users_title">Uživatelé</string>
     <string name="vsync">VSync</string>
-    <string name="vsync_switch">Switch</string>
+    <string name="vsync_switch">VSync Switch</string>
+
     <string name="vsync_unbounded">Neohraničený</string>
     <string name="warning_logs">Protokoly varování</string>
     <string name="welcome_back_to_setup">Zpět k nastavení</string>
@@ -471,6 +457,7 @@
     <string name="perf_overlay_layout_vertical">Svislé</string>
     <string name="perf_overlay_layout_horizontal">Vodorovné</string>
     <string name="perf_overlay_show_fps">Zobrazit FPS</string>
+    <string name="perf_overlay_fps_unit">FPS</string>
     <string name="perf_overlay_show_fps_desc">Zobrazit aktuální počet snímků za sekundu</string>
     <string name="perf_overlay_show_frametime">Zobrazit čas snímku</string>
     <string name="perf_overlay_show_frametime_desc">Zobrazit aktuální čas snímku v milisekundách</string>
@@ -486,7 +473,6 @@
     <string name="perf_overlay_show_battery_info_desc">Zobrazit aktuální odběr energie a zbývající kapacitu baterie</string>
     <string name="perf_overlay_frametime">Čas snímku</string>
     <string name="perf_overlay_speed">Rychlost</string>
-    <string name="perf_overlay_app_memory">Paměť aplikace</string>
     <string name="perf_overlay_system_memory">Systémová paměť</string>
     <string name="perf_overlay_battery_temp">Baterie</string>
     <string name="perf_overlay_battery_info">Informace o baterii</string>

@@ -42,6 +42,7 @@
     <string name="common_close">Stäng</string>
     <string name="common_delete">Ta bort</string>
     <string name="common_dismiss">Avvisa</string>
+    <string name="common_ok">OK</string>
     <string name="common_save">Spara</string>
     <string name="common_starting">Startar…</string>
     <string name="content_description_expand">Expandera</string>
@@ -96,7 +97,6 @@
     <string name="controller_layout_default">Standard</string>
     <string name="copying_entry">Kopierar: %1$s</string>
     <string name="copying_progress">Kopierar… %1$d%%</string>
-    <string name="cpu_core_label">CPU %1$d</string>
     <string name="debug_logs">Felsökningsloggar</string>
     <string name="desc_add_game_folder">Välj en mapp att skanna efter spel.</string>
     <string name="desc_anisotropic_filtering">Förbättrar texturkvaliteten i sneda vinklar.</string>
@@ -129,8 +129,6 @@
     <string name="desc_motion_sensor">Aktivera inmatning från gyroskop och accelerometer.</string>
     <string name="desc_nce">Kör översatt kod direkt för bättre prestanda.</string>
     <string name="desc_open_app_folder">Öppna den interna appdatamappen.</string>
-    <string name="desc_overlay_menu_position">Var den flytande överläggsmenyn visas.</string>
-    <string name="desc_overlay_transparency">Justera opaciteten för den flytande menyn.</string>
     <string name="desc_performance_mode">Optimera emuleringen för maximal prestanda.</string>
     <string name="desc_pptc">Profilerad persistent översättningscache.</string>
     <string name="desc_region">Regionskoden som det emulerade systemet använder.</string>
@@ -155,21 +153,21 @@
     <string name="dialog_app_data_import_done">Data har importerats.</string>
     <string name="dialog_app_data_import_select_file">Välj en zip-fil för att importera mapparna för bis, spel, profiler och system från en annan Android-installation.</string>
     <string name="dialog_app_data_import_title">Importera appdata</string>
-    <string name="dialog_app_data_importing">Importerar appdata...</string>
+    <string name="dialog_app_data_importing">Importerar appdata…</string>
     <string name="dialog_app_data_reinit_confirm">De aktuella mapparna för bis, spel, profiler och system kommer att återställas. Vill du fortsätta?</string>
     <string name="dialog_app_data_reinit_title">Återinitiera appdata</string>
     <string name="dialog_app_data_reset_done">Data har återställts.</string>
-    <string name="dialog_app_data_resetting">Återställer appdata...</string>
+    <string name="dialog_app_data_resetting">Återställer appdata…</string>
     <string name="dialog_firmware_install_confirm">Firmware %1$s kommer att installeras. Vill du fortsätta?</string>
     <string name="dialog_firmware_install_select_file">Välj en firmwarefil (.zip eller .xci) att installera.</string>
     <string name="dialog_firmware_installation_title">Installation av firmware</string>
     <string name="dialog_firmware_installed">Firmware %1$s.</string>
-    <string name="dialog_firmware_verifying">Verifierar vald fil...</string>
+    <string name="dialog_firmware_verifying">Verifierar vald fil…</string>
     <string name="dialog_key_install_confirm">Nyckelfilen kommer att installeras. Vill du fortsätta?</string>
     <string name="dialog_key_install_select_file">Välj din prod.keys-fil att installera.</string>
     <string name="dialog_key_installation_title">Installation av nyckel</string>
     <string name="dialog_key_installed">Nyckelfilen har installerats.</string>
-    <string name="dialog_key_installing">Installerar nyckelfil...</string>
+    <string name="dialog_key_installing">Installerar nyckelfil…</string>
     <string name="dialog_loading">Laddar</string>
     <string name="dialog_no">Nej</string>
     <string name="dialog_select_file">Välj fil</string>
@@ -198,16 +196,11 @@
     <string name="fs_global_access_log_mode">Läge för global Fs-åtkomstlogg</string>
     <string name="fs_integrity_check">Fs-integritetskontroll</string>
     <string name="game_amiibo_clear">Rensa</string>
-    <string name="game_amiibo_slots_title">Amiibo-platser</string>
     <string name="game_exit_game">Avsluta spelet</string>
     <string name="game_exit_message">Är du säker på att du vill avsluta spelet? All osparad data kommer att gå förlorad!</string>
     <string name="game_icon_desc">%1$s-ikon</string>
     <string name="game_not_available">Inte tillgänglig</string>
     <string name="game_open_panel_desc">Öppna panel</string>
-    <string name="game_toggle_motion_sensor_desc">Växla rörelsesensor</string>
-    <string name="game_toggle_stats_desc">Växla spelstatistik</string>
-    <string name="game_toggle_virtual_pad_desc">Växla virtuell pad</string>
-    <string name="game_toggle_vsync_desc">Växla VSync</string>
     <string name="graphics_logs">Grafikloggar</string>
     <string name="guest_logs">Gästloggar</string>
     <string name="home_error_loading_update">Fel vid inläsning av uppdateringen. Lägg till uppdateringsfilen igen</string>
@@ -226,7 +219,7 @@
     <string name="install_firmware">Installera firmware</string>
     <string name="install_keys">Installera nycklar</string>
     <string name="installed_firmware_version">Installerad version: %1$s</string>
-    <string name="installing_firmware">Installerar firmware %1$s...</string>
+    <string name="installing_firmware">Installerar firmware %1$s…</string>
     <string name="jit_cache_eviction">Rensning av Jit-cache</string>
     <string name="label_gpu_driver">GPU-drivrutin</string>
     <string name="lang_american_english">Engelska (USA)</string>
@@ -295,14 +288,6 @@
     <string name="orientation_sensor">Sensor</string>
     <string name="orientation_sensor_landscape">Sensor liggande</string>
     <string name="orientation_sensor_portrait">Sensor stående</string>
-    <string name="overlay_menu_position">Position för överläggsmeny</string>
-    <string name="overlay_position_bottom_left">nederst till vänster</string>
-    <string name="overlay_position_bottom_middle">nederst i mitten</string>
-    <string name="overlay_position_bottom_right">nederst till höger</string>
-    <string name="overlay_position_top_left">överst till vänster</string>
-    <string name="overlay_position_top_middle">överst i mitten</string>
-    <string name="overlay_position_top_right">överst till höger</string>
-    <string name="overlay_transparency">Transparens för överlägg</string>
     <string name="per_game_reset">Återställ till global</string>
     <string name="per_game_settings_desc">Inställningar endast för det här spelet. Oändrade inställningar följer den globala inställningen.</string>
     <string name="performance_mode">Prestaläge</string>
@@ -365,6 +350,7 @@
     <string name="shortcut_app_icon">Appikon</string>
     <string name="shortcut_choose_icon">Välj ikon:</string>
     <string name="shortcut_created">Genvägen “%1$s” har skapats.</string>
+    <string name="shortcut_creating">Skapar genvägen “%1$s”…</string>
     <string name="shortcut_custom_icon">Anpassad ikon</string>
     <string name="shortcut_default_label">Starta spel</string>
     <string name="shortcut_dialog_title">Skapa genväg</string>
@@ -372,10 +358,9 @@
     <string name="shortcut_failed_no_uri">Genvägen misslyckades (ingen spel-URI hittades).</string>
     <string name="shortcut_name_label">Namn</string>
     <string name="shortcut_name_title">Genvägens namn</string>
+    <string name="shortcut_next_icon">Nästa (ikon)</string>
     <string name="shortcut_select_icon">Välj ikon</string>
     <string name="shortcut_use_app_icon">Använd appikon</string>
-    <string name="stats_total">Totalt</string>
-    <string name="stats_used">Använt</string>
     <string name="stretch_to_fullscreen">Sträck till helskärm</string>
     <string name="stub_logs">Stubbloggar</string>
     <string name="system_firmware">Systemets firmware</string>
@@ -417,7 +402,8 @@
     <string name="use_virtual_controller">Använd virtuell handkontroll</string>
     <string name="users_title">Användare</string>
     <string name="vsync">VSync</string>
-    <string name="vsync_switch">Switch</string>
+    <string name="vsync_switch">VSync Switch</string>
+
     <string name="vsync_unbounded">Obegränsad</string>
     <string name="warning_logs">Varningsloggar</string>
     <string name="welcome_back_to_setup">Tillbaka till installationen</string>
@@ -471,6 +457,7 @@
     <string name="perf_overlay_layout_vertical">Vertikal</string>
     <string name="perf_overlay_layout_horizontal">Horisontell</string>
     <string name="perf_overlay_show_fps">Visa FPS</string>
+    <string name="perf_overlay_fps_unit">FPS</string>
     <string name="perf_overlay_show_fps_desc">Visa aktuella bilder per sekund</string>
     <string name="perf_overlay_show_frametime">Visa bildtid</string>
     <string name="perf_overlay_show_frametime_desc">Visa aktuell bildtid i millisekunder</string>
@@ -486,7 +473,6 @@
     <string name="perf_overlay_show_battery_info_desc">Visa aktuell strömförbrukning och återstående batterikapacitet</string>
     <string name="perf_overlay_frametime">Bildtid</string>
     <string name="perf_overlay_speed">Hastighet</string>
-    <string name="perf_overlay_app_memory">Appminne</string>
     <string name="perf_overlay_system_memory">Systemminne</string>
     <string name="perf_overlay_battery_temp">Batteri</string>
     <string name="perf_overlay_battery_info">Batteriinformation</string>

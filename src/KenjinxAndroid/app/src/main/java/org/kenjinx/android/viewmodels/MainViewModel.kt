@@ -57,6 +57,9 @@ class MainViewModel(val activity: MainActivity) {
     private var batteryTempCState: MutableState<Float>? = null
     private var batteryCurrentMaState: MutableState<Int>? = null
     private var batteryCapacityPctState: MutableState<Int>? = null
+    private var statShowSystemMemory: Boolean = true
+    private var statShowBatteryTemp: Boolean = true
+    private var statShowBatteryInfo: Boolean = true
     @Volatile var perfOverlayActive: Boolean = false
     private var progress: MutableState<String>? = null
     private var progressValue: MutableState<Float>? = null
@@ -159,6 +162,8 @@ class MainViewModel(val activity: MainActivity) {
     // -------------------------------------------------------------------------------
 
     fun loadGame(game: GameModel, overrideSettings: Boolean? = false, forceNceAndPptc: Boolean? = false): Int {
+        // A new launch starts with no active overrides.
+        PerGameSettingsStore.deactivate()
         if (emulationClosing || emulationRunning) {
             if (!waitForEmulationStop(5000)) {
                 return 0
@@ -473,7 +478,10 @@ class MainViewModel(val activity: MainActivity) {
         totalMem: MutableState<Int>,
         batteryTempC: MutableState<Float>,
         batteryCurrentMa: MutableState<Int>,
-        batteryCapacityPct: MutableState<Int>
+        batteryCapacityPct: MutableState<Int>,
+        showSystemMemory: Boolean = true,
+        showBatteryTemp: Boolean = true,
+        showBatteryInfo: Boolean = true
     ) {
         fifoState = fifo
         gameFpsState = gameFps
@@ -483,6 +491,9 @@ class MainViewModel(val activity: MainActivity) {
         batteryTempCState = batteryTempC
         batteryCurrentMaState = batteryCurrentMa
         batteryCapacityPctState = batteryCapacityPct
+        statShowSystemMemory = showSystemMemory
+        statShowBatteryTemp = showBatteryTemp
+        statShowBatteryInfo = showBatteryInfo
         perfOverlayActive = true
     }
 
@@ -504,21 +515,27 @@ class MainViewModel(val activity: MainActivity) {
         if (!perfOverlayActive) {
             return
         }
-        usedMemState?.let { usedMem ->
-            totalMemState?.let { totalMem ->
-                PerformanceMonitor.getMemoryUsage(
-                    usedMem,
-                    totalMem
-                )
+        if (statShowSystemMemory) {
+            usedMemState?.let { usedMem ->
+                totalMemState?.let { totalMem ->
+                    PerformanceMonitor.getMemoryUsage(
+                        usedMem,
+                        totalMem
+                    )
+                }
             }
         }
         if (!slowTick) {
             return
         }
-        batteryTempCState?.let { PerformanceMonitor.getBatteryTemperature(it) }
-        batteryCurrentMaState?.let { currentMa ->
-            batteryCapacityPctState?.let { capacityPct ->
-                PerformanceMonitor.getBatteryInfo(currentMa, capacityPct)
+        if (statShowBatteryTemp) {
+            batteryTempCState?.let { PerformanceMonitor.getBatteryTemperature(it) }
+        }
+        if (statShowBatteryInfo) {
+            batteryCurrentMaState?.let { currentMa ->
+                batteryCapacityPctState?.let { capacityPct ->
+                    PerformanceMonitor.getBatteryInfo(currentMa, capacityPct)
+                }
             }
         }
     }

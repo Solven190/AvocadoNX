@@ -41,6 +41,12 @@ namespace Ryujinx.HLE.HOS.Tamper.CodeEmitters
 
             // Use the conditional begin instruction stored in the stack.
             byte[] upperInstruction = context.CurrentBlock.BaseInstruction;
+
+            if (upperInstruction == null)
+            {
+                throw new TamperCompilationException("Unmatched end conditional");
+            }
+
             CodeType codeType = InstructionHelper.GetCodeType(upperInstruction);
 
             // Pop the current block of operations from the stack so control instructions

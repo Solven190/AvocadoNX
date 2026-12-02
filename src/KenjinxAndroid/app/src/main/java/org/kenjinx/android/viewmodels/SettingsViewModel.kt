@@ -76,10 +76,10 @@ class SettingsViewModel(val activity: MainActivity) {
         systemLanguage: MutableState<SystemLanguage>,
         regionCode: MutableState<RegionCode>
     ) {
-        memoryManagerMode.value = MemoryManagerMode.entries.toTypedArray()[sharedPref.getInt("memoryManagerMode", MemoryManagerMode.HostMappedUnsafe.ordinal)]
+        memoryManagerMode.value = MemoryManagerMode.entries.toTypedArray()[sharedPref.getInt("memoryManagerMode", MemoryManagerMode.HostMappedUnsafe.ordinal).coerceIn(0, MemoryManagerMode.entries.size - 1)]
         useNce.value = sharedPref.getBoolean("useNce", false)
-        memoryConfiguration.value = MemoryConfiguration.entries.toTypedArray()[sharedPref.getInt("memoryConfiguration", MemoryConfiguration.MemoryConfiguration4GiB.ordinal)]
-        vSyncMode.value = VSyncMode.entries.toTypedArray()[sharedPref.getInt("vSyncMode", VSyncMode.Switch.ordinal)]
+        memoryConfiguration.value = MemoryConfiguration.entries.toTypedArray()[sharedPref.getInt("memoryConfiguration", MemoryConfiguration.MemoryConfiguration4GiB.ordinal).coerceIn(0, MemoryConfiguration.entries.size - 1)]
+        vSyncMode.value = VSyncMode.entries.toTypedArray()[sharedPref.getInt("vSyncMode", VSyncMode.Switch.ordinal).coerceIn(0, VSyncMode.entries.size - 1)]
         enableDocked.value = sharedPref.getBoolean("enableDocked", true)
         enablePptc.value = sharedPref.getBoolean("enablePptc", true)
         enableLowPowerPptc.value = sharedPref.getBoolean("enableLowPowerPptc", false)

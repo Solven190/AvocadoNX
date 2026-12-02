@@ -1,7 +1,15 @@
 package org.kenjinx.android.input.melo
 
 import android.content.Context
+import android.util.Log
+import android.widget.Toast
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import org.json.JSONObject
+import org.kenjinx.android.R
 import java.io.File
 
 // Offset in dp, added to the element's default position
@@ -36,6 +44,13 @@ const val MeloDefaultControllerScale = 0.8f
 object MeloLayoutStore {
     private const val DIR_NAME = "controller_layouts"
     const val FILE_TYPE = "meloLayout"
+    private const val TAG = "MeloLayoutStore"
+
+    // Layout writes run on one IO thread, in order, so a later save can
+    // never be overwritten by an earlier one still in flight.
+    private val ioScope = CoroutineScope(SupervisorJob() + Dispatchers.IO.limitedParallelism(1))
+    private var pendingSave: Job? = null
+    private val warnedFiles = mutableSetOf<String>()
 
     fun dir(context: Context): File = File(context.noBackupFilesDir, DIR_NAME)
 
@@ -50,9 +65,18 @@ object MeloLayoutStore {
     }
 
     fun load(context: Context, gameId: String?): MeloLayoutConfig {
-        val data = runCatching { file(context, gameId).readText() }.getOrNull()
+        val f = file(context, gameId)
+        val data = runCatching { f.readText() }.getOrNull()
         val config = data?.let { parseConfig(it) }
         if (config != null) return config
+        if (data != null) {
+            // The file exists but does not parse: fall back, but say so
+            // once instead of silently discarding the custom layout.
+            Log.w(TAG, "Layout file ${f.name} could not be read; using default layout")
+            if (warnedFiles.add(f.absolutePath)) {
+                Toast.makeText(context, context.getString(R.string.melo_import_failed), Toast.LENGTH_LONG).show()
+            }
+        }
         if (gameId != null) return load(context, null)
         return MeloLayoutConfig()
     }
@@ -60,14 +84,20 @@ object MeloLayoutStore {
     fun save(context: Context, layout: MeloLayoutConfig, gameId: String?) {
         val d = dir(context)
         if (!d.exists()) d.mkdirs()
-        runCatching { file(context, gameId).writeText(toJson(layout)) }
+        val target = file(context, gameId)
+        pendingSave?.cancel()
+        pendingSave = ioScope.launch {
+            runCatching { target.writeText(toJson(layout)) }
+        }
     }
 
     fun reset(context: Context, gameId: String?) {
+        pendingSave?.cancel()
         runCatching { file(context, gameId).delete() }
     }
 
     fun resetAll(context: Context) {
+        pendingSave?.cancel()
         runCatching { dir(context).deleteRecursively() }
     }
 
@@ -87,6 +117,12 @@ object MeloLayoutStore {
             .sorted()
     }
 
+    // A stored offset outside a sane range can only come from a corrupt
+    // file; clamp it instead of letting a bad file push a button
+    // off-screen where its per-button Reset is unreachable.
+    private fun clampOffset(v: Float): Float =
+        if (v.isFinite()) v.coerceIn(-2000f, 2000f) else 0f
+
     fun parseConfig(json: String): MeloLayoutConfig? {
         return runCatching {
             val root = JSONObject(json)
@@ -100,8 +136,8 @@ object MeloLayoutStore {
                     val off = o.optJSONObject("offset")
                     buttons[key] = MeloButtonLayout(
                         offset = MeloOffset(
-                            x = off?.optDouble("width", 0.0)?.toFloat() ?: 0f,
-                            y = off?.optDouble("height", 0.0)?.toFloat() ?: 0f
+                            x = clampOffset(off?.optDouble("width", 0.0)?.toFloat() ?: 0f),
+                            y = clampOffset(off?.optDouble("height", 0.0)?.toFloat() ?: 0f)
                         ),
                         // A stored scale outside the editor range can only
                         // come from a corrupt file; ignore it (full size)
@@ -122,8 +158,8 @@ object MeloLayoutStore {
                     val off = o.optJSONObject("offset")
                     joysticks[key] = MeloJoystickLayout(
                         offset = MeloOffset(
-                            x = off?.optDouble("width", 0.0)?.toFloat() ?: 0f,
-                            y = off?.optDouble("height", 0.0)?.toFloat() ?: 0f
+                            x = clampOffset(off?.optDouble("width", 0.0)?.toFloat() ?: 0f),
+                            y = clampOffset(off?.optDouble("height", 0.0)?.toFloat() ?: 0f)
                         ),
                         scale = o.optDouble("scale", 1.0).toFloat().let { if (it in 0.5f..2.0f) it else 1f },
                         hide = o.optBoolean("hide", true),

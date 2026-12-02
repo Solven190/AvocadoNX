@@ -42,6 +42,7 @@
     <string name="common_close">Tutup</string>
     <string name="common_delete">Hapus</string>
     <string name="common_dismiss">Tutup</string>
+    <string name="common_ok">OK</string>
     <string name="common_save">Simpan</string>
     <string name="common_starting">Memulai…</string>
     <string name="content_description_expand">Perluas</string>
@@ -96,7 +97,6 @@
     <string name="controller_layout_default">Default</string>
     <string name="copying_entry">Menyalin: %1$s</string>
     <string name="copying_progress">Menyalin… %1$d%%</string>
-    <string name="cpu_core_label">CPU %1$d</string>
     <string name="debug_logs">Log Debug</string>
     <string name="desc_add_game_folder">Pilih folder untuk memindai game.</string>
     <string name="desc_anisotropic_filtering">Meningkatkan kualitas tekstur pada sudut miring.</string>
@@ -129,8 +129,6 @@
     <string name="desc_motion_sensor">Aktifkan input giroskop dan akselerometer.</string>
     <string name="desc_nce">Jalankan kode terjemahan secara native untuk performa yang lebih baik.</string>
     <string name="desc_open_app_folder">Buka folder data aplikasi internal.</string>
-    <string name="desc_overlay_menu_position">Tempat menu overlay mengambang muncul.</string>
-    <string name="desc_overlay_transparency">Sesuaikan opasitas menu mengambang.</string>
     <string name="desc_performance_mode">Optimalkan emulasi untuk performa maksimum.</string>
     <string name="desc_pptc">Cache Terjemahan Persisten Terprofil.</string>
     <string name="desc_region">Kode wilayah yang digunakan oleh sistem yang diemulasikan.</string>
@@ -155,21 +153,21 @@
     <string name="dialog_app_data_import_done">Data berhasil diimpor.</string>
     <string name="dialog_app_data_import_select_file">Pilih file zip untuk mengimpor folder bis, game, profil, dan sistem dari instalasi Android lain.</string>
     <string name="dialog_app_data_import_title">Impor Data Aplikasi</string>
-    <string name="dialog_app_data_importing">Mengimpor data aplikasi...</string>
+    <string name="dialog_app_data_importing">Mengimpor data aplikasi…</string>
     <string name="dialog_app_data_reinit_confirm">Folder bis, game, profil, dan sistem saat ini akan direset. Apakah Anda ingin melanjutkan?</string>
     <string name="dialog_app_data_reinit_title">Reset Data Aplikasi</string>
     <string name="dialog_app_data_reset_done">Data berhasil direset.</string>
-    <string name="dialog_app_data_resetting">Mereset data aplikasi...</string>
+    <string name="dialog_app_data_resetting">Mereset data aplikasi…</string>
     <string name="dialog_firmware_install_confirm">Firmware %1$s akan diinstal. Apakah Anda ingin melanjutkan?</string>
     <string name="dialog_firmware_install_select_file">Pilih file firmware (.zip atau .xci) untuk dipasang.</string>
     <string name="dialog_firmware_installation_title">Instalasi Firmware</string>
     <string name="dialog_firmware_installed">Firmware %1$s.</string>
-    <string name="dialog_firmware_verifying">Memverifikasi file yang dipilih...</string>
+    <string name="dialog_firmware_verifying">Memverifikasi file yang dipilih…</string>
     <string name="dialog_key_install_confirm">File kunci akan diinstal. Apakah Anda ingin melanjutkan?</string>
     <string name="dialog_key_install_select_file">Pilih file prod.keys Anda untuk dipasang.</string>
     <string name="dialog_key_installation_title">Instalasi Kunci</string>
     <string name="dialog_key_installed">File kunci terinstal.</string>
-    <string name="dialog_key_installing">Menginstal file kunci...</string>
+    <string name="dialog_key_installing">Menginstal file kunci…</string>
     <string name="dialog_loading">Memuat</string>
     <string name="dialog_no">Tidak</string>
     <string name="dialog_select_file">Pilih File</string>
@@ -198,16 +196,11 @@
     <string name="fs_global_access_log_mode">Mode Log Akses Global Fs</string>
     <string name="fs_integrity_check">Pemeriksaan Integritas Fs</string>
     <string name="game_amiibo_clear">Hapus</string>
-    <string name="game_amiibo_slots_title">Slot Amiibo</string>
     <string name="game_exit_game">Keluar dari Game</string>
     <string name="game_exit_message">Apakah Anda yakin ingin keluar dari game? Semua data yang belum disimpan akan hilang!</string>
     <string name="game_icon_desc">ikon %1$s</string>
     <string name="game_not_available">Tidak tersedia</string>
     <string name="game_open_panel_desc">Buka Panel</string>
-    <string name="game_toggle_motion_sensor_desc">Alihkan Sensor Gerakan</string>
-    <string name="game_toggle_stats_desc">Alihkan Statistik Game</string>
-    <string name="game_toggle_virtual_pad_desc">Alihkan Pad Virtual</string>
-    <string name="game_toggle_vsync_desc">Alihkan VSync</string>
     <string name="graphics_logs">Log Grafis</string>
     <string name="guest_logs">Log Tamu</string>
     <string name="home_error_loading_update">Kesalahan memuat update. Silakan tambahkan kembali file update</string>
@@ -226,7 +219,7 @@
     <string name="install_firmware">Instal Firmware</string>
     <string name="install_keys">Instal Kunci</string>
     <string name="installed_firmware_version">Versi terinstal: %1$s</string>
-    <string name="installing_firmware">Menginstal firmware %1$s...</string>
+    <string name="installing_firmware">Menginstal firmware %1$s…</string>
     <string name="jit_cache_eviction">Penghapusan Cache Jit</string>
     <string name="label_gpu_driver">Driver GPU</string>
     <string name="lang_american_english">Inggris (AS)</string>
@@ -295,14 +288,6 @@
     <string name="orientation_sensor">Sensor</string>
     <string name="orientation_sensor_landscape">Sensor Lanskap</string>
     <string name="orientation_sensor_portrait">Sensor Potret</string>
-    <string name="overlay_menu_position">Posisi Menu Overlay</string>
-    <string name="overlay_position_bottom_left">bawah kiri</string>
-    <string name="overlay_position_bottom_middle">bawah tengah</string>
-    <string name="overlay_position_bottom_right">bawah kanan</string>
-    <string name="overlay_position_top_left">atas kiri</string>
-    <string name="overlay_position_top_middle">atas tengah</string>
-    <string name="overlay_position_top_right">atas kanan</string>
-    <string name="overlay_transparency">Transparansi overlay</string>
     <string name="per_game_reset">Atur ulang ke global</string>
     <string name="per_game_settings_desc">Pengaturan hanya untuk game ini. Pengaturan yang tidak diubah mengikuti pengaturan global.</string>
     <string name="performance_mode">Mode Performa</string>
@@ -365,6 +350,7 @@
     <string name="shortcut_app_icon">Ikon aplikasi</string>
     <string name="shortcut_choose_icon">Pilih ikon:</string>
     <string name="shortcut_created">Pintasan “%1$s” dibuat.</string>
+    <string name="shortcut_creating">Membuat pintasan “%1$s”…</string>
     <string name="shortcut_custom_icon">Ikon kustom</string>
     <string name="shortcut_default_label">Mulai Game</string>
     <string name="shortcut_dialog_title">Buat pintasan</string>
@@ -372,10 +358,9 @@
     <string name="shortcut_failed_no_uri">Pintasan gagal (tidak ditemukan URI game).</string>
     <string name="shortcut_name_label">Nama</string>
     <string name="shortcut_name_title">Nama pintasan</string>
+    <string name="shortcut_next_icon">Berikutnya (Ikon)</string>
     <string name="shortcut_select_icon">Pilih ikon</string>
     <string name="shortcut_use_app_icon">Gunakan ikon aplikasi</string>
-    <string name="stats_total">Total</string>
-    <string name="stats_used">Terpakai</string>
     <string name="stretch_to_fullscreen">Regangkan ke Layar Penuh</string>
     <string name="stub_logs">Log Stub</string>
     <string name="system_firmware">Firmware Sistem</string>
@@ -417,7 +402,8 @@
     <string name="use_virtual_controller">Gunakan Kontroler Virtual</string>
     <string name="users_title">Pengguna</string>
     <string name="vsync">VSync</string>
-    <string name="vsync_switch">Switch</string>
+    <string name="vsync_switch">VSync Switch</string>
+
     <string name="vsync_unbounded">Tidak Terbatas</string>
     <string name="warning_logs">Log Peringatan</string>
     <string name="welcome_back_to_setup">Kembali ke penyiapan</string>
@@ -471,6 +457,7 @@
     <string name="perf_overlay_layout_vertical">Vertikal</string>
     <string name="perf_overlay_layout_horizontal">Horizontal</string>
     <string name="perf_overlay_show_fps">Tampilkan FPS</string>
+    <string name="perf_overlay_fps_unit">FPS</string>
     <string name="perf_overlay_show_fps_desc">Tampilkan frame per detik saat ini</string>
     <string name="perf_overlay_show_frametime">Tampilkan Frametime</string>
     <string name="perf_overlay_show_frametime_desc">Tampilkan waktu frame saat ini dalam milidetik</string>
@@ -486,7 +473,6 @@
     <string name="perf_overlay_show_battery_info_desc">Tampilkan konsumsi daya saat ini dan kapasitas baterai yang tersisa</string>
     <string name="perf_overlay_frametime">Frametime</string>
     <string name="perf_overlay_speed">Kecepatan</string>
-    <string name="perf_overlay_app_memory">Memori Aplikasi</string>
     <string name="perf_overlay_system_memory">Memori Sistem</string>
     <string name="perf_overlay_battery_temp">Baterai</string>
     <string name="perf_overlay_battery_info">Info Baterai</string>

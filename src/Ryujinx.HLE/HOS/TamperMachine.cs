@@ -19,7 +19,14 @@ namespace Ryujinx.HLE.HOS
         private Thread _tamperThread = null;
         private readonly ConcurrentQueue<ITamperProgram> _programs = new();
         private long _pressedKeys = 0;
-        private readonly Dictionary<string, ITamperProgram> _programDictionary = new();
+        private readonly ConcurrentDictionary<string, ITamperProgram> _programDictionary = new();
+        private readonly ConcurrentDictionary<ITamperProgram, byte> _loggedTamperFailures = new();
+
+        internal void ClearCheats()
+        {
+            _programDictionary.Clear();
+            _loggedTamperFailures.Clear();
+        }
 
         private void Activate()
         {
@@ -53,9 +60,9 @@ namespace Ryujinx.HLE.HOS
 
                 // Enable by default (Android does not (yet) have a UI that calls EnableCheats)
                 program.IsEnabled = true;
-            }
 
-            Activate();
+                Activate();
+            }
         }
 
         private static bool CanInstallOnPid(ulong pid)
@@ -164,6 +171,11 @@ namespace Ryujinx.HLE.HOS
             }
             catch (Exception ex)
             {
+                if (_loggedTamperFailures.TryAdd(program, 0))
+                {
+                    Logger.Warning?.Print(LogClass.TamperMachine, $"Tampering program {program.Name} failed: {ex.Message}");
+                }
+
                 Logger.Debug?.Print(LogClass.TamperMachine, $"The tampering program {program.Name} crashed, this can happen while the game is starting");
 
                 //if (!string.IsNullOrEmpty(ex.Message))

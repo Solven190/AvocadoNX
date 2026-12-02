@@ -23,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -205,7 +206,7 @@ class UiHandler {
                             .weight(1f)
                             .padding(horizontal = 8.dp)
                     ) {
-                        Text(text = "Ok")
+                        Text(text = stringResource(R.string.common_ok))
                     }
                 }
             }

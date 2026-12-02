@@ -42,6 +42,7 @@
     <string name="common_close">Đóng</string>
     <string name="common_delete">Xóa</string>
     <string name="common_dismiss">Bỏ qua</string>
+    <string name="common_ok">OK</string>
     <string name="common_save">Lưu</string>
     <string name="common_starting">Đang bắt đầu…</string>
     <string name="content_description_expand">Mở rộng</string>
@@ -96,7 +97,6 @@
     <string name="controller_layout_default">Mặc định</string>
     <string name="copying_entry">Đang sao chép: %1$s</string>
     <string name="copying_progress">Đang sao chép… %1$d%%</string>
-    <string name="cpu_core_label">CPU %1$d</string>
     <string name="debug_logs">Nhật ký gỡ lỗi</string>
     <string name="desc_add_game_folder">Chọn một thư mục để quét trò chơi.</string>
     <string name="desc_anisotropic_filtering">Cải thiện chất lượng họa tiết ở góc xiên.</string>
@@ -129,8 +129,6 @@
     <string name="desc_motion_sensor">Bật đầu vào con quay hồi chuyển và gia tốc kế.</string>
     <string name="desc_nce">Chạy mã đã dịch trực tiếp để có hiệu năng tốt hơn.</string>
     <string name="desc_open_app_folder">Mở thư mục dữ liệu nội bộ của ứng dụng.</string>
-    <string name="desc_overlay_menu_position">Vị trí menu nổi xuất hiện.</string>
-    <string name="desc_overlay_transparency">Điều chỉnh độ mờ của menu nổi.</string>
     <string name="desc_performance_mode">Tối ưu mô phỏng để có hiệu năng tối đa.</string>
     <string name="desc_pptc">Bộ nhớ đệm dịch thuật bền vững đã phân tích.</string>
     <string name="desc_region">Mã vùng hệ thống mô phỏng sử dụng.</string>
@@ -155,21 +153,21 @@
     <string name="dialog_app_data_import_done">Đã nhập dữ liệu thành công.</string>
     <string name="dialog_app_data_import_select_file">Chọn tệp zip để nhập các thư mục bis, game, hồ sơ và hệ thống từ một bản cài đặt Android khác.</string>
     <string name="dialog_app_data_import_title">Nhập dữ liệu ứng dụng</string>
-    <string name="dialog_app_data_importing">Đang nhập dữ liệu ứng dụng...</string>
+    <string name="dialog_app_data_importing">Đang nhập dữ liệu ứng dụng…</string>
     <string name="dialog_app_data_reinit_confirm">Các thư mục bis, game, hồ sơ và hệ thống hiện tại sẽ được đặt lại. Bạn có muốn tiếp tục không?</string>
     <string name="dialog_app_data_reinit_title">Đặt lại dữ liệu ứng dụng</string>
     <string name="dialog_app_data_reset_done">Đã đặt lại dữ liệu thành công.</string>
-    <string name="dialog_app_data_resetting">Đang đặt lại dữ liệu ứng dụng...</string>
+    <string name="dialog_app_data_resetting">Đang đặt lại dữ liệu ứng dụng…</string>
     <string name="dialog_firmware_install_confirm">Firmware %1$s sẽ được cài đặt. Bạn có muốn tiếp tục không?</string>
     <string name="dialog_firmware_install_select_file">Chọn một tệp firmware (.zip hoặc .xci) để cài đặt.</string>
     <string name="dialog_firmware_installation_title">Cài đặt firmware</string>
     <string name="dialog_firmware_installed">Firmware %1$s.</string>
-    <string name="dialog_firmware_verifying">Đang xác minh tệp đã chọn...</string>
+    <string name="dialog_firmware_verifying">Đang xác minh tệp đã chọn…</string>
     <string name="dialog_key_install_confirm">Tệp khóa sẽ được cài đặt. Bạn có muốn tiếp tục không?</string>
     <string name="dialog_key_install_select_file">Chọn tệp prod.keys của bạn để cài đặt.</string>
     <string name="dialog_key_installation_title">Cài đặt khóa</string>
     <string name="dialog_key_installed">Đã cài đặt tệp khóa.</string>
-    <string name="dialog_key_installing">Đang cài đặt tệp khóa...</string>
+    <string name="dialog_key_installing">Đang cài đặt tệp khóa…</string>
     <string name="dialog_loading">Đang tải</string>
     <string name="dialog_no">Không</string>
     <string name="dialog_select_file">Chọn tệp</string>
@@ -198,16 +196,11 @@
     <string name="fs_global_access_log_mode">Chế độ nhật ký truy cập toàn cục Fs</string>
     <string name="fs_integrity_check">Kiểm tra tính toàn vẹn Fs</string>
     <string name="game_amiibo_clear">Xóa</string>
-    <string name="game_amiibo_slots_title">Khe Amiibo</string>
     <string name="game_exit_game">Thoát game</string>
     <string name="game_exit_message">Bạn có chắc muốn thoát game không? Tất cả dữ liệu chưa lưu sẽ bị mất!</string>
     <string name="game_icon_desc">biểu tượng %1$s</string>
     <string name="game_not_available">Không có sẵn</string>
     <string name="game_open_panel_desc">Mở bảng</string>
-    <string name="game_toggle_motion_sensor_desc">Bật/tắt cảm biến chuyển động</string>
-    <string name="game_toggle_stats_desc">Bật/tắt thống kê game</string>
-    <string name="game_toggle_virtual_pad_desc">Bật/tắt tay cầm ảo</string>
-    <string name="game_toggle_vsync_desc">Bật/tắt VSync</string>
     <string name="graphics_logs">Nhật ký đồ họa</string>
     <string name="guest_logs">Nhật ký khách</string>
     <string name="home_error_loading_update">Lỗi khi tải bản cập nhật. Vui lòng thêm lại tệp cập nhật</string>
@@ -226,7 +219,7 @@
     <string name="install_firmware">Cài đặt firmware</string>
     <string name="install_keys">Cài đặt khóa</string>
     <string name="installed_firmware_version">Phiên bản đã cài đặt: %1$s</string>
-    <string name="installing_firmware">Đang cài đặt firmware %1$s...</string>
+    <string name="installing_firmware">Đang cài đặt firmware %1$s…</string>
     <string name="jit_cache_eviction">Xóa bộ nhớ đệm Jit</string>
     <string name="label_gpu_driver">Trình điều khiển GPU</string>
     <string name="lang_american_english">Tiếng Anh (Mỹ)</string>
@@ -295,14 +288,6 @@
     <string name="orientation_sensor">Cảm biến</string>
     <string name="orientation_sensor_landscape">Cảm biến ngang</string>
     <string name="orientation_sensor_portrait">Cảm biến dọc</string>
-    <string name="overlay_menu_position">Vị trí menu lớp phủ</string>
-    <string name="overlay_position_bottom_left">dưới trái</string>
-    <string name="overlay_position_bottom_middle">dưới giữa</string>
-    <string name="overlay_position_bottom_right">dưới phải</string>
-    <string name="overlay_position_top_left">trên trái</string>
-    <string name="overlay_position_top_middle">trên giữa</string>
-    <string name="overlay_position_top_right">trên phải</string>
-    <string name="overlay_transparency">Độ trong suốt của lớp phủ</string>
     <string name="per_game_reset">Đặt lại về chung</string>
     <string name="per_game_settings_desc">Cài đặt chỉ cho game này. Các cài đặt không thay đổi sẽ theo cài đặt chung.</string>
     <string name="performance_mode">Chế độ hiệu năng</string>
@@ -365,6 +350,7 @@
     <string name="shortcut_app_icon">Biểu tượng ứng dụng</string>
     <string name="shortcut_choose_icon">Chọn biểu tượng:</string>
     <string name="shortcut_created">Đã tạo lối tắt “%1$s”.</string>
+    <string name="shortcut_creating">Đang tạo lối tắt “%1$s”…</string>
     <string name="shortcut_custom_icon">Biểu tượng tùy chỉnh</string>
     <string name="shortcut_default_label">Bắt đầu game</string>
     <string name="shortcut_dialog_title">Tạo lối tắt</string>
@@ -372,10 +358,9 @@
     <string name="shortcut_failed_no_uri">Tạo lối tắt thất bại (không tìm thấy URI game).</string>
     <string name="shortcut_name_label">Tên</string>
     <string name="shortcut_name_title">Tên lối tắt</string>
+    <string name="shortcut_next_icon">Tiếp theo (Biểu tượng)</string>
     <string name="shortcut_select_icon">Chọn biểu tượng</string>
     <string name="shortcut_use_app_icon">Dùng biểu tượng ứng dụng</string>
-    <string name="stats_total">Tổng</string>
-    <string name="stats_used">Đã dùng</string>
     <string name="stretch_to_fullscreen">Kéo giãn toàn màn hình</string>
     <string name="stub_logs">Nhật ký Stub</string>
     <string name="system_firmware">Firmware hệ thống</string>
@@ -417,7 +402,8 @@
     <string name="use_virtual_controller">Dùng tay cầm ảo</string>
     <string name="users_title">Người dùng</string>
     <string name="vsync">VSync</string>
-    <string name="vsync_switch">Switch</string>
+    <string name="vsync_switch">VSync Switch</string>
+
     <string name="vsync_unbounded">Không giới hạn</string>
     <string name="warning_logs">Nhật ký cảnh báo</string>
     <string name="welcome_back_to_setup">Quay lại thiết lập</string>
@@ -471,6 +457,7 @@
     <string name="perf_overlay_layout_vertical">Dọc</string>
     <string name="perf_overlay_layout_horizontal">Ngang</string>
     <string name="perf_overlay_show_fps">Hiển thị FPS</string>
+    <string name="perf_overlay_fps_unit">FPS</string>
     <string name="perf_overlay_show_fps_desc">Hiển thị số khung hình trên giây hiện tại</string>
     <string name="perf_overlay_show_frametime">Hiển thị thời gian khung hình</string>
     <string name="perf_overlay_show_frametime_desc">Hiển thị thời gian khung hình hiện tại tính bằng mili giây</string>
@@ -486,7 +473,6 @@
     <string name="perf_overlay_show_battery_info_desc">Hiển thị mức tiêu thụ điện hiện tại và dung lượng pin còn lại</string>
     <string name="perf_overlay_frametime">Thời gian khung hình</string>
     <string name="perf_overlay_speed">Tốc độ</string>
-    <string name="perf_overlay_app_memory">Bộ nhớ ứng dụng</string>
     <string name="perf_overlay_system_memory">Bộ nhớ hệ thống</string>
     <string name="perf_overlay_battery_temp">Pin</string>
     <string name="perf_overlay_battery_info">Thông tin pin</string>

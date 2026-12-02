@@ -97,6 +97,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.SolidColor
@@ -167,6 +168,10 @@ import org.kenjinx.android.cheats.importCheatTxt
 import org.kenjinx.android.cheats.listMods
 import org.kenjinx.android.cheats.deleteMod
 import org.kenjinx.android.cheats.importModsZip
+
+// Touch controls
+import org.kenjinx.android.input.melo.MeloLayoutEditor
+import org.kenjinx.android.input.melo.MeloLayoutStore
 
 // Saves
 import org.kenjinx.android.saves.*
@@ -447,6 +452,7 @@ class HomeViews {
 
             // Per-game settings UI state
             val openPerGameSettingsDialog = remember { mutableStateOf(false) }
+    val openMeloLayoutEditor = remember { mutableStateOf(false) }
 
             // Mods UI state
             val openModsDialog = remember { mutableStateOf(false) }
@@ -1047,6 +1053,20 @@ class HomeViews {
                                                 showError.value = act?.getString(R.string.home_no_title_selected) ?: ""
                                             }
                                         }
+                                    ),
+                                    GameMenuAction(
+                                        label = stringResource(R.string.melo_edit_layout),
+                                        icon = Icons.Outlined.VideogameAsset,
+                                        onClick = {
+                                            dismissAppActions()
+                                            val gm = viewModel.mainViewModel?.selected
+                                            val act = viewModel.activity
+                                            if (gm != null && !gm.titleId.isNullOrEmpty() && act != null) {
+                                                openMeloLayoutEditor.value = true
+                                            } else {
+                                                showError.value = act?.getString(R.string.home_no_title_selected) ?: ""
+                                            }
+                                        }
                                     )
                                 ),
                                 listOf(
@@ -1135,11 +1155,16 @@ class HomeViews {
                                         TextButton(onClick = {
                                             val act2 = act
                                             if (act2 != null && titleId.isNotEmpty()) {
-                                                CheatPrefs(act2).setEnabled(titleId, enabledCheatKeys.value)
-                                                applyCheatSelectionOnDisk(act2, titleId, enabledCheatKeys.value)
-                                                cheatsForSelected.value = loadCheatsFromDisk(act2, titleId)
+                                                if (applyCheatSelectionOnDisk(act2, titleId, enabledCheatKeys.value)) {
+                                                    CheatPrefs(act2).setEnabled(titleId, enabledCheatKeys.value)
+                                                    cheatsForSelected.value = loadCheatsFromDisk(act2, titleId)
+                                                    openCheatsDialog.value = false
+                                                } else {
+                                                    showError.value = "Failed to save cheats. Your selections were not saved."
+                                                }
+                                            } else {
+                                                openCheatsDialog.value = false
                                             }
-                                            openCheatsDialog.value = false
                                         }) { Text(stringResource(R.string.common_save)) }
                                     }
                                 }
@@ -1210,6 +1235,21 @@ class HomeViews {
                             gameTitle = gm.titleName,
                             activity = act,
                             onDismiss = { openPerGameSettingsDialog.value = false }
+                        )
+                    }
+                }
+
+                // --- Per-game controller layout editor ---
+                if (openMeloLayoutEditor.value) {
+                    val gm = viewModel.mainViewModel?.selected
+                    val act = viewModel.activity
+                    val titleId = gm?.titleId
+                    if (!titleId.isNullOrEmpty() && act != null) {
+                        MeloLayoutEditorDialog(
+                            titleId = titleId,
+                            gameTitle = gm.titleName,
+                            activity = act,
+                            onDismiss = { openMeloLayoutEditor.value = false }
                         )
                     }
                 }
@@ -1754,6 +1794,58 @@ internal data class GameMenuAction(
     val highlighted: Boolean = false,
     val destructive: Boolean = false
 )
+
+// Per-game controller layout editor, opened from the game menu.
+// Wires the editor to the selected game's titleId and the current
+// Melo settings, and persists the result for that game only.
+@Composable
+private fun MeloLayoutEditorDialog(
+    titleId: String,
+    gameTitle: String?,
+    activity: Activity,
+    onDismiss: () -> Unit
+) {
+    val context = LocalContext.current
+    val initialLayout = remember { MeloLayoutStore.load(context, titleId) }
+    val qs = remember { QuickSettings(activity) }
+    var meloControllerScale by remember { mutableStateOf(qs.meloControllerScale) }
+    var meloButtonSlide by remember { mutableStateOf(qs.meloButtonSlide) }
+    var meloJoystickDpad by remember { mutableStateOf(qs.meloJoystickDpad) }
+    var meloHaptics by remember { mutableStateOf(qs.meloHaptics) }
+
+    fun persistMeloSettings() {
+        val q = QuickSettings(activity)
+        q.meloControllerScale = meloControllerScale
+        q.meloButtonSlide = meloButtonSlide
+        q.meloJoystickDpad = meloJoystickDpad
+        q.meloHaptics = meloHaptics
+        q.save()
+    }
+
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        MeloLayoutEditor(
+            initialLayout = initialLayout,
+            gameId = titleId,
+            gameName = gameTitle,
+            globalScale = meloControllerScale,
+            onGlobalScaleChange = { meloControllerScale = it; persistMeloSettings() },
+            slideEnabled = meloButtonSlide,
+            onSlideEnabledChange = { meloButtonSlide = it; persistMeloSettings() },
+            dpadAsStick = meloJoystickDpad,
+            onDpadAsStickChange = { meloJoystickDpad = it; persistMeloSettings() },
+            hapticsEnabled = meloHaptics,
+            onHapticsEnabledChange = { meloHaptics = it; persistMeloSettings() },
+            onDone = { layout ->
+                MeloLayoutStore.save(context, layout, titleId)
+                persistMeloSettings()
+            },
+            onDismiss = onDismiss
+        )
+    }
+}
 
 @Composable
 private fun LibrarySearchField(

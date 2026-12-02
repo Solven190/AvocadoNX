@@ -1,13 +1,16 @@
-<?xml version="1.0" encoding="utf-8"?><!--
-   Sample backup rules file; uncomment and customize as necessary.
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   Backup rules for API 29-30 (minSdk is 29). This file is used where
+   data_extraction_rules.xml does not apply. Same policy as
+   data_extraction_rules.xml: key material, firmware, cheats/mods and
+   save data stay on the device and are excluded from Auto Backup.
+   Paths are relative to getExternalFilesDir(null).
    See https://developer.android.com/guide/topics/data/autobackup
    for details.
-   Note: This file is ignored for devices older that API 31
-   See https://developer.android.com/about/versions/12/backup-restore
 -->
 <full-backup-content>
-    <!--
-   <include domain="sharedpref" path="."/>
-   <exclude domain="sharedpref" path="device.xml"/>
--->
+    <exclude domain="external" path="system/" />
+    <exclude domain="external" path="mods/" />
+    <exclude domain="external" path="sdcard/" />
+    <exclude domain="external" path="bis/" />
 </full-backup-content>

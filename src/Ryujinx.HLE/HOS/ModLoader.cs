@@ -376,6 +376,7 @@ namespace Ryujinx.HLE.HOS
             string cheatName = DefaultCheatName;
             List<string> instructions = [];
             List<Cheat> cheats = [];
+            bool skipSection = false;
 
             using StreamReader cheatData = cheatFile.OpenText();
             while (cheatData.ReadLine() is { } line)
@@ -387,12 +388,23 @@ namespace Ryujinx.HLE.HOS
                     // This line starts a new cheat section.
                     if (!line.EndsWith(']') || line.Length < 3)
                     {
-                        // Skip the entire file if there's any error while parsing the cheat file.
+                        Logger.Warning?.Print(LogClass.ModLoader, $"Ignoring malformed cheat section header '{line}' in '{cheatFile.FullName}'");
 
-                        Logger.Warning?.Print(LogClass.ModLoader, $"Ignoring cheat '{cheatFile.FullName}' because it is malformed");
+                        // Add the previous section to the list.
+                        if (instructions.Count > 0)
+                        {
+                            cheats.Add(new Cheat($"<{cheatName} Cheat>", cheatFile, instructions));
+                        }
 
-                        return Array.Empty<Cheat>();
+                        // Skip the malformed section and keep parsing the rest of the file.
+                        cheatName = DefaultCheatName;
+                        instructions = [];
+                        skipSection = true;
+
+                        continue;
                     }
+
+                    skipSection = false;
 
                     // Add the previous section to the list.
                     if (instructions.Count > 0)
@@ -406,8 +418,13 @@ namespace Ryujinx.HLE.HOS
                 }
                 else if (line.Length > 0)
                 {
+                    if (skipSection)
+                    {
+                        continue;
+                    }
+
                     // Skip comments and section markers.
-                    if (line[0] == ';' || (line[0] == '{' && line[^1] == '}'))
+                    if (line[0] == ';' || line[0] == '{')
                     {
                         continue;
                     }
@@ -462,7 +479,7 @@ namespace Ryujinx.HLE.HOS
                 if (!searchDir.Exists)
                 {
                     Logger.Warning?.Print(LogClass.ModLoader, $"Mod Search Dir '{searchDir.FullName}' doesn't exist");
-                    return;
+                    continue;
                 }
 
                 if (!TryQuery(searchDir, patches, modCaches))
@@ -754,6 +771,8 @@ namespace Ryujinx.HLE.HOS
                 return;
             }
 
+            tamperMachine.ClearCheats();
+
             List<Cheat> cheats = mods.Cheats;
             Dictionary<string, ulong> processExes = new();
 
@@ -794,18 +813,20 @@ namespace Ryujinx.HLE.HOS
                 tamperMachine.InstallAtmosphereCheat(cheat.Name, cheatId, cheat.Instructions, tamperInfo, exeAddress);
             }
 
-            EnableCheats(applicationId, tamperMachine);
+            try
+            {
+                EnableCheats(applicationId, tamperMachine);
+            }
+            catch (Exception ex)
+            {
+                Logger.Warning?.Print(LogClass.ModLoader, $"Failed to apply enabled cheats: {ex.Message}");
+            }
         }
 
+        // Cheat enable state comes from the cheat files.
         internal static void EnableCheats(ulong applicationId, TamperMachine tamperMachine)
         {
-            DirectoryInfo contentDirectory = FindApplicationDir(new DirectoryInfo(Path.Combine(GetModsBasePath(), AmsContentsDir)), $"{applicationId:x16}");
-            string enabledCheatsPath = Path.Combine(contentDirectory.FullName, CheatDir, "enabled.txt");
-
-            if (File.Exists(enabledCheatsPath))
-            {
-                tamperMachine.EnableCheats(File.ReadAllLines(enabledCheatsPath));
-            }
+            return;
         }
 
         private static bool ApplyProgramPatches(IEnumerable<Mod<DirectoryInfo>> mods, int protectedOffset, params ReadOnlySpan<IExecutable> programs)

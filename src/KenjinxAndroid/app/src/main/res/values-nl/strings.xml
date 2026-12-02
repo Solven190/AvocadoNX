@@ -42,6 +42,7 @@
     <string name="common_close">Sluiten</string>
     <string name="common_delete">Verwijderen</string>
     <string name="common_dismiss">Negeren</string>
+    <string name="common_ok">OK</string>
     <string name="common_save">Opslaan</string>
     <string name="common_starting">Starten…</string>
     <string name="content_description_expand">Uitklappen</string>
@@ -96,7 +97,6 @@
     <string name="controller_layout_default">Standaard</string>
     <string name="copying_entry">Kopiëren: %1$s</string>
     <string name="copying_progress">Kopiëren… %1$d%%</string>
-    <string name="cpu_core_label">CPU %1$d</string>
     <string name="debug_logs">Debug-logboeken</string>
     <string name="desc_add_game_folder">Selecteer een map om games te scannen.</string>
     <string name="desc_anisotropic_filtering">Verbetert de textuurkwaliteit onder schuine hoeken.</string>
@@ -129,8 +129,6 @@
     <string name="desc_motion_sensor">Schakel gyroscoop- en accelerometer-invoer in.</string>
     <string name="desc_nce">Voer vertaalde code native uit voor betere prestaties.</string>
     <string name="desc_open_app_folder">Open de interne appgegevensmap.</string>
-    <string name="desc_overlay_menu_position">Waar het zwevende overlaymenu verschijnt.</string>
-    <string name="desc_overlay_transparency">Pas de dekking van het zwevende menu aan.</string>
     <string name="desc_performance_mode">Optimaliseer emulatie voor maximale prestaties.</string>
     <string name="desc_pptc">Geprofileerde persistente vertaalcache.</string>
     <string name="desc_region">Regiocode die door het geëmuleerde systeem wordt gebruikt.</string>
@@ -155,21 +153,21 @@
     <string name="dialog_app_data_import_done">Gegevens succesvol geïmporteerd.</string>
     <string name="dialog_app_data_import_select_file">Selecteer een zip-bestand om bis-, game-, profiel- en systeemmappen te importeren vanaf een andere Android-installatie.</string>
     <string name="dialog_app_data_import_title">Appgegevens importeren</string>
-    <string name="dialog_app_data_importing">Appgegevens importeren...</string>
+    <string name="dialog_app_data_importing">Appgegevens importeren…</string>
     <string name="dialog_app_data_reinit_confirm">De huidige bis-, game-, profiel- en systeemmappen worden gereset. Wilt u doorgaan?</string>
     <string name="dialog_app_data_reinit_title">Appgegevens opnieuw initialiseren</string>
     <string name="dialog_app_data_reset_done">Gegevens succesvol gereset.</string>
-    <string name="dialog_app_data_resetting">Appgegevens resetten...</string>
+    <string name="dialog_app_data_resetting">Appgegevens resetten…</string>
     <string name="dialog_firmware_install_confirm">Firmware %1$s wordt geïnstalleerd. Wilt u doorgaan?</string>
     <string name="dialog_firmware_install_select_file">Selecteer een firmwarebestand (.zip of .xci) om te installeren.</string>
     <string name="dialog_firmware_installation_title">Firmware-installatie</string>
     <string name="dialog_firmware_installed">Firmware %1$s.</string>
-    <string name="dialog_firmware_verifying">Geselecteerd bestand verifiëren...</string>
+    <string name="dialog_firmware_verifying">Geselecteerd bestand verifiëren…</string>
     <string name="dialog_key_install_confirm">Het sleutelbestand wordt geïnstalleerd. Wilt u doorgaan?</string>
     <string name="dialog_key_install_select_file">Selecteer je prod.keys-bestand om te installeren.</string>
     <string name="dialog_key_installation_title">Sleutelinstallatie</string>
     <string name="dialog_key_installed">Sleutelbestand geïnstalleerd.</string>
-    <string name="dialog_key_installing">Sleutelbestand installeren...</string>
+    <string name="dialog_key_installing">Sleutelbestand installeren…</string>
     <string name="dialog_loading">Laden</string>
     <string name="dialog_no">Nee</string>
     <string name="dialog_select_file">Bestand selecteren</string>
@@ -198,16 +196,11 @@
     <string name="fs_global_access_log_mode">Modus voor globaal Fs-toegangslogboek</string>
     <string name="fs_integrity_check">Fs-integriteitscontrole</string>
     <string name="game_amiibo_clear">Wissen</string>
-    <string name="game_amiibo_slots_title">Amiibo-sleuven</string>
     <string name="game_exit_game">Spel verlaten</string>
     <string name="game_exit_message">Weet u zeker dat u het spel wilt verlaten? Alle niet-opgeslagen gegevens gaan verloren!</string>
     <string name="game_icon_desc">%1$s-pictogram</string>
     <string name="game_not_available">Niet beschikbaar</string>
     <string name="game_open_panel_desc">Paneel openen</string>
-    <string name="game_toggle_motion_sensor_desc">Bewegingssensor in-/uitschakelen</string>
-    <string name="game_toggle_stats_desc">Gamestatistieken in-/uitschakelen</string>
-    <string name="game_toggle_virtual_pad_desc">Virtuele pad in-/uitschakelen</string>
-    <string name="game_toggle_vsync_desc">VSync in-/uitschakelen</string>
     <string name="graphics_logs">Grafische logboeken</string>
     <string name="guest_logs">Gastlogboeken</string>
     <string name="home_error_loading_update">Fout bij het laden van de update. Voeg het updatebestand opnieuw toe</string>
@@ -226,7 +219,7 @@
     <string name="install_firmware">Firmware installeren</string>
     <string name="install_keys">Sleutels installeren</string>
     <string name="installed_firmware_version">Geïnstalleerde versie: %1$s</string>
-    <string name="installing_firmware">Firmware %1$s installeren...</string>
+    <string name="installing_firmware">Firmware %1$s installeren…</string>
     <string name="jit_cache_eviction">Jit-cacheverwijdering</string>
     <string name="label_gpu_driver">GPU-stuurprogramma</string>
     <string name="lang_american_english">Engels (VS)</string>
@@ -295,14 +288,6 @@
     <string name="orientation_sensor">Sensor</string>
     <string name="orientation_sensor_landscape">Sensor liggend</string>
     <string name="orientation_sensor_portrait">Sensor staand</string>
-    <string name="overlay_menu_position">Positie van overlaymenu</string>
-    <string name="overlay_position_bottom_left">onder links</string>
-    <string name="overlay_position_bottom_middle">onder in het midden</string>
-    <string name="overlay_position_bottom_right">onder rechts</string>
-    <string name="overlay_position_top_left">boven links</string>
-    <string name="overlay_position_top_middle">boven in het midden</string>
-    <string name="overlay_position_top_right">boven rechts</string>
-    <string name="overlay_transparency">Transparantie van overlay</string>
     <string name="per_game_reset">Terugzetten naar globaal</string>
     <string name="per_game_settings_desc">Instellingen alleen voor dit spel. Ongewijzigde instellingen volgen de globale instelling.</string>
     <string name="performance_mode">Prestatiemodus</string>
@@ -365,6 +350,7 @@
     <string name="shortcut_app_icon">App-pictogram</string>
     <string name="shortcut_choose_icon">Pictogram kiezen:</string>
     <string name="shortcut_created">Snelkoppeling “%1$s” gemaakt.</string>
+    <string name="shortcut_creating">Snelkoppeling “%1$s” maken…</string>
     <string name="shortcut_custom_icon">Aangepast pictogram</string>
     <string name="shortcut_default_label">Spel starten</string>
     <string name="shortcut_dialog_title">Snelkoppeling maken</string>
@@ -372,10 +358,9 @@
     <string name="shortcut_failed_no_uri">Snelkoppeling mislukt (geen game-URI gevonden).</string>
     <string name="shortcut_name_label">Naam</string>
     <string name="shortcut_name_title">Naam van snelkoppeling</string>
+    <string name="shortcut_next_icon">Volgende (pictogram)</string>
     <string name="shortcut_select_icon">Pictogram selecteren</string>
     <string name="shortcut_use_app_icon">App-pictogram gebruiken</string>
-    <string name="stats_total">Totaal</string>
-    <string name="stats_used">Gebruikt</string>
     <string name="stretch_to_fullscreen">Uitrekken tot volledig scherm</string>
     <string name="stub_logs">Stub-logboeken</string>
     <string name="system_firmware">Systeemfirmware</string>
@@ -417,7 +402,8 @@
     <string name="use_virtual_controller">Virtuele controller gebruiken</string>
     <string name="users_title">Gebruikers</string>
     <string name="vsync">VSync</string>
-    <string name="vsync_switch">Switch</string>
+    <string name="vsync_switch">VSync Switch</string>
+
     <string name="vsync_unbounded">Onbegrensd</string>
     <string name="warning_logs">Waarschuwingslogboeken</string>
     <string name="welcome_back_to_setup">Terug naar de setup</string>
@@ -471,6 +457,7 @@
     <string name="perf_overlay_layout_vertical">Verticaal</string>
     <string name="perf_overlay_layout_horizontal">Horizontaal</string>
     <string name="perf_overlay_show_fps">FPS weergeven</string>
+    <string name="perf_overlay_fps_unit">FPS</string>
     <string name="perf_overlay_show_fps_desc">Huidige frames per seconde weergeven</string>
     <string name="perf_overlay_show_frametime">Frametime weergeven</string>
     <string name="perf_overlay_show_frametime_desc">Huidige frametijd weergeven in milliseconden</string>
@@ -486,7 +473,6 @@
     <string name="perf_overlay_show_battery_info_desc">Huidig stroomverbruik en resterende batterijcapaciteit weergeven</string>
     <string name="perf_overlay_frametime">Frametijd</string>
     <string name="perf_overlay_speed">Snelheid</string>
-    <string name="perf_overlay_app_memory">Appgeheugen</string>
     <string name="perf_overlay_system_memory">Systeemgeheugen</string>
     <string name="perf_overlay_battery_temp">Batterij</string>
     <string name="perf_overlay_battery_info">Batterijinfo</string>

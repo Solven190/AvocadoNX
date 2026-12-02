@@ -36,6 +36,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.key
@@ -195,7 +196,7 @@ class GameViews {
                         awaitPointerEventScope {
                             while (true) {
                                 val event = awaitPointerEvent()
-                                if (showController.value)
+                                if (showController.value || menuOpen)
                                     continue
 
                                 val change = event
@@ -458,7 +459,7 @@ class GameViews {
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             if (showFps) {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                                     Text(
                                         text = String.format(Locale.getDefault(), "%.1f", fps),
                                         fontSize = 17.sp,
@@ -466,7 +467,7 @@ class GameViews {
                                         color = fpsColor
                                     )
                                     Text(
-                                        text = " FPS",
+                                        text = stringResource(R.string.perf_overlay_fps_unit),
                                         fontSize = 10.sp,
                                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
                                     )
@@ -511,7 +512,7 @@ class GameViews {
                             verticalArrangement = Arrangement.spacedBy(2.dp)
                         ) {
                             if (showFps) {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                                     Text(
                                         text = String.format(Locale.getDefault(), "%.1f", fps),
                                         fontSize = 17.sp,
@@ -519,7 +520,7 @@ class GameViews {
                                         color = fpsColor
                                     )
                                     Text(
-                                        text = " FPS",
+                                        text = stringResource(R.string.perf_overlay_fps_unit),
                                         fontSize = 10.sp,
                                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
                                     )
@@ -558,7 +559,10 @@ class GameViews {
                 }
             }
 
-            mainViewModel.setStatStates(fifo, gameFps, gameTime, usedMem, totalMem, batteryTempC, batteryCurrentMa, batteryCapacityPct)
+            // Overlay stat states
+            LaunchedEffect(fifo, gameFps, gameTime, usedMem, totalMem, batteryTempC, batteryCurrentMa, batteryCapacityPct) {
+                mainViewModel.setStatStates(fifo, gameFps, gameTime, usedMem, totalMem, batteryTempC, batteryCurrentMa, batteryCapacityPct, showSystemMemory, showBatteryTemp, showBatteryInfo)
+            }
         }
     }
 }

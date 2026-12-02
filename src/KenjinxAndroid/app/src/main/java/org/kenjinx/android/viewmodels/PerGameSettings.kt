@@ -107,7 +107,10 @@ object PerGameSettingsStore {
     // non-null fields are assigned; the global SharedPreferences are never
     // touched.
     fun applyTo(settings: QuickSettings, context: Context, titleId: String?) {
-        if (titleId.isNullOrEmpty()) return
+        if (titleId.isNullOrEmpty()) {
+            deactivate()
+            return
+        }
         val overrides = activate(context, titleId)
         applyFields(settings, overrides)
     }

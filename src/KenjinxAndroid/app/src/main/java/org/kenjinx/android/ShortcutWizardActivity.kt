@@ -64,7 +64,7 @@ class ShortcutWizardActivity : Activity() {
             AlertDialog.Builder(this)
                 .setTitle(getString(R.string.shortcut_name_title))
                 .setView(input)
-                .setPositiveButton("Next (Icon)") { _, _ ->
+                .setPositiveButton(getString(R.string.shortcut_next_icon)) { _, _ ->
                     val label = input.text?.toString()?.takeIf { it.isNotBlank() } ?: suggested
                     pendingLabel = label
                     requestIconImage()
@@ -158,7 +158,7 @@ class ShortcutWizardActivity : Activity() {
             finish()
         }
 
-        // No finish() here! — we're waiting for the callback
+        // No finish() here! - we're waiting for the callback
         Toast.makeText(
             this,
             if (ok) getString(R.string.shortcut_created, label) else getString(R.string.shortcut_failed),

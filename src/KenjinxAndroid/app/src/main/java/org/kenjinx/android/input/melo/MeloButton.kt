@@ -12,13 +12,16 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
@@ -45,62 +48,100 @@ class MeloTouchRouter {
     private class Target(
         val id: String,
         var bounds: Rect,
-        val isCircular: Boolean,
-        val acceptsSlide: Boolean,
-        val onPress: () -> Unit,
-        val onRelease: () -> Unit
+        var isCircular: Boolean,
+        var acceptsSlide: Boolean,
+        var slideable: Boolean,
+        var onPress: () -> Unit,
+        var onRelease: () -> Unit
     )
 
     private val targets = mutableMapOf<String, Target>()
     private val owners = mutableMapOf<PointerId, String>()
     private val tracked = mutableSetOf<PointerId>()
+    private val pressCounts = mutableMapOf<String, Int>()
 
     fun register(
         id: String,
         bounds: Rect,
         isCircular: Boolean,
         acceptsSlide: Boolean,
+        slideable: Boolean,
         onPress: () -> Unit,
         onRelease: () -> Unit
     ) {
         val existing = targets[id]
         if (existing != null) {
             existing.bounds = bounds
+            existing.isCircular = isCircular
+            existing.acceptsSlide = acceptsSlide
+            existing.slideable = slideable
+            existing.onPress = onPress
+            existing.onRelease = onRelease
         } else {
-            targets[id] = Target(id, bounds, isCircular, acceptsSlide, onPress, onRelease)
+            targets[id] = Target(id, bounds, isCircular, acceptsSlide, slideable, onPress, onRelease)
         }
     }
 
     fun unregister(id: String) {
+        releaseAllFor(id)
         targets.remove(id)
-        for ((pointer, owner) in owners.toList()) {
-            if (owner == id) owners.remove(pointer)
+    }
+
+    // Release every pointer owned by this button and clear the count.
+    // Safe to call when nothing is owned.
+    fun releaseAllFor(id: String) {
+        val owned = owners.filter { it.value == id }.keys.toList()
+        if (owned.isEmpty()) return
+        for (pointer in owned) {
+            owners.remove(pointer)
+            tracked.remove(pointer)
         }
+        pressCounts.remove(id)
+        targets[id]?.onRelease?.invoke()
     }
 
     fun press(pointerId: PointerId, id: String) {
-        owners[pointerId]?.let { current ->
-            if (current != id) targets[current]?.onRelease?.invoke()
-        }
+        val current = owners[pointerId]
+        if (current == id) return
+        if (current != null) releaseOwned(current)
         owners[pointerId] = id
         tracked.add(pointerId)
-        targets[id]?.onPress?.invoke()
+        val count = (pressCounts[id] ?: 0) + 1
+        pressCounts[id] = count
+        if (count == 1) targets[id]?.onPress?.invoke()
     }
 
     fun move(pointerId: PointerId, positionInRoot: Offset, slideEnabled: Boolean) {
         if (!slideEnabled || !tracked.contains(pointerId)) return
         val current = owners[pointerId]
         val next = targetAt(positionInRoot)
-        if (next != null && next != current) {
-            if (current != null) targets[current]?.onRelease?.invoke()
+        if (next == current) return
+        if (current != null) {
+            releaseOwned(current)
+            owners.remove(pointerId)
+        }
+        if (next != null) {
             owners[pointerId] = next
-            targets[next]?.onPress?.invoke()
+            val count = (pressCounts[next] ?: 0) + 1
+            pressCounts[next] = count
+            if (count == 1) targets[next]?.onPress?.invoke()
         }
     }
 
     fun release(pointerId: PointerId) {
         tracked.remove(pointerId)
-        owners.remove(pointerId)?.let { targets[it]?.onRelease?.invoke() }
+        val owner = owners.remove(pointerId) ?: return
+        releaseOwned(owner)
+    }
+
+    private fun releaseOwned(owner: String) {
+        val count = (pressCounts[owner] ?: 0) - 1
+        if (count <= 0) {
+            pressCounts.remove(owner)
+            targets[owner]?.onRelease?.invoke()
+        } else {
+            pressCounts[owner] = count
+        }
     }
 
     fun owns(pointerId: PointerId): Boolean = tracked.contains(pointerId)
@@ -109,7 +150,7 @@ class MeloTouchRouter {
         var best: String? = null
         var bestScore = Float.MAX_VALUE
         for ((id, target) in targets) {
-            if (!target.acceptsSlide) continue
+            if (!target.slideable) continue
             val b = target.bounds
             if (b.width <= 0f || b.height <= 0f) continue
             val nx = (position.x - b.center.x) / (b.width / 2f)
@@ -286,10 +327,11 @@ fun MeloButton(
 ) {
     val (baseW, baseH) = def.baseSizeDp()
     val elementScale = layout?.scale ?: 1f
-    val sizeW = baseW * globalScale * elementScale
-    val sizeH = baseH * globalScale * elementScale
+    val sizeW = baseW * globalScale
+    val sizeH = baseH * globalScale
     val isToggle = layout?.toggle ?: false
     val isHidden = layout?.hidden ?: false
+    val enabledState = rememberUpdatedState(enabled)
 
     var isPressed by remember(def.id) { mutableStateOf(false) }
     var toggleState by remember(def.id) { mutableStateOf(false) }
@@ -332,10 +374,10 @@ fun MeloButton(
         sendRelease()
     }
 
-    // Release a latched toggle if the button leaves the composition
+    // Release any held press if the button leaves the composition
     androidx.compose.runtime.DisposableEffect(def.id) {
         onDispose {
-            if (toggleState) {
+            if (isPressed) {
                 toggleState = false
                 isPressed = false
                 sendRelease()
@@ -346,6 +388,20 @@ fun MeloButton(
 
     val isCircular = !def.trigger
     val acceptsSlide = slideEnabled && !isToggle
+    // Register the button with the router on every composition, so a
+    // Settings toggle or the cluster fade reaches the router even when
+    // the button does not move.
+    SideEffect {
+        router.register(
+            id = def.id,
+            bounds = boundsInRoot,
+            isCircular = isCircular,
+            acceptsSlide = acceptsSlide,
+            slideable = enabled && !isHidden && acceptsSlide,
+            onPress = { handlePress() },
+            onRelease = { handleRelease() }
+        )
+    }
     // The stored offset is in dp (MeloNX points); IntOffset takes pixels
     val density = LocalDensity.current
 
@@ -356,6 +412,7 @@ fun MeloButton(
     Box(
         modifier = modifier
             .requiredSize(sizeW.dp, sizeH.dp)
+            .scale(elementScale)
             .offset {
                 // In edit mode the wrapper applies the combined
                 // saved + drag offset, so the stored offset must not
@@ -383,63 +440,66 @@ fun MeloButton(
                     if (!enabled) return@onGloballyPositioned
                     positionInRoot = coords.positionInRoot()
                     boundsInRoot = coords.boundsInRoot()
-                    router.register(
-                        id = def.id,
-                        bounds = boundsInRoot,
-                        isCircular = isCircular,
-                        acceptsSlide = acceptsSlide,
-                        onPress = { handlePress() },
-                        onRelease = { handleRelease() }
-                    )
                 }
-                .pointerInput(def.id, enabled, slideEnabled, isToggle, dpadAsStick) {
-                    if (!enabled) return@pointerInput
+                .pointerInput(def.id, slideEnabled, isToggle, dpadAsStick) {
                     awaitPointerEventScope {
-                        while (true) {
-                            val event = awaitPointerEvent()
-                            when (event.type) {
-                                PointerEventType.Press -> {
-                                    // Only the finger that just went down: an
-                                    // event can also carry a finger already
-                                    // held on another button, and taking it
-                                    // would steal that button's press.
-                                    for (change in event.changes) {
-                                        if (!change.pressed || change.previousPressed) continue
-                                        // Circular hit-test: taps in the corners do not count
-                                        if (isCircular) {
-                                            val nx = (change.position.x - size.width / 2f) / (size.width / 2f)
-                                            val ny = (change.position.y - size.height / 2f) / (size.height / 2f)
-                                            if (hypot(nx, ny) > 1f) continue
+                        try {
+                            while (true) {
+                                val event = awaitPointerEvent()
+                                when (event.type) {
+                                    PointerEventType.Press -> {
+                                        if (!enabledState.value) continue
+                                        // Only the finger that just went down: an
+                                        // event can also carry a finger already
+                                        // held on another button, and taking it
+                                        // would steal that button's press.
+                                        for (change in event.changes) {
+                                            if (!change.pressed || change.previousPressed) continue
+                                            // Circular hit-test: taps in the corners do not count
+                                            if (isCircular) {
+                                                val nx = (change.position.x - size.width / 2f) / (size.width / 2f)
+                                                val ny = (change.position.y - size.height / 2f) / (size.height / 2f)
+                                                if (hypot(nx, ny) > 1f) continue
+                                            }
+                                            change.consume()
+                                            router.press(change.id, def.id)
                                         }
-                                        change.consume()
-                                        router.press(change.id, def.id)
                                     }
-                                }
-                                PointerEventType.Move -> {
-                                    for (change in event.changes) {
-                                        if (!change.pressed) continue
-                                        if (!router.owns(change.id)) continue
-                                        val rootPos = positionInRoot + change.position
-                                        router.move(change.id, rootPos, slideEnabled)
-                                        change.consume()
+                                    PointerEventType.Move -> {
+                                        for (change in event.changes) {
+                                            if (!change.pressed) continue
+                                            if (!router.owns(change.id)) continue
+                                            val rootPos = positionInRoot + change.position
+                                            router.move(change.id, rootPos, slideEnabled)
+                                            change.consume()
+                                        }
                                     }
-                                }
-                                PointerEventType.Release -> {
-                                    for (change in event.changes) {
-                                        // Only a finger that actually lifted
-                                        // releases: a Release event also
-                                        // carries the fingers still held,
-                                        // and releasing them is what made a
-                                        // held button drop when a second
-                                        // finger touched.
-                                        if (change.pressed) continue
-                                        if (!router.owns(change.id)) continue
-                                        router.release(change.id)
-                                        change.consume()
+                                    PointerEventType.Release -> {
+                                        for (change in event.changes) {
+                                            // Only a finger that actually lifted
+                                            // releases: a Release event also
+                                            // carries the fingers still held,
+                                            // and releasing them is what made a
+                                            // held button drop when a second
+                                            // finger touched.
+                                            if (change.pressed) continue
+                                            if (!router.owns(change.id)) continue
+                                            router.release(change.id)
+                                            change.consume()
+                                        }
                                     }
+                                    PointerEventType.Cancel -> {
+                                        for (change in event.changes) {
+                                            if (!router.owns(change.id)) continue
+                                            router.release(change.id)
+                                            change.consume()
+                                        }
+                                    }
+                                    else -> {}
                                 }
-                                else -> {}
                             }
+                        } finally {
+                            router.releaseAllFor(def.id)
                         }
                     }
                 },

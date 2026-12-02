@@ -93,7 +93,7 @@ class QuickSettings(val activity: Activity) {
     // --- Controller Scale (0.5f..1.5f, Default 1.0f)
     var controllerScale: Float
 
-    // --- Default controller (MeloNX-style) settings
+    // --- Default controller settings
     var meloControllerScale: Float
     var meloControllerOpacity: Float
     var meloStickButtons: Boolean
@@ -154,10 +154,10 @@ class QuickSettings(val activity: Activity) {
                 .coerceIn(0, PerfOverlayLayout.entries.size - 1)
         ]
 
-        memoryManagerMode = MemoryManagerMode.entries.toTypedArray()[sharedPref.getInt("memoryManagerMode", MemoryManagerMode.HostMappedUnsafe.ordinal)]
+        memoryManagerMode = MemoryManagerMode.entries.toTypedArray()[sharedPref.getInt("memoryManagerMode", MemoryManagerMode.HostMappedUnsafe.ordinal).coerceIn(0, MemoryManagerMode.entries.size - 1)]
         useNce = sharedPref.getBoolean("useNce", false)
-        memoryConfiguration = MemoryConfiguration.entries.toTypedArray()[sharedPref.getInt("memoryConfiguration", MemoryConfiguration.MemoryConfiguration4GiB.ordinal)]
-        vSyncMode = VSyncMode.entries.toTypedArray()[sharedPref.getInt("vSyncMode", VSyncMode.Switch.ordinal)]
+        memoryConfiguration = MemoryConfiguration.entries.toTypedArray()[sharedPref.getInt("memoryConfiguration", MemoryConfiguration.MemoryConfiguration4GiB.ordinal).coerceIn(0, MemoryConfiguration.entries.size - 1)]
+        vSyncMode = VSyncMode.entries.toTypedArray()[sharedPref.getInt("vSyncMode", VSyncMode.Switch.ordinal).coerceIn(0, VSyncMode.entries.size - 1)]
         enableDocked = sharedPref.getBoolean("enableDocked", true)
         enablePptc = sharedPref.getBoolean("enablePptc", true)
         enableLowPowerPptc = sharedPref.getBoolean("enableLowPowerPptc", false)
@@ -174,6 +174,7 @@ class QuickSettings(val activity: Activity) {
         useVirtualController = sharedPref.getBoolean("useVirtualController", true)
         virtualControllerPreset = VirtualControllerPreset.entries[
             sharedPref.getInt("virtualControllerPreset", VirtualControllerPreset.Default.ordinal)
+                .coerceIn(0, VirtualControllerPreset.entries.size - 1)
         ]
         isGrid = sharedPref.getBoolean("isGrid", true)
         useSwitchLayout = sharedPref.getBoolean("useSwitchLayout", true)

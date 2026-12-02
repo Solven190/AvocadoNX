@@ -42,6 +42,7 @@
     <string name="common_close">Închidere</string>
     <string name="common_delete">Ștergere</string>
     <string name="common_dismiss">Respingere</string>
+    <string name="common_ok">OK</string>
     <string name="common_save">Salvare</string>
     <string name="common_starting">Se pornește…</string>
     <string name="content_description_expand">Extindere</string>
@@ -96,7 +97,6 @@
     <string name="controller_layout_default">Implicit</string>
     <string name="copying_entry">Se copiază: %1$s</string>
     <string name="copying_progress">Se copiază… %1$d%%</string>
-    <string name="cpu_core_label">CPU %1$d</string>
     <string name="debug_logs">Jurnale debug</string>
     <string name="desc_add_game_folder">Selectează un dosar pentru scanarea jocurilor.</string>
     <string name="desc_anisotropic_filtering">Îmbunătățește calitatea texturilor la unghiuri oblice.</string>
@@ -129,8 +129,6 @@
     <string name="desc_motion_sensor">Activează intrarea de la giroscop și accelerometru.</string>
     <string name="desc_nce">Execută codul tradus nativ pentru performanță mai bună.</string>
     <string name="desc_open_app_folder">Deschide dosarul intern cu datele aplicației.</string>
-    <string name="desc_overlay_menu_position">Unde apare meniul plutitor suprapus.</string>
-    <string name="desc_overlay_transparency">Ajustează opacitatea meniului plutitor.</string>
     <string name="desc_performance_mode">Optimizează emularea pentru performanță maximă.</string>
     <string name="desc_pptc">Cache de traducere persistent profilat.</string>
     <string name="desc_region">Codul de regiune folosit de sistemul emulat.</string>
@@ -155,21 +153,21 @@
     <string name="dialog_app_data_import_done">Datele au fost importate cu succes.</string>
     <string name="dialog_app_data_import_select_file">Selectați un fișier zip pentru a importa folderele bis, jocuri, profiluri și sistem dintr-o altă instalare Android.</string>
     <string name="dialog_app_data_import_title">Importare date aplicație</string>
-    <string name="dialog_app_data_importing">Se importă datele aplicației...</string>
+    <string name="dialog_app_data_importing">Se importă datele aplicației…</string>
     <string name="dialog_app_data_reinit_confirm">Folderele bis, jocuri, profiluri și sistem curente vor fi resetate. Doriți să continuați?</string>
     <string name="dialog_app_data_reinit_title">Reinițializare date aplicație</string>
     <string name="dialog_app_data_reset_done">Datele au fost resetate cu succes.</string>
-    <string name="dialog_app_data_resetting">Se resetează datele aplicației...</string>
+    <string name="dialog_app_data_resetting">Se resetează datele aplicației…</string>
     <string name="dialog_firmware_install_confirm">Firmware-ul %1$s va fi instalat. Doriți să continuați?</string>
     <string name="dialog_firmware_install_select_file">Selectează un fișier firmware (.zip sau .xci) pentru instalare.</string>
     <string name="dialog_firmware_installation_title">Instalare firmware</string>
     <string name="dialog_firmware_installed">Firmware %1$s.</string>
-    <string name="dialog_firmware_verifying">Se verifică fișierul selectat...</string>
+    <string name="dialog_firmware_verifying">Se verifică fișierul selectat…</string>
     <string name="dialog_key_install_confirm">Fișierul cheie va fi instalat. Doriți să continuați?</string>
     <string name="dialog_key_install_select_file">Selectează fișierul prod.keys pentru instalare.</string>
     <string name="dialog_key_installation_title">Instalare cheie</string>
     <string name="dialog_key_installed">Fișierul cheie a fost instalat.</string>
-    <string name="dialog_key_installing">Se instalează fișierul cheie...</string>
+    <string name="dialog_key_installing">Se instalează fișierul cheie…</string>
     <string name="dialog_loading">Se încarcă</string>
     <string name="dialog_no">Nu</string>
     <string name="dialog_select_file">Selectați fișierul</string>
@@ -198,16 +196,11 @@
     <string name="fs_global_access_log_mode">Mod jurnal acces global Fs</string>
     <string name="fs_integrity_check">Verificare integritate Fs</string>
     <string name="game_amiibo_clear">Ștergere</string>
-    <string name="game_amiibo_slots_title">Sloturi Amiibo</string>
     <string name="game_exit_game">Ieșire din joc</string>
     <string name="game_exit_message">Sigur doriți să ieșiți din joc? Toate datele nesalvate vor fi pierdute!</string>
     <string name="game_icon_desc">pictograma %1$s</string>
     <string name="game_not_available">Indisponibil</string>
     <string name="game_open_panel_desc">Deschidere panou</string>
-    <string name="game_toggle_motion_sensor_desc">Comutare senzor de mișcare</string>
-    <string name="game_toggle_stats_desc">Comutare statistici joc</string>
-    <string name="game_toggle_virtual_pad_desc">Comutare pad virtual</string>
-    <string name="game_toggle_vsync_desc">Comutare VSync</string>
     <string name="graphics_logs">Jurnale grafică</string>
     <string name="guest_logs">Jurnale guest</string>
     <string name="home_error_loading_update">Eroare la încărcarea actualizării. Adăugați din nou fișierul de actualizare</string>
@@ -226,7 +219,7 @@
     <string name="install_firmware">Instalare firmware</string>
     <string name="install_keys">Instalare chei</string>
     <string name="installed_firmware_version">Versiunea instalată: %1$s</string>
-    <string name="installing_firmware">Se instalează firmware-ul %1$s...</string>
+    <string name="installing_firmware">Se instalează firmware-ul %1$s…</string>
     <string name="jit_cache_eviction">Evacuare cache Jit</string>
     <string name="label_gpu_driver">Driver GPU</string>
     <string name="lang_american_english">Engleză (SUA)</string>
@@ -295,14 +288,6 @@
     <string name="orientation_sensor">Senzor</string>
     <string name="orientation_sensor_landscape">Senzor peisaj</string>
     <string name="orientation_sensor_portrait">Senzor portret</string>
-    <string name="overlay_menu_position">Poziția meniului suprapus</string>
-    <string name="overlay_position_bottom_left">jos stânga</string>
-    <string name="overlay_position_bottom_middle">jos la mijloc</string>
-    <string name="overlay_position_bottom_right">jos dreapta</string>
-    <string name="overlay_position_top_left">sus stânga</string>
-    <string name="overlay_position_top_middle">sus la mijloc</string>
-    <string name="overlay_position_top_right">sus dreapta</string>
-    <string name="overlay_transparency">Transparența suprapunerii</string>
     <string name="per_game_reset">Resetează la global</string>
     <string name="per_game_settings_desc">Setări doar pentru acest joc. Setările nemodificate urmează setarea globală.</string>
     <string name="performance_mode">Mod performanță</string>
@@ -365,6 +350,7 @@
     <string name="shortcut_app_icon">Pictogramă aplicație</string>
     <string name="shortcut_choose_icon">Alegeți pictograma:</string>
     <string name="shortcut_created">Comanda rapidă “%1$s” a fost creată.</string>
+    <string name="shortcut_creating">Se creează comanda rapidă “%1$s”…</string>
     <string name="shortcut_custom_icon">Pictogramă personalizată</string>
     <string name="shortcut_default_label">Pornire joc</string>
     <string name="shortcut_dialog_title">Creare comandă rapidă</string>
@@ -372,10 +358,9 @@
     <string name="shortcut_failed_no_uri">Comanda rapidă a eșuat (nu s-a găsit URI-ul jocului).</string>
     <string name="shortcut_name_label">Nume</string>
     <string name="shortcut_name_title">Numele comenzii rapide</string>
+    <string name="shortcut_next_icon">Următorul (pictogramă)</string>
     <string name="shortcut_select_icon">Selectați pictograma</string>
     <string name="shortcut_use_app_icon">Utilizare pictogramă aplicație</string>
-    <string name="stats_total">Total</string>
-    <string name="stats_used">Utilizat</string>
     <string name="stretch_to_fullscreen">Întindere pe tot ecranul</string>
     <string name="stub_logs">Jurnale stub</string>
     <string name="system_firmware">Firmware de sistem</string>
@@ -417,7 +402,8 @@
     <string name="use_virtual_controller">Utilizare controler virtual</string>
     <string name="users_title">Utilizatori</string>
     <string name="vsync">VSync</string>
-    <string name="vsync_switch">Switch</string>
+    <string name="vsync_switch">VSync Switch</string>
+
     <string name="vsync_unbounded">Nelimitat</string>
     <string name="warning_logs">Jurnale avertisment</string>
     <string name="welcome_back_to_setup">Înapoi la configurare</string>
@@ -471,6 +457,7 @@
     <string name="perf_overlay_layout_vertical">Vertical</string>
     <string name="perf_overlay_layout_horizontal">Orizontal</string>
     <string name="perf_overlay_show_fps">Afișați FPS</string>
+    <string name="perf_overlay_fps_unit">FPS</string>
     <string name="perf_overlay_show_fps_desc">Afișați cadrele curente pe secundă</string>
     <string name="perf_overlay_show_frametime">Afișați timpul cadrului</string>
     <string name="perf_overlay_show_frametime_desc">Afișați timpul curent al cadrului în milisecunde</string>
@@ -486,7 +473,6 @@
     <string name="perf_overlay_show_battery_info_desc">Afișați consumul curent de energie și capacitatea rămasă a bateriei</string>
     <string name="perf_overlay_frametime">Timpul cadrului</string>
     <string name="perf_overlay_speed">Viteză</string>
-    <string name="perf_overlay_app_memory">Memoria aplicației</string>
     <string name="perf_overlay_system_memory">Memoria sistemului</string>
     <string name="perf_overlay_battery_temp">Baterie</string>
     <string name="perf_overlay_battery_info">Informații despre baterie</string>

@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -15,12 +16,14 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.outlined.ColorLens
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -30,6 +33,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -113,9 +117,27 @@ fun PerGameSettingsDialog(
                         .padding(horizontal = 8.dp, vertical = 4.dp),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
+                    // Reset clears every override in this dialog; Save applies it.
                     TextButton(onClick = {
-                        PerGameSettingsStore.reset(activity, titleId)
-                        onDismiss()
+                        systemLanguage = null
+                        regionCode = null
+                        vSyncMode = null
+                        memoryConfiguration = null
+                        enableFsIntegrityChecks = null
+                        ignoreMissingServices = null
+                        enablePerformanceMode = null
+                        resScale = null
+                        maxAnisotropy = null
+                        disableThreadedRendering = null
+                        stretchToFullscreen = null
+                        enableShaderCache = null
+                        enableTextureRecompression = null
+                        enableMacroHLE = null
+                        useNce = null
+                        enablePptc = null
+                        enableLowPowerPptc = null
+                        enableJitCacheEviction = null
+                        memoryManagerMode = null
                     }) { Text(stringResource(R.string.per_game_reset)) }
 
                     Row {
@@ -249,6 +271,29 @@ private fun globalRegionCode(activity: Activity): RegionCode {
     return runCatching { RegionCode.valueOf(stored) }.getOrElse { RegionCode.USA }
 }
 
+// Per-game row: a reset button on a changed row clears that one override.
+@Composable
+private fun PerGameRow(
+    overrideSet: Boolean,
+    onReset: () -> Unit,
+    content: @Composable () -> Unit
+) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(modifier = Modifier.weight(1f)) { content() }
+        if (overrideSet) {
+            IconButton(onClick = onReset) {
+                Icon(
+                    imageVector = Icons.Default.Refresh,
+                    contentDescription = stringResource(R.string.per_game_reset),
+                    modifier = Modifier.size(18.dp)
+                )
+            }
+        } else {
+            Spacer(modifier = Modifier.size(48.dp))
+        }
+    }
+}
+
 // --- System tab ---
 @Composable
 private fun SystemTab(
@@ -264,64 +309,78 @@ private fun SystemTab(
     enablePerformanceMode: Boolean?, onEnablePerformanceMode: (Boolean?) -> Unit
 ) {
     SettingViews.SettingsCard(title = stringResource(R.string.settings_section_region_language)) {
-        SettingViews.SettingSelectionItem(
-            title = (if (systemLanguage != null) "• " else "") + stringResource(R.string.system_language),
-            description = stringResource(R.string.desc_system_language),
-            selectedValue = systemLanguage ?: globalLanguage,
-            options = SystemLanguage.entries,
-            getDisplayText = { lang -> systemLanguageLabel(lang) },
-            onOptionSelected = onSystemLanguage
-        )
+        PerGameRow(overrideSet = systemLanguage != null, onReset = { onSystemLanguage(null) }) {
+            SettingViews.SettingSelectionItem(
+                title = (if (systemLanguage != null) "• " else "") + stringResource(R.string.system_language),
+                description = stringResource(R.string.desc_system_language),
+                selectedValue = systemLanguage ?: globalLanguage,
+                options = SystemLanguage.entries,
+                getDisplayText = { lang -> systemLanguageLabel(lang) },
+                onOptionSelected = onSystemLanguage
+            )
+        }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-        SettingViews.SettingSelectionItem(
-            title = (if (regionCode != null) "• " else "") + stringResource(R.string.region),
-            description = stringResource(R.string.desc_region),
-            selectedValue = regionCode ?: globalRegion,
-            options = RegionCode.entries,
-            getDisplayText = { region -> regionCodeLabel(region) },
-            onOptionSelected = onRegionCode
-        )
+        PerGameRow(overrideSet = regionCode != null, onReset = { onRegionCode(null) }) {
+            SettingViews.SettingSelectionItem(
+                title = (if (regionCode != null) "• " else "") + stringResource(R.string.region),
+                description = stringResource(R.string.desc_region),
+                selectedValue = regionCode ?: globalRegion,
+                options = RegionCode.entries,
+                getDisplayText = { region -> regionCodeLabel(region) },
+                onOptionSelected = onRegionCode
+            )
+        }
     }
 
     SettingViews.SettingsCard(title = stringResource(R.string.settings_section_system_behaviour)) {
-        SettingViews.SettingSelectionItem(
-            title = (if (vSyncMode != null) "• " else "") + stringResource(R.string.vsync),
-            description = stringResource(R.string.desc_vsync),
-            selectedValue = vSyncMode ?: global.vSyncMode,
-            options = VSyncMode.entries,
-            getDisplayText = { mode -> vSyncModeLabel(mode) },
-            onOptionSelected = onVSyncMode
-        )
+        PerGameRow(overrideSet = vSyncMode != null, onReset = { onVSyncMode(null) }) {
+            SettingViews.SettingSelectionItem(
+                title = (if (vSyncMode != null) "• " else "") + stringResource(R.string.vsync),
+                description = stringResource(R.string.desc_vsync),
+                selectedValue = vSyncMode ?: global.vSyncMode,
+                options = VSyncMode.entries,
+                getDisplayText = { mode -> vSyncModeLabel(mode) },
+                onOptionSelected = onVSyncMode
+            )
+        }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-        SettingViews.SettingSelectionItem(
-            title = (if (memoryConfiguration != null) "• " else "") + stringResource(R.string.dram_size),
-            description = stringResource(R.string.desc_dram_size),
-            selectedValue = memoryConfiguration ?: global.memoryConfiguration,
-            options = MemoryConfiguration.entries,
-            getDisplayText = { configuration -> memoryConfigurationLabel(configuration) },
-            onOptionSelected = onMemoryConfiguration
-        )
+        PerGameRow(overrideSet = memoryConfiguration != null, onReset = { onMemoryConfiguration(null) }) {
+            SettingViews.SettingSelectionItem(
+                title = (if (memoryConfiguration != null) "• " else "") + stringResource(R.string.dram_size),
+                description = stringResource(R.string.desc_dram_size),
+                selectedValue = memoryConfiguration ?: global.memoryConfiguration,
+                options = MemoryConfiguration.entries,
+                getDisplayText = { configuration -> memoryConfigurationLabel(configuration) },
+                onOptionSelected = onMemoryConfiguration
+            )
+        }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-        SettingViews.SettingSwitchItem(
-            title = (if (enableFsIntegrityChecks != null) "• " else "") + stringResource(R.string.fs_integrity_check),
-            description = stringResource(R.string.desc_fs_integrity_check),
-            isChecked = enableFsIntegrityChecks ?: global.enableFsIntegrityChecks,
-            onCheckedChange = { newValue -> onEnableFsIntegrityChecks(newValue) }
-        )
+        PerGameRow(overrideSet = enableFsIntegrityChecks != null, onReset = { onEnableFsIntegrityChecks(null) }) {
+            SettingViews.SettingSwitchItem(
+                title = (if (enableFsIntegrityChecks != null) "• " else "") + stringResource(R.string.fs_integrity_check),
+                description = stringResource(R.string.desc_fs_integrity_check),
+                isChecked = enableFsIntegrityChecks ?: global.enableFsIntegrityChecks,
+                onCheckedChange = { newValue -> onEnableFsIntegrityChecks(newValue) }
+            )
+        }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-        SettingViews.SettingSwitchItem(
-            title = (if (ignoreMissingServices != null) "• " else "") + stringResource(R.string.ignore_missing_services),
-            description = stringResource(R.string.desc_ignore_missing_services),
-            isChecked = ignoreMissingServices ?: global.ignoreMissingServices,
-            onCheckedChange = { newValue -> onIgnoreMissingServices(newValue) }
-        )
+        PerGameRow(overrideSet = ignoreMissingServices != null, onReset = { onIgnoreMissingServices(null) }) {
+            SettingViews.SettingSwitchItem(
+                title = (if (ignoreMissingServices != null) "• " else "") + stringResource(R.string.ignore_missing_services),
+                description = stringResource(R.string.desc_ignore_missing_services),
+                isChecked = ignoreMissingServices ?: global.ignoreMissingServices,
+                onCheckedChange = { newValue -> onIgnoreMissingServices(newValue) }
+            )
+        }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-        SettingViews.SettingSwitchItem(
-            title = (if (enablePerformanceMode != null) "• " else "") + stringResource(R.string.performance_mode),
-            description = stringResource(R.string.desc_performance_mode),
-            isChecked = enablePerformanceMode ?: global.enablePerformanceMode,
-            onCheckedChange = { newValue -> onEnablePerformanceMode(newValue) }
-        )
+        PerGameRow(overrideSet = enablePerformanceMode != null, onReset = { onEnablePerformanceMode(null) }) {
+            SettingViews.SettingSwitchItem(
+                title = (if (enablePerformanceMode != null) "• " else "") + stringResource(R.string.performance_mode),
+                description = stringResource(R.string.desc_performance_mode),
+                isChecked = enablePerformanceMode ?: global.enablePerformanceMode,
+                onCheckedChange = { newValue -> onEnablePerformanceMode(newValue) }
+            )
+        }
     }
 }
 
@@ -338,60 +397,74 @@ private fun GraphicsTab(
     enableMacroHLE: Boolean?, onEnableMacroHLE: (Boolean?) -> Unit
 ) {
     SettingViews.SettingsCard(title = stringResource(R.string.settings_section_rendering)) {
-        SettingViews.SettingSelectionItem(
-            title = (if (resScale != null) "• " else "") + stringResource(R.string.setting_resolution),
-            description = stringResource(R.string.desc_resolution_scale),
-            selectedValue = resScale ?: global.resScale,
-            options = listOf(0.5f, 0.75f, 1f, 2f, 3f, 4f),
-            getDisplayText = { scale -> resScaleLabel(scale) },
-            onOptionSelected = onResScale
-        )
+        PerGameRow(overrideSet = resScale != null, onReset = { onResScale(null) }) {
+            SettingViews.SettingSelectionItem(
+                title = (if (resScale != null) "• " else "") + stringResource(R.string.setting_resolution),
+                description = stringResource(R.string.desc_resolution_scale),
+                selectedValue = resScale ?: global.resScale,
+                options = listOf(0.5f, 0.75f, 1f, 2f, 3f, 4f),
+                getDisplayText = { scale -> resScaleLabel(scale) },
+                onOptionSelected = onResScale
+            )
+        }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-        SettingViews.SettingSelectionItem(
-            title = (if (maxAnisotropy != null) "• " else "") + stringResource(R.string.anisotropic_filtering),
-            description = stringResource(R.string.desc_anisotropic_filtering),
-            selectedValue = maxAnisotropy ?: global.maxAnisotropy,
-            options = listOf(0.0f, 1.0f, 2.0f, 3.0f, 4.0f),
-            getDisplayText = { anisotropy -> maxAnisotropyLabel(anisotropy) },
-            onOptionSelected = onMaxAnisotropy
-        )
+        PerGameRow(overrideSet = maxAnisotropy != null, onReset = { onMaxAnisotropy(null) }) {
+            SettingViews.SettingSelectionItem(
+                title = (if (maxAnisotropy != null) "• " else "") + stringResource(R.string.anisotropic_filtering),
+                description = stringResource(R.string.desc_anisotropic_filtering),
+                selectedValue = maxAnisotropy ?: global.maxAnisotropy,
+                options = listOf(0.0f, 1.0f, 2.0f, 3.0f, 4.0f),
+                getDisplayText = { anisotropy -> maxAnisotropyLabel(anisotropy) },
+                onOptionSelected = onMaxAnisotropy
+            )
+        }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-        SettingViews.SettingSwitchItem(
-            title = (if (disableThreadedRendering != null) "• " else "") + stringResource(R.string.disable_threaded_rendering),
-            description = stringResource(R.string.desc_disable_threaded_rendering),
-            isChecked = disableThreadedRendering ?: global.disableThreadedRendering,
-            onCheckedChange = { newValue -> onDisableThreadedRendering(newValue) }
-        )
+        PerGameRow(overrideSet = disableThreadedRendering != null, onReset = { onDisableThreadedRendering(null) }) {
+            SettingViews.SettingSwitchItem(
+                title = (if (disableThreadedRendering != null) "• " else "") + stringResource(R.string.disable_threaded_rendering),
+                description = stringResource(R.string.desc_disable_threaded_rendering),
+                isChecked = disableThreadedRendering ?: global.disableThreadedRendering,
+                onCheckedChange = { newValue -> onDisableThreadedRendering(newValue) }
+            )
+        }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-        SettingViews.SettingSwitchItem(
-            title = (if (stretchToFullscreen != null) "• " else "") + stringResource(R.string.stretch_to_fullscreen),
-            description = stringResource(R.string.desc_stretch_to_fullscreen),
-            isChecked = stretchToFullscreen ?: global.stretchToFullscreen,
-            onCheckedChange = { newValue -> onStretchToFullscreen(newValue) }
-        )
+        PerGameRow(overrideSet = stretchToFullscreen != null, onReset = { onStretchToFullscreen(null) }) {
+            SettingViews.SettingSwitchItem(
+                title = (if (stretchToFullscreen != null) "• " else "") + stringResource(R.string.stretch_to_fullscreen),
+                description = stringResource(R.string.desc_stretch_to_fullscreen),
+                isChecked = stretchToFullscreen ?: global.stretchToFullscreen,
+                onCheckedChange = { newValue -> onStretchToFullscreen(newValue) }
+            )
+        }
     }
 
     SettingViews.SettingsCard(title = stringResource(R.string.settings_section_post_processing)) {
-        SettingViews.SettingSwitchItem(
-            title = (if (enableShaderCache != null) "• " else "") + stringResource(R.string.shader_cache),
-            description = stringResource(R.string.desc_shader_cache),
-            isChecked = enableShaderCache ?: global.enableShaderCache,
-            onCheckedChange = { newValue -> onEnableShaderCache(newValue) }
-        )
+        PerGameRow(overrideSet = enableShaderCache != null, onReset = { onEnableShaderCache(null) }) {
+            SettingViews.SettingSwitchItem(
+                title = (if (enableShaderCache != null) "• " else "") + stringResource(R.string.shader_cache),
+                description = stringResource(R.string.desc_shader_cache),
+                isChecked = enableShaderCache ?: global.enableShaderCache,
+                onCheckedChange = { newValue -> onEnableShaderCache(newValue) }
+            )
+        }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-        SettingViews.SettingSwitchItem(
-            title = (if (enableTextureRecompression != null) "• " else "") + stringResource(R.string.texture_recompression),
-            description = stringResource(R.string.desc_texture_recompression),
-            isChecked = enableTextureRecompression ?: global.enableTextureRecompression,
-            onCheckedChange = { newValue -> onEnableTextureRecompression(newValue) }
-        )
+        PerGameRow(overrideSet = enableTextureRecompression != null, onReset = { onEnableTextureRecompression(null) }) {
+            SettingViews.SettingSwitchItem(
+                title = (if (enableTextureRecompression != null) "• " else "") + stringResource(R.string.texture_recompression),
+                description = stringResource(R.string.desc_texture_recompression),
+                isChecked = enableTextureRecompression ?: global.enableTextureRecompression,
+                onCheckedChange = { newValue -> onEnableTextureRecompression(newValue) }
+            )
+        }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-        SettingViews.SettingSwitchItem(
-            title = (if (enableMacroHLE != null) "• " else "") + stringResource(R.string.macro_hle),
-            description = stringResource(R.string.desc_macro_hle),
-            isChecked = enableMacroHLE ?: global.enableMacroHLE,
-            onCheckedChange = { newValue -> onEnableMacroHLE(newValue) }
-        )
+        PerGameRow(overrideSet = enableMacroHLE != null, onReset = { onEnableMacroHLE(null) }) {
+            SettingViews.SettingSwitchItem(
+                title = (if (enableMacroHLE != null) "• " else "") + stringResource(R.string.macro_hle),
+                description = stringResource(R.string.desc_macro_hle),
+                isChecked = enableMacroHLE ?: global.enableMacroHLE,
+                onCheckedChange = { newValue -> onEnableMacroHLE(newValue) }
+            )
+        }
     }
 }
 
@@ -406,42 +479,52 @@ private fun CpuTab(
     memoryManagerMode: MemoryManagerMode?, onMemoryManagerMode: (MemoryManagerMode?) -> Unit
 ) {
     SettingViews.SettingsCard(title = stringResource(R.string.settings_section_cpu_emulation)) {
-        SettingViews.SettingSwitchItem(
-            title = (if (useNce != null) "• " else "") + stringResource(R.string.nce_native_code_execution),
-            description = stringResource(R.string.desc_nce),
-            isChecked = useNce ?: global.useNce,
-            onCheckedChange = { newValue -> onUseNce(newValue) }
-        )
+        PerGameRow(overrideSet = useNce != null, onReset = { onUseNce(null) }) {
+            SettingViews.SettingSwitchItem(
+                title = (if (useNce != null) "• " else "") + stringResource(R.string.nce_native_code_execution),
+                description = stringResource(R.string.desc_nce),
+                isChecked = useNce ?: global.useNce,
+                onCheckedChange = { newValue -> onUseNce(newValue) }
+            )
+        }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-        SettingViews.SettingSwitchItem(
-            title = (if (enablePptc != null) "• " else "") + "PPTC",
-            description = stringResource(R.string.desc_pptc),
-            isChecked = enablePptc ?: global.enablePptc,
-            onCheckedChange = { newValue -> onEnablePptc(newValue) }
-        )
+        PerGameRow(overrideSet = enablePptc != null, onReset = { onEnablePptc(null) }) {
+            SettingViews.SettingSwitchItem(
+                title = (if (enablePptc != null) "• " else "") + "PPTC",
+                description = stringResource(R.string.desc_pptc),
+                isChecked = enablePptc ?: global.enablePptc,
+                onCheckedChange = { newValue -> onEnablePptc(newValue) }
+            )
+        }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-        SettingViews.SettingSwitchItem(
-            title = (if (enableLowPowerPptc != null) "• " else "") + stringResource(R.string.low_power_pptc),
-            description = stringResource(R.string.desc_low_power_pptc),
-            isChecked = enableLowPowerPptc ?: global.enableLowPowerPptc,
-            onCheckedChange = { newValue -> onEnableLowPowerPptc(newValue) }
-        )
+        PerGameRow(overrideSet = enableLowPowerPptc != null, onReset = { onEnableLowPowerPptc(null) }) {
+            SettingViews.SettingSwitchItem(
+                title = (if (enableLowPowerPptc != null) "• " else "") + stringResource(R.string.low_power_pptc),
+                description = stringResource(R.string.desc_low_power_pptc),
+                isChecked = enableLowPowerPptc ?: global.enableLowPowerPptc,
+                onCheckedChange = { newValue -> onEnableLowPowerPptc(newValue) }
+            )
+        }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-        SettingViews.SettingSwitchItem(
-            title = (if (enableJitCacheEviction != null) "• " else "") + stringResource(R.string.jit_cache_eviction),
-            description = stringResource(R.string.desc_jit_cache_eviction),
-            isChecked = enableJitCacheEviction ?: global.enableJitCacheEviction,
-            onCheckedChange = { newValue -> onEnableJitCacheEviction(newValue) }
-        )
+        PerGameRow(overrideSet = enableJitCacheEviction != null, onReset = { onEnableJitCacheEviction(null) }) {
+            SettingViews.SettingSwitchItem(
+                title = (if (enableJitCacheEviction != null) "• " else "") + stringResource(R.string.jit_cache_eviction),
+                description = stringResource(R.string.desc_jit_cache_eviction),
+                isChecked = enableJitCacheEviction ?: global.enableJitCacheEviction,
+                onCheckedChange = { newValue -> onEnableJitCacheEviction(newValue) }
+            )
+        }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-        SettingViews.SettingSelectionItem(
-            title = (if (memoryManagerMode != null) "• " else "") + stringResource(R.string.memory_manager_mode),
-            description = stringResource(R.string.desc_memory_manager_mode),
-            selectedValue = memoryManagerMode ?: global.memoryManagerMode,
-            options = MemoryManagerMode.entries,
-            getDisplayText = { mode -> memoryManagerModeLabel(mode) },
-            onOptionSelected = onMemoryManagerMode
-        )
+        PerGameRow(overrideSet = memoryManagerMode != null, onReset = { onMemoryManagerMode(null) }) {
+            SettingViews.SettingSelectionItem(
+                title = (if (memoryManagerMode != null) "• " else "") + stringResource(R.string.memory_manager_mode),
+                description = stringResource(R.string.desc_memory_manager_mode),
+                selectedValue = memoryManagerMode ?: global.memoryManagerMode,
+                options = MemoryManagerMode.entries,
+                getDisplayText = { mode -> memoryManagerModeLabel(mode) },
+                onOptionSelected = onMemoryManagerMode
+            )
+        }
     }
 }
 

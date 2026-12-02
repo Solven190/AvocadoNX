@@ -34,6 +34,7 @@ import androidx.compose.material.icons.filled.Thermostat
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Whatshot
+import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -60,6 +61,7 @@ import org.kenjinx.android.Icons as KenjinxIcons
 import org.kenjinx.android.KenjinxNative
 import org.kenjinx.android.R
 import org.kenjinx.android.viewmodels.MainViewModel
+import org.kenjinx.android.viewmodels.PerGameSettingsStore
 import org.kenjinx.android.viewmodels.QuickSettings
 import org.kenjinx.android.viewmodels.QuickSettings.VirtualControllerPreset
 import org.kenjinx.android.viewmodels.VSyncMode
@@ -79,15 +81,16 @@ class GameMenu {
             onExitGame: () -> Unit
         ) {
             val gameTitle = mainViewModel.gameModel?.titleName ?: ""
-            val perfBackground = remember { mutableStateOf(QuickSettings(mainViewModel.activity).perfOverlayBackground) }
-            val perfPosition = remember { mutableStateOf(QuickSettings(mainViewModel.activity).perfOverlayPosition) }
-            val perfLayout = remember { mutableStateOf(QuickSettings(mainViewModel.activity).perfOverlayLayout) }
-            val perfShowFps = remember { mutableStateOf(QuickSettings(mainViewModel.activity).perfOverlayShowFps) }
-            val perfShowFrametime = remember { mutableStateOf(QuickSettings(mainViewModel.activity).perfOverlayShowFrametime) }
-            val perfShowSystemMemory = remember { mutableStateOf(QuickSettings(mainViewModel.activity).perfOverlayShowSystemMemory) }
-            val perfShowBatteryTemp = remember { mutableStateOf(QuickSettings(mainViewModel.activity).perfOverlayShowBatteryTemp) }
-            val perfTempUnit = remember { mutableStateOf(QuickSettings(mainViewModel.activity).perfOverlayBatteryTempUnit) }
-            val perfShowBatteryInfo = remember { mutableStateOf(QuickSettings(mainViewModel.activity).perfOverlayShowBatteryInfo) }
+            val qs = remember { QuickSettings(mainViewModel.activity) }
+            val perfBackground = remember { mutableStateOf(qs.perfOverlayBackground) }
+            val perfPosition = remember { mutableStateOf(qs.perfOverlayPosition) }
+            val perfLayout = remember { mutableStateOf(qs.perfOverlayLayout) }
+            val perfShowFps = remember { mutableStateOf(qs.perfOverlayShowFps) }
+            val perfShowFrametime = remember { mutableStateOf(qs.perfOverlayShowFrametime) }
+            val perfShowSystemMemory = remember { mutableStateOf(qs.perfOverlayShowSystemMemory) }
+            val perfShowBatteryTemp = remember { mutableStateOf(qs.perfOverlayShowBatteryTemp) }
+            val perfTempUnit = remember { mutableStateOf(qs.perfOverlayBatteryTempUnit) }
+            val perfShowBatteryInfo = remember { mutableStateOf(qs.perfOverlayShowBatteryInfo) }
             var selectedSection by remember { mutableStateOf(MenuSection.Game) }
 
             Row(
@@ -154,8 +157,18 @@ class GameMenu {
                                         title = stringResource(R.string.game_menu_vsync),
                                         checked = vSyncMode.value == VSyncMode.Switch,
                                         onCheckedChange = { checked ->
-                                            vSyncMode.value = if (checked) VSyncMode.Switch else VSyncMode.Unbounded
-                                            KenjinxNative.graphicsRendererSetVsync(vSyncMode.value.ordinal)
+                                            val mode = if (checked) VSyncMode.Switch else VSyncMode.Unbounded
+                                            vSyncMode.value = mode
+                                            KenjinxNative.graphicsRendererSetVsync(mode.ordinal)
+                                            val titleId = mainViewModel.gameModel?.titleId
+                                            if (!titleId.isNullOrEmpty()) {
+                                                val stored = PerGameSettingsStore.load(mainViewModel.activity, titleId)
+                                                stored.vSyncMode = mode
+                                                PerGameSettingsStore.save(mainViewModel.activity, titleId, stored)
+                                                if (PerGameSettingsStore.activeTitleId == titleId) {
+                                                    PerGameSettingsStore.active?.vSyncMode = mode
+                                                }
+                                            }
                                         }
                                     )
                                     LayoutRow(
@@ -264,7 +277,7 @@ class GameMenu {
                         )
                         RailButton(
                             icon = KenjinxIcons.barChart(),
-                            label = stringResource(R.string.perf_overlay_tab),
+                            label = stringResource(R.string.game_menu_perf_overlay),
                             selected = selectedSection == MenuSection.Overlay,
                             onClick = { selectedSection = MenuSection.Overlay }
                         )
@@ -474,7 +487,7 @@ class GameMenu {
                 onPerfOverlayChanged()
             }
             ToggleRow(
-                icon = KenjinxIcons.barChart(),
+                icon = Icons.Outlined.Speed,
                 title = stringResource(R.string.perf_overlay_show_fps),
                 checked = perfShowFps.value,
                 onCheckedChange = { checked ->

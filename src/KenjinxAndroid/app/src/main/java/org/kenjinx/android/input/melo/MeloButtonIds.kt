@@ -43,6 +43,12 @@ val MeloButtons: List<MeloButtonDef> = listOf(
 
 val MeloButtonById: Map<String, MeloButtonDef> = MeloButtons.associateBy { it.id }
 
+// Fail-soft lookup: a missing id returns a plain button instead of
+// throwing, so a future button added to the view without a map entry
+// cannot crash the controller on launch.
+fun meloButtonDef(id: String): MeloButtonDef =
+    MeloButtonById[id] ?: MeloButtonDef(id, MeloButtonKind.Letter, id, small = false, trigger = false, dpadDirection = null, inputId = GamePadButtonInputId.A)
+
 fun MeloButtonDef.isDpad(): Boolean = dpadDirection != null
 
 // Base button size in dp, before the global and per-element scale

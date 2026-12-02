@@ -42,6 +42,7 @@
     <string name="common_close">Close</string>
     <string name="common_delete">Delete</string>
     <string name="common_dismiss">Dismiss</string>
+    <string name="common_ok">OK</string>
     <string name="common_save">Save</string>
     <string name="common_starting">Starting…</string>
     <string name="content_description_expand">Expand</string>
@@ -96,7 +97,6 @@
     <string name="melo_whole_controller_desc">Tap a button or stick to edit it, drag it to move it.</string>
     <string name="copying_entry">Copying: %1$s</string>
     <string name="copying_progress">Copying… %1$d%%</string>
-    <string name="cpu_core_label">CPU %1$d</string>
     <string name="debug_logs">Debug Logs</string>
     <string name="desc_add_game_folder">Select a folder to scan for games.</string>
     <string name="desc_anisotropic_filtering">Enhances texture quality at oblique angles.</string>
@@ -129,8 +129,6 @@
     <string name="desc_motion_sensor">Enable gyroscope and accelerometer input.</string>
     <string name="desc_nce">Execute translated code natively for better performance.</string>
     <string name="desc_open_app_folder">Open the internal app data folder.</string>
-    <string name="desc_overlay_menu_position">Where the floating overlay menu appears.</string>
-    <string name="desc_overlay_transparency">Adjust the opacity of the floating menu.</string>
     <string name="desc_performance_mode">Optimize emulation for maximum performance.</string>
     <string name="desc_pptc">Profiled Persistent Translation Cache.</string>
     <string name="desc_region">Region code used by the emulated system.</string>
@@ -155,21 +153,21 @@
     <string name="dialog_app_data_import_done">Data import completed successfully.</string>
     <string name="dialog_app_data_import_select_file">Select a zip file to import bis, games, profiles and system folders from another Android installation.</string>
     <string name="dialog_app_data_import_title">App Data Import</string>
-    <string name="dialog_app_data_importing">Importing app data...</string>
+    <string name="dialog_app_data_importing">Importing app data…</string>
     <string name="dialog_app_data_reinit_confirm">Current bis, games, profiles and system folders will be reset. Do you want to continue?</string>
     <string name="dialog_app_data_reinit_title">App Data Reinit</string>
     <string name="dialog_app_data_reset_done">Data reset completed successfully.</string>
-    <string name="dialog_app_data_resetting">Resetting app data...</string>
+    <string name="dialog_app_data_resetting">Resetting app data…</string>
     <string name="dialog_firmware_install_confirm">Firmware %1$s will be installed. Do you want to continue?</string>
     <string name="dialog_firmware_install_select_file">Select a firmware file (.zip or .xci) to install.</string>
     <string name="dialog_firmware_installation_title">Firmware Installation</string>
     <string name="dialog_firmware_installed">Firmware %1$s.</string>
-    <string name="dialog_firmware_verifying">Verifying selected file...</string>
+    <string name="dialog_firmware_verifying">Verifying selected file…</string>
     <string name="dialog_key_install_confirm">Key file will be installed. Do you want to continue?</string>
     <string name="dialog_key_install_select_file">Select your prod.keys file to install.</string>
     <string name="dialog_key_installation_title">Key Installation</string>
     <string name="dialog_key_installed">Key file installed.</string>
-    <string name="dialog_key_installing">Installing key file...</string>
+    <string name="dialog_key_installing">Installing key file…</string>
     <string name="dialog_loading">Loading</string>
     <string name="dialog_no">No</string>
     <string name="dialog_select_file">Select File</string>
@@ -198,16 +196,11 @@
     <string name="fs_global_access_log_mode">Fs Global Access Log Mode</string>
     <string name="fs_integrity_check">Fs Integrity Check</string>
     <string name="game_amiibo_clear">Clear</string>
-    <string name="game_amiibo_slots_title">Amiibo Slots</string>
     <string name="game_exit_game">Exit Game</string>
     <string name="game_exit_message">Are you sure you want to exit the game? All unsaved data will be lost!</string>
     <string name="game_icon_desc">%1$s icon</string>
     <string name="game_not_available">N/A</string>
     <string name="game_open_panel_desc">Open Panel</string>
-    <string name="game_toggle_motion_sensor_desc">Toggle Motion Sensor</string>
-    <string name="game_toggle_stats_desc">Toggle Game Stats</string>
-    <string name="game_toggle_virtual_pad_desc">Toggle Virtual Pad</string>
-    <string name="game_toggle_vsync_desc">Toggle VSync</string>
     <string name="graphics_logs">Graphics Logs</string>
     <string name="guest_logs">Guest Logs</string>
     <string name="home_error_loading_update">Error loading update. Please re-add update file</string>
@@ -226,7 +219,7 @@
     <string name="install_firmware">Install Firmware</string>
     <string name="install_keys">Install Keys</string>
     <string name="installed_firmware_version">Installed version: %1$s</string>
-    <string name="installing_firmware">Installing firmware %1$s...</string>
+    <string name="installing_firmware">Installing firmware %1$s…</string>
     <string name="jit_cache_eviction">Jit Cache Eviction</string>
     <string name="label_gpu_driver">GPU driver</string>
     <string name="lang_american_english">English (US)</string>
@@ -295,14 +288,6 @@
     <string name="orientation_sensor">Sensor</string>
     <string name="orientation_sensor_landscape">Sensor Landscape</string>
     <string name="orientation_sensor_portrait">Sensor Portrait</string>
-    <string name="overlay_menu_position">Overlay Menu Position</string>
-    <string name="overlay_position_bottom_left">bottom left</string>
-    <string name="overlay_position_bottom_middle">bottom middle</string>
-    <string name="overlay_position_bottom_right">bottom right</string>
-    <string name="overlay_position_top_left">top left</string>
-    <string name="overlay_position_top_middle">top middle</string>
-    <string name="overlay_position_top_right">top right</string>
-    <string name="overlay_transparency">Overlay transparency</string>
     <string name="per_game_reset">Reset to global</string>
     <string name="per_game_settings_desc">Settings for this game only. Unchanged settings follow the global setting.</string>
     <string name="performance_mode">Performance Mode</string>
@@ -365,6 +350,7 @@
     <string name="shortcut_app_icon">App icon</string>
     <string name="shortcut_choose_icon">Choose icon:</string>
     <string name="shortcut_created">Shortcut “%1$s” created.</string>
+    <string name="shortcut_creating">Creating shortcut “%1$s”…</string>
     <string name="shortcut_custom_icon">Custom icon</string>
     <string name="shortcut_default_label">Start Game</string>
     <string name="shortcut_dialog_title">Create shortcut</string>
@@ -372,10 +358,9 @@
     <string name="shortcut_failed_no_uri">Shortcut failed (no game URI found).</string>
     <string name="shortcut_name_label">Name</string>
     <string name="shortcut_name_title">Shortcut name</string>
+    <string name="shortcut_next_icon">Next (Icon)</string>
     <string name="shortcut_select_icon">Select icon</string>
     <string name="shortcut_use_app_icon">Use app icon</string>
-    <string name="stats_total">Total</string>
-    <string name="stats_used">Used</string>
     <string name="stretch_to_fullscreen">Stretch to Fullscreen</string>
     <string name="stub_logs">Stub Logs</string>
     <string name="system_firmware">System Firmware</string>
@@ -417,7 +402,8 @@
     <string name="use_virtual_controller">Use Virtual Controller</string>
     <string name="users_title">Users</string>
     <string name="vsync">VSync</string>
-    <string name="vsync_switch">Switch</string>
+    <string name="vsync_switch">VSync Switch</string>
+
     <string name="vsync_unbounded">Unbounded</string>
     <string name="warning_logs">Warning Logs</string>
     <string name="welcome_back_to_setup">Back to setup</string>
@@ -471,6 +457,7 @@
     <string name="perf_overlay_layout_vertical">Vertical</string>
     <string name="perf_overlay_layout_horizontal">Horizontal</string>
     <string name="perf_overlay_show_fps">Show FPS</string>
+    <string name="perf_overlay_fps_unit">FPS</string>
     <string name="perf_overlay_show_fps_desc">Display current frames per second</string>
     <string name="perf_overlay_show_frametime">Show Frametime</string>
     <string name="perf_overlay_show_frametime_desc">Display current frame time in milliseconds</string>
@@ -486,7 +473,6 @@
     <string name="perf_overlay_show_battery_info_desc">Display current power draw and remaining capacity on battery</string>
     <string name="perf_overlay_frametime">Frametime</string>
     <string name="perf_overlay_speed">Speed</string>
-    <string name="perf_overlay_app_memory">App Memory</string>
     <string name="perf_overlay_system_memory">System Memory</string>
     <string name="perf_overlay_battery_temp">Battery</string>
     <string name="perf_overlay_battery_info">Battery Info</string>

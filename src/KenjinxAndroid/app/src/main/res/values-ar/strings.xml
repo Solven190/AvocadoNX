@@ -42,6 +42,7 @@
     <string name="common_close">إغلاق</string>
     <string name="common_delete">حذف</string>
     <string name="common_dismiss">تجاهل</string>
+    <string name="common_ok">OK</string>
     <string name="common_save">حفظ</string>
     <string name="common_starting">جارٍ التشغيل…</string>
     <string name="content_description_expand">توسيع</string>
@@ -96,7 +97,6 @@
     <string name="controller_layout_default">الافتراضي</string>
     <string name="copying_entry">جارٍ النسخ: %1$s</string>
     <string name="copying_progress">جارٍ النسخ… %1$d%%</string>
-    <string name="cpu_core_label">النواة %1$d</string>
     <string name="debug_logs">سجلات التصحيح</string>
     <string name="desc_add_game_folder">اختر مجلدًا لفحص الألعاب فيه.</string>
     <string name="desc_anisotropic_filtering">يحسّن جودة القوام عند الزوايا المائلة.</string>
@@ -129,8 +129,6 @@
     <string name="desc_motion_sensor">تفعيل إدخال الجيروسكوب ومقياس التسارع.</string>
     <string name="desc_nce">تنفيذ الأكواد المترجمة مباشرة لتحسين الأداء.</string>
     <string name="desc_open_app_folder">فتح مجلد بيانات التطبيق الداخلية.</string>
-    <string name="desc_overlay_menu_position">موضع قائمة الترسية العائمة.</string>
-    <string name="desc_overlay_transparency">اضبط شفافية القائمة العائمة.</string>
     <string name="desc_performance_mode">تحسين المحاكاة لأقصى أداء.</string>
     <string name="desc_pptc">ذاكرة الترجمة المستمرة المُحلّلة.</string>
     <string name="desc_region">رمز المنطقة المستخدم في النظام المُحاكى.</string>
@@ -155,21 +153,21 @@
     <string name="dialog_app_data_import_done">اكتمل استيراد البيانات بنجاح.</string>
     <string name="dialog_app_data_import_select_file">اختر ملف zip لاستيراد بيانات bis والألعاب والملفات الشخصية ومجلدات النظام من تثبيت Android آخر.</string>
     <string name="dialog_app_data_import_title">استيراد بيانات التطبيق</string>
-    <string name="dialog_app_data_importing">جارٍ استيراد بيانات التطبيق...</string>
+    <string name="dialog_app_data_importing">جارٍ استيراد بيانات التطبيق…</string>
     <string name="dialog_app_data_reinit_confirm">سيتم إعادة تعيين مجلدات bis والألعاب والملفات الشخصية والنظام الحالية. هل تريد المتابعة؟</string>
     <string name="dialog_app_data_reinit_title">إعادة تهيئة بيانات التطبيق</string>
     <string name="dialog_app_data_reset_done">اكتملت إعادة تعيين البيانات بنجاح.</string>
-    <string name="dialog_app_data_resetting">جارٍ إعادة تعيين بيانات التطبيق...</string>
+    <string name="dialog_app_data_resetting">جارٍ إعادة تعيين بيانات التطبيق…</string>
     <string name="dialog_firmware_install_confirm">سيتم تثبيت الفيرموير %1$s. هل تريد المتابعة؟</string>
     <string name="dialog_firmware_install_select_file">اختر ملف فيرموير (.zip أو .xci) للتثبيت.</string>
     <string name="dialog_firmware_installation_title">تثبيت الفيرموير</string>
     <string name="dialog_firmware_installed">تم تثبيت الفيرموير %1$s.</string>
-    <string name="dialog_firmware_verifying">جارٍ التحقق من الملف المحدد...</string>
+    <string name="dialog_firmware_verifying">جارٍ التحقق من الملف المحدد…</string>
     <string name="dialog_key_install_confirm">سيتم تثبيت ملف المفاتيح. هل تريد المتابعة؟</string>
     <string name="dialog_key_install_select_file">اختر ملف prod.keys للتثبيت.</string>
     <string name="dialog_key_installation_title">تثبيت المفاتيح</string>
     <string name="dialog_key_installed">تم تثبيت ملف المفاتيح.</string>
-    <string name="dialog_key_installing">جارٍ تثبيت ملف المفاتيح...</string>
+    <string name="dialog_key_installing">جارٍ تثبيت ملف المفاتيح…</string>
     <string name="dialog_loading">جارٍ التحميل</string>
     <string name="dialog_no">لا</string>
     <string name="dialog_select_file">اختيار ملف</string>
@@ -198,16 +196,11 @@
     <string name="fs_global_access_log_mode">وضع سجل الوصول العام للملفات</string>
     <string name="fs_integrity_check">فحص سلامة نظام الملفات</string>
     <string name="game_amiibo_clear">مسح</string>
-    <string name="game_amiibo_slots_title">خانات Amiibo</string>
     <string name="game_exit_game">الخروج من اللعبة</string>
     <string name="game_exit_message">هل أنت متأكد من الخروج من اللعبة؟ ستفقد كل البيانات غير المحفوظة!</string>
     <string name="game_icon_desc">أيقونة %1$s</string>
     <string name="game_not_available">غير متاح</string>
     <string name="game_open_panel_desc">فتح اللوحة</string>
-    <string name="game_toggle_motion_sensor_desc">تبديل مستشعر الحركة</string>
-    <string name="game_toggle_stats_desc">تبديل إحصاءات اللعبة</string>
-    <string name="game_toggle_virtual_pad_desc">تبديل لوحة التحكم الافتراضية</string>
-    <string name="game_toggle_vsync_desc">تبديل VSync</string>
     <string name="graphics_logs">سجلات الرسوميات</string>
     <string name="guest_logs">سجلات النظام المُحاكى</string>
     <string name="home_error_loading_update">خطأ في تحميل التحديث. أعد إضافة ملف التحديث</string>
@@ -226,7 +219,7 @@
     <string name="install_firmware">تثبيت الفيرموير</string>
     <string name="install_keys">تثبيت المفاتيح</string>
     <string name="installed_firmware_version">الإصدار المثبّت: %1$s</string>
-    <string name="installing_firmware">جارٍ تثبيت الفيرموير %1$s...</string>
+    <string name="installing_firmware">جارٍ تثبيت الفيرموير %1$s…</string>
     <string name="jit_cache_eviction">إزالة ذاكرة JIT المؤقتة</string>
     <string name="label_gpu_driver">درايفر GPU</string>
     <string name="lang_american_english">الإنجليزية (الولايات المتحدة)</string>
@@ -281,7 +274,7 @@
     <string name="menu_manage_saves">إدارة الحفظ</string>
     <string name="menu_manage_updates">إدارة التحديثات</string>
     <string name="menu_per_game_settings">إعدادات اللعبة</string>
-    <string name="menu_purge_shader_cache">مسح ذاكرة الشيدر المؤقتة</string>
+    <string name="menu_purge_shader_cache">مسح ذاكرة Shader المؤقتة</string>
     <string name="mods_empty">لا توجد تعديلات لهذه اللعبة.</string>
     <string name="mods_import_zip">استيراد ‎.zip</string>
     <string name="motion_sensor">مستشعر الحركة</string>
@@ -295,14 +288,6 @@
     <string name="orientation_sensor">المستشعر</string>
     <string name="orientation_sensor_landscape">مستشعر أفقي</string>
     <string name="orientation_sensor_portrait">مستشعر عمودي</string>
-    <string name="overlay_menu_position">موضع قائمة الترسية</string>
-    <string name="overlay_position_bottom_left">أسفل اليسار</string>
-    <string name="overlay_position_bottom_middle">أسفل المنتصف</string>
-    <string name="overlay_position_bottom_right">أسفل اليمين</string>
-    <string name="overlay_position_top_left">أعلى اليسار</string>
-    <string name="overlay_position_top_middle">أعلى المنتصف</string>
-    <string name="overlay_position_top_right">أعلى اليمين</string>
-    <string name="overlay_transparency">شفافية الترسية</string>
     <string name="per_game_reset">إعادة إلى العام</string>
     <string name="per_game_settings_desc">إعدادات خاصة بهذه اللعبة فقط. الإعدادات التي لم تتغير تتبع الإعداد العام.</string>
     <string name="performance_mode">وضع الأداء</string>
@@ -361,10 +346,11 @@
     <string name="settings_tab_system">النظام</string>
     <string name="settings_tab_system_files">ملفات النظام</string>
     <string name="settings_title">الإعدادات</string>
-    <string name="shader_cache">ذاكرة الشيدر المؤقتة</string>
+    <string name="shader_cache">ذاكرة Shader المؤقتة</string>
     <string name="shortcut_app_icon">أيقونة التطبيق</string>
     <string name="shortcut_choose_icon">اختر أيقونة:</string>
     <string name="shortcut_created">تم إنشاء الاختصار “%1$s”.</string>
+    <string name="shortcut_creating">جارٍ إنشاء الاختصار “%1$s”…</string>
     <string name="shortcut_custom_icon">أيقونة مخصصة</string>
     <string name="shortcut_default_label">تشغيل اللعبة</string>
     <string name="shortcut_dialog_title">إنشاء اختصار</string>
@@ -372,43 +358,65 @@
     <string name="shortcut_failed_no_uri">فشل إنشاء الاختصار (لم يتم العثور على رابط اللعبة).</string>
     <string name="shortcut_name_label">الاسم</string>
     <string name="shortcut_name_title">اسم الاختصار</string>
+    <string name="shortcut_next_icon">التالي (الأيقونة)</string>
     <string name="shortcut_select_icon">اختيار أيقونة</string>
     <string name="shortcut_use_app_icon">استخدام أيقونة التطبيق</string>
-    <string name="stats_total">الإجمالي</string>
-    <string name="stats_used">المستخدم</string>
     <string name="stretch_to_fullscreen">التمدد لملء الشاشة</string>
     <string name="stub_logs">سجلات الدوال غير المُنفذة</string>
     <string name="system_firmware">فيرموير النظام</string>
     <string name="system_language">لغة النظام</string>
     <string name="texture_recompression">إعادة ضغط القوام</string>
-    <string name="theme_amber">Amber</string>
-    <string name="theme_catppuccin">Catppuccin</string>
-    <string name="theme_christmas">Christmas</string>
-    <string name="theme_custom">Custom</string>
-    <string name="theme_cyberpunk">Cyberpunk</string>
-    <string name="theme_dracula">Dracula</string>
-    <string name="theme_forest">Forest</string>
-    <string name="theme_green">Green</string>
-    <string name="theme_gruvbox">Gruvbox</string>
-    <string name="theme_halloween">Halloween</string>
-    <string name="theme_marcescence">Marcescence</string>
-    <string name="theme_midnight">Midnight</string>
+    <string name="theme_amber">كهرماني</string>
+
+    <string name="theme_catppuccin">كاتبتشين</string>
+
+    <string name="theme_christmas">عيد الميلاد</string>
+
+    <string name="theme_custom">مخصص</string>
+
+    <string name="theme_cyberpunk">سايبربانك</string>
+
+    <string name="theme_dracula">دراكولا</string>
+
+    <string name="theme_forest">غابة</string>
+
+    <string name="theme_green">أخضر</string>
+
+    <string name="theme_gruvbox">غروفبوكس</string>
+
+    <string name="theme_halloween">هالوين</string>
+
+    <string name="theme_marcescence">مارسيسنس</string>
+
+    <string name="theme_midnight">منتصف الليل</string>
+
     <string name="theme_mode_dark">داكن</string>
     <string name="theme_mode_light">فاتح</string>
     <string name="theme_mode_system">النظام</string>
     <string name="theme_mode_title">وضع السمة</string>
-    <string name="theme_monochrome">Monochrome</string>
+    <string name="theme_monochrome">أحادي اللون</string>
+
     <string name="theme_nord">Nord</string>
-    <string name="theme_ocean">Ocean</string>
-    <string name="theme_pink">Pink</string>
-    <string name="theme_purple">Purple</string>
-    <string name="theme_red">Red</string>
-    <string name="theme_rose_pine">Rose Pine</string>
+
+    <string name="theme_ocean">محيط</string>
+
+    <string name="theme_pink">وردي</string>
+
+    <string name="theme_purple">بنفسجي</string>
+
+    <string name="theme_red">أحمر</string>
+
+    <string name="theme_rose_pine">روز باين</string>
+
     <string name="theme_section_title">سمة التطبيق</string>
-    <string name="theme_solarized">Solarized</string>
-    <string name="theme_sunset">Sunset</string>
-    <string name="theme_synthwave">Synthwave</string>
-    <string name="theme_tokyo_night">Tokyo Night</string>
+    <string name="theme_solarized">سولارايزد</string>
+
+    <string name="theme_sunset">غروب الشمس</string>
+
+    <string name="theme_synthwave">سينثويف</string>
+
+    <string name="theme_tokyo_night">ليلة طوكيو</string>
+
     <string name="trace_logs">سجلات التتبع</string>
     <string name="update_none">بلا</string>
     <string name="updates_for_title">تحديثات اللعبة %1$s</string>
@@ -417,7 +425,8 @@
     <string name="use_virtual_controller">استخدام الكنترولر الافتراضي</string>
     <string name="users_title">المستخدمون</string>
     <string name="vsync">VSync</string>
-    <string name="vsync_switch">Switch</string>
+    <string name="vsync_switch">VSync Switch</string>
+
     <string name="vsync_unbounded">غير محدود</string>
     <string name="warning_logs">سجلات التحذيرات</string>
     <string name="welcome_back_to_setup">العودة إلى الإعداد</string>
@@ -470,8 +479,11 @@
     <string name="perf_overlay_layout_desc">اختر بين قائمة عمودية أو شريط HUD أفقي</string>
     <string name="perf_overlay_layout_vertical">عمودي</string>
     <string name="perf_overlay_layout_horizontal">أفقي</string>
-    <string name="perf_overlay_show_fps">إظهار معدل الإطارات</string>
-    <string name="perf_overlay_show_fps_desc">عرض عدد الإطارات في الثانية الحالي</string>
+    <string name="perf_overlay_show_fps">إظهار FPS</string>
+    <string name="perf_overlay_fps_unit">FPS</string>
+
+    <string name="perf_overlay_show_fps_desc">عرض FPS الحالي</string>
+
     <string name="perf_overlay_show_frametime">إظهار زمن الإطار</string>
     <string name="perf_overlay_show_frametime_desc">عرض زمن الإطار الحالي بالمللي ثانية</string>
     <string name="perf_overlay_show_system_memory">إظهار استهلاك ذاكرة النظام</string>
@@ -486,7 +498,6 @@
     <string name="perf_overlay_show_battery_info_desc">عرض استهلاك الطاقة الحالي والسعة المتبقية للبطارية</string>
     <string name="perf_overlay_frametime">زمن الإطار</string>
     <string name="perf_overlay_speed">السرعة</string>
-    <string name="perf_overlay_app_memory">ذاكرة التطبيق</string>
     <string name="perf_overlay_system_memory">ذاكرة النظام</string>
     <string name="perf_overlay_battery_temp">البطارية</string>
     <string name="perf_overlay_battery_info">معلومات البطارية</string>

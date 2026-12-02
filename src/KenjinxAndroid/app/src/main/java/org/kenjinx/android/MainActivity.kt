@@ -93,6 +93,11 @@ class MainActivity : BaseActivity() {
         if (enabled) Log.d(TAG_ROT, msg)
     }
 
+    private fun fgLog(msg: String) {
+        val enabled = BuildConfig.DEBUG && QuickSettings.forGameplay(this).enableDebugLogs
+        if (enabled) Log.d(TAG_FG, msg)
+    }
+
     private fun updateSystemBarsVisibility(visible: Boolean) {
         val windowInsetsController = WindowCompat.getInsetsController(window, window.decorView)
         if (visible) {
@@ -176,9 +181,9 @@ class MainActivity : BaseActivity() {
         wantPresentEnabled = enabled
         try {
             KenjinxNative.graphicsSetPresentEnabled(enabled)
-            Log.d(TAG_FG, "present=${if (enabled) "ENABLED" else "DISABLED"} ($reason)")
+            fgLog("present=${if (enabled) "ENABLED" else "DISABLED"} ($reason)")
         } catch (_: Throwable) {
-            Log.d(TAG_FG, "native toggle not available ($reason)")
+            fgLog("native toggle not available ($reason)")
         }
     }
 
@@ -211,7 +216,7 @@ class MainActivity : BaseActivity() {
                 handler.postDelayed(this, REATTACH_DELAY_MS)
                 return
             }
-            Log.d(TAG_FG, "window reattached")
+            fgLog("window reattached")
         }
     }
 
@@ -397,10 +402,10 @@ class MainActivity : BaseActivity() {
         if (isGameRunning && mainViewModel?.rendererReady == true) {
             try {
                 KenjinxNative.graphicsSetPresentEnabled(true)
-                Log.d(TAG_FG, "present=ENABLED (onStart)")
+                fgLog("present=ENABLED (onStart)")
             } catch (_: Throwable) {}
         } else {
-            Log.d(TAG_FG, "skip enable present (onStart) — rendererReady=${mainViewModel?.rendererReady}")
+            fgLog("skip enable present (onStart) - rendererReady=${mainViewModel?.rendererReady}")
             setPresentEnabled(false, "cold reset: onStart (no game)")
         }
     }
@@ -428,7 +433,7 @@ class MainActivity : BaseActivity() {
                     KenjinxNative.detachWindow()
                 } catch (_: Throwable) {}
             } else {
-                Log.d(TAG_FG, "skip disable present (onTrimMemory) — rendererReady=${mainViewModel?.rendererReady}")
+                fgLog("skip disable present (onTrimMemory) - rendererReady=${mainViewModel?.rendererReady}")
             }
         }
     }
@@ -728,7 +733,7 @@ class MainActivity : BaseActivity() {
     private fun clearEmuRunningFlag() = setEmuRunningFlag(false)
 
     private fun hardColdReset(reason: String) {
-        Log.d(TAG_FG, "Cold graphics reset ($reason)")
+        fgLog("Cold graphics reset ($reason)")
         isGameRunning = false // Triggers custom setter, restores system bars
         mainViewModel?.rendererReady = false
 
