@@ -474,8 +474,6 @@
     <string name="perf_overlay_show_fps_desc">موجودہ فریم فی سیکنڈ دکھائیں</string>
     <string name="perf_overlay_show_frametime">فریم ٹائم دکھائیں</string>
     <string name="perf_overlay_show_frametime_desc">موجودہ فریم ٹائم ملی سیکنڈ میں دکھائیں</string>
-    <string name="perf_overlay_show_app_memory">ایپ میموری کا استعمال دکھائیں</string>
-    <string name="perf_overlay_show_app_memory_desc">دکھائیں کہ ایمولیٹر کتنی RAM استعمال کر رہا ہے</string>
     <string name="perf_overlay_show_system_memory">سسٹم میموری کا استعمال دکھائیں</string>
     <string name="perf_overlay_show_system_memory_desc">دکھائیں کہ سسٹم کتنی RAM استعمال کر رہا ہے</string>
     <string name="perf_overlay_show_battery_temp">بیٹری کا درجہ حرارت دکھائیں</string>

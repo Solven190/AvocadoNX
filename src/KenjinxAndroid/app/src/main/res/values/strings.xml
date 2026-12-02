@@ -474,8 +474,6 @@
     <string name="perf_overlay_show_fps_desc">Display current frames per second</string>
     <string name="perf_overlay_show_frametime">Show Frametime</string>
     <string name="perf_overlay_show_frametime_desc">Display current frame time in milliseconds</string>
-    <string name="perf_overlay_show_app_memory">Show App Memory Usage</string>
-    <string name="perf_overlay_show_app_memory_desc">Display the amount of RAM the emulator is using</string>
     <string name="perf_overlay_show_system_memory">Show System Memory Usage</string>
     <string name="perf_overlay_show_system_memory_desc">Display the amount of RAM used by the system</string>
     <string name="perf_overlay_show_battery_temp">Show Battery Temperature</string>

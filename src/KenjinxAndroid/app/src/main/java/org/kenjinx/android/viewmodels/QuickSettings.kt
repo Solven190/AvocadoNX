@@ -48,7 +48,6 @@ class QuickSettings(val activity: Activity) {
     var perfOverlayPosition: PerfOverlayPosition
     var perfOverlayShowFps: Boolean
     var perfOverlayShowFrametime: Boolean
-    var perfOverlayShowAppMemory: Boolean
     var perfOverlayShowSystemMemory: Boolean
     var perfOverlayShowBatteryTemp: Boolean
     var perfOverlayBatteryTempUnit: BatteryTempUnit
@@ -143,7 +142,6 @@ class QuickSettings(val activity: Activity) {
         ]
         perfOverlayShowFps = sharedPref.getBoolean("perfOverlayShowFps", true)
         perfOverlayShowFrametime = sharedPref.getBoolean("perfOverlayShowFrametime", false)
-        perfOverlayShowAppMemory = sharedPref.getBoolean("perfOverlayShowAppMemory", true)
         perfOverlayShowSystemMemory = sharedPref.getBoolean("perfOverlayShowSystemMemory", false)
         perfOverlayShowBatteryTemp = sharedPref.getBoolean("perfOverlayShowBatteryTemp", true)
         perfOverlayBatteryTempUnit = BatteryTempUnit.entries[
@@ -152,7 +150,7 @@ class QuickSettings(val activity: Activity) {
         ]
         perfOverlayShowBatteryInfo = sharedPref.getBoolean("perfOverlayShowBatteryInfo", false)
         perfOverlayLayout = PerfOverlayLayout.entries[
-            sharedPref.getInt("perfOverlayLayout", PerfOverlayLayout.Vertical.ordinal)
+            sharedPref.getInt("perfOverlayLayout", PerfOverlayLayout.Horizontal.ordinal)
                 .coerceIn(0, PerfOverlayLayout.entries.size - 1)
         ]
 
@@ -233,7 +231,6 @@ class QuickSettings(val activity: Activity) {
             putInt("perfOverlayPosition", perfOverlayPosition.ordinal)
             putBoolean("perfOverlayShowFps", perfOverlayShowFps)
             putBoolean("perfOverlayShowFrametime", perfOverlayShowFrametime)
-            putBoolean("perfOverlayShowAppMemory", perfOverlayShowAppMemory)
             putBoolean("perfOverlayShowSystemMemory", perfOverlayShowSystemMemory)
             putBoolean("perfOverlayShowBatteryTemp", perfOverlayShowBatteryTemp)
             putInt("perfOverlayBatteryTempUnit", perfOverlayBatteryTempUnit.ordinal)

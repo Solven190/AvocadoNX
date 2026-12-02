@@ -474,8 +474,6 @@
     <string name="perf_overlay_show_fps_desc">Afișați cadrele curente pe secundă</string>
     <string name="perf_overlay_show_frametime">Afișați timpul cadrului</string>
     <string name="perf_overlay_show_frametime_desc">Afișați timpul curent al cadrului în milisecunde</string>
-    <string name="perf_overlay_show_app_memory">Afișați utilizarea memoriei aplicației</string>
-    <string name="perf_overlay_show_app_memory_desc">Afișați cantitatea de RAM utilizată de emulator</string>
     <string name="perf_overlay_show_system_memory">Afișați utilizarea memoriei sistemului</string>
     <string name="perf_overlay_show_system_memory_desc">Afișați cantitatea de RAM utilizată de sistem</string>
     <string name="perf_overlay_show_battery_temp">Afișați temperatura bateriei</string>

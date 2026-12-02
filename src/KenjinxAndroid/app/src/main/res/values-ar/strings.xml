@@ -474,8 +474,6 @@
     <string name="perf_overlay_show_fps_desc">عرض عدد الإطارات في الثانية الحالي</string>
     <string name="perf_overlay_show_frametime">إظهار زمن الإطار</string>
     <string name="perf_overlay_show_frametime_desc">عرض زمن الإطار الحالي بالمللي ثانية</string>
-    <string name="perf_overlay_show_app_memory">إظهار استهلاك ذاكرة التطبيق</string>
-    <string name="perf_overlay_show_app_memory_desc">عرض مقدار الذاكرة التي يستخدمها المحاكي</string>
     <string name="perf_overlay_show_system_memory">إظهار استهلاك ذاكرة النظام</string>
     <string name="perf_overlay_show_system_memory_desc">عرض مقدار الذاكرة التي يستخدمها النظام</string>
     <string name="perf_overlay_show_battery_temp">إظهار حرارة البطارية</string>

@@ -474,8 +474,6 @@
     <string name="perf_overlay_show_fps_desc">Zobrazit aktuální počet snímků za sekundu</string>
     <string name="perf_overlay_show_frametime">Zobrazit čas snímku</string>
     <string name="perf_overlay_show_frametime_desc">Zobrazit aktuální čas snímku v milisekundách</string>
-    <string name="perf_overlay_show_app_memory">Zobrazit využití paměti aplikace</string>
-    <string name="perf_overlay_show_app_memory_desc">Zobrazit, kolik paměti RAM emulátor používá</string>
     <string name="perf_overlay_show_system_memory">Zobrazit využití systémové paměti</string>
     <string name="perf_overlay_show_system_memory_desc">Zobrazit, kolik paměti RAM systém používá</string>
     <string name="perf_overlay_show_battery_temp">Zobrazit teplotu baterie</string>

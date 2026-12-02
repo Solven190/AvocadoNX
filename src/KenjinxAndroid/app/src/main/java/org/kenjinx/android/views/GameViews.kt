@@ -3,7 +3,17 @@ package org.kenjinx.android.views
 import org.kenjinx.android.R
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -21,14 +31,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.DrawerValue
-import androidx.compose.material3.ModalNavigationDrawer
-import androidx.compose.material3.rememberDrawerState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.mutableDoubleStateOf
@@ -36,7 +45,6 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -56,7 +64,6 @@ import org.kenjinx.android.input.melo.GameControllerMelo
 import org.kenjinx.android.GameHost
 import org.kenjinx.android.MainActivity
 import org.kenjinx.android.KenjinxNative
-import kotlinx.coroutines.launch
 import org.kenjinx.android.viewmodels.MainViewModel
 import org.kenjinx.android.viewmodels.QuickSettings
 import org.kenjinx.android.viewmodels.VSyncMode
@@ -153,8 +160,7 @@ class GameViews {
         @OptIn(ExperimentalMaterial3Api::class)
         @Composable
         fun GameOverlay(mainViewModel: MainViewModel) {
-            val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
-            val scope = rememberCoroutineScope()
+            var menuOpen by remember { mutableStateOf(false) }
             val perfOverlayState = remember { mutableStateOf(QuickSettings(mainViewModel.activity).showPerfOverlay) }
             val showController = remember { mutableStateOf(QuickSettings(mainViewModel.activity).useVirtualController) }
             val vSyncMode = remember { mutableStateOf(QuickSettings.forGameplay(mainViewModel.activity).vSyncMode) }
@@ -167,30 +173,11 @@ class GameViews {
             val progress = remember { mutableStateOf(loadingText) }
             val showBackNotice = remember { mutableStateOf(false) }
 
-            // Back closes the drawer when it is open; the exit dialog only fires when closed.
-            BackHandler(enabled = drawerState.isOpen) {
-                scope.launch { drawerState.close() }
+            // Back closes the menu when it is open; the exit dialog only fires when closed.
+            BackHandler(enabled = menuOpen) {
+                menuOpen = false
             }
 
-            ModalNavigationDrawer(
-                drawerState = drawerState,
-                drawerContent = {
-                    GameMenu.Drawer(
-                        mainViewModel = mainViewModel,
-                        drawerState = drawerState,
-                        perfOverlayState = perfOverlayState,
-                        showController = showController,
-                        vSyncMode = vSyncMode,
-                        enableMotion = enableMotion,
-                        vcPreset = vcPreset,
-                        onPerfOverlayChanged = { perfOverlayVersion.intValue++ },
-                        onExitGame = {
-                            scope.launch { drawerState.close() }
-                            showBackNotice.value = true
-                        }
-                    )
-                }
-            ) {
             Box(modifier = Modifier.fillMaxSize()) {
                 if (perfOverlayState.value) {
                     key(perfOverlayVersion.intValue) {
@@ -263,9 +250,7 @@ class GameViews {
                         shape = CircleShape,
                         color = MaterialTheme.colorScheme.surface.copy(alpha = 0.6f)
                     ) {
-                        IconButton(onClick = {
-                            scope.launch { runCatching { drawerState.open() } }
-                        }) {
+                        IconButton(onClick = { menuOpen = true }) {
                             Icon(
                                 imageVector = Icons.Default.Pause,
                                 contentDescription = stringResource(R.string.game_menu_title)
@@ -280,7 +265,7 @@ class GameViews {
                     KenjinxNative.uiHandlerSetResponse(false, "")
                     uiHandler.showMessage.value = false
                 }
-                BackHandler(enabled = !drawerState.isOpen) {
+                BackHandler(enabled = !menuOpen) {
                     showBackNotice.value = true
                 }
 
@@ -304,7 +289,47 @@ class GameViews {
                 )
 
                 mainViewModel.activity.uiHandler.Compose()
-            }
+
+                // Game menu overlay: floating panel, opens only from the top button
+                AnimatedVisibility(
+                    visible = menuOpen,
+                    enter = slideInHorizontally(
+                        animationSpec = tween(170, easing = FastOutSlowInEasing),
+                        initialOffsetX = { fullWidth -> fullWidth }
+                    ) + fadeIn(tween(120)),
+                    exit = slideOutHorizontally(
+                        animationSpec = tween(130, easing = FastOutSlowInEasing),
+                        targetOffsetX = { fullWidth -> fullWidth }
+                    ) + fadeOut(tween(100)),
+                    modifier = Modifier.fillMaxSize()
+                ) {
+                    Box(modifier = Modifier.fillMaxSize()) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .background(Color.Black.copy(alpha = 0.5f))
+                                .clickable(
+                                    interactionSource = remember { MutableInteractionSource() },
+                                    indication = null,
+                                    onClick = { menuOpen = false }
+                                )
+                        )
+                        GameMenu.MenuPanel(
+                            mainViewModel = mainViewModel,
+                            perfOverlayState = perfOverlayState,
+                            showController = showController,
+                            vSyncMode = vSyncMode,
+                            enableMotion = enableMotion,
+                            vcPreset = vcPreset,
+                            onPerfOverlayChanged = { perfOverlayVersion.intValue++ },
+                            onClose = { menuOpen = false },
+                            onExitGame = {
+                                menuOpen = false
+                                showBackNotice.value = true
+                            }
+                        )
+                    }
+                }
             }
         }
 
@@ -315,7 +340,6 @@ class GameViews {
             val gameTime = remember { mutableDoubleStateOf(0.0) }
             val usedMem = remember { mutableIntStateOf(0) }
             val totalMem = remember { mutableIntStateOf(0) }
-            val appMem = remember { mutableIntStateOf(0) }
             val batteryTempC = remember { mutableFloatStateOf(0f) }
             val batteryCurrentMa = remember { mutableIntStateOf(0) }
             val batteryCapacityPct = remember { mutableIntStateOf(0) }
@@ -326,7 +350,6 @@ class GameViews {
             val layout = perfSettings.perfOverlayLayout
             val showFps = perfSettings.perfOverlayShowFps
             val showFrametime = perfSettings.perfOverlayShowFrametime
-            val showAppMemory = perfSettings.perfOverlayShowAppMemory
             val showSystemMemory = perfSettings.perfOverlayShowSystemMemory
             val showBatteryTemp = perfSettings.perfOverlayShowBatteryTemp
             val tempUnit = perfSettings.perfOverlayBatteryTempUnit
@@ -355,19 +378,19 @@ class GameViews {
             @Composable
             fun StatRow(label: String, value: String) {
                 Row(
-                    modifier = Modifier.width(208.dp),
+                    modifier = Modifier.width(180.dp),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(
                         text = label,
-                        fontSize = 12.sp,
+                        fontSize = 11.sp,
                         maxLines = 1,
                         softWrap = false,
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
                     )
                     Text(
                         text = value,
-                        fontSize = 12.sp,
+                        fontSize = 11.sp,
                         fontWeight = FontWeight.Medium,
                         maxLines = 1,
                         softWrap = false,
@@ -381,14 +404,14 @@ class GameViews {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
                         text = label,
-                        fontSize = 10.sp,
+                        fontSize = 9.sp,
                         maxLines = 1,
                         softWrap = false,
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
                     )
                     Text(
                         text = value,
-                        fontSize = 12.sp,
+                        fontSize = 11.sp,
                         fontWeight = FontWeight.Medium,
                         maxLines = 1,
                         softWrap = false,
@@ -400,7 +423,7 @@ class GameViews {
             @Composable
             fun HudDivider() {
                 VerticalDivider(
-                    modifier = Modifier.height(28.dp),
+                    modifier = Modifier.height(24.dp),
                     color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
                 )
             }
@@ -421,8 +444,8 @@ class GameViews {
                 contentAlignment = alignment
             ) {
                 Surface(
-                    modifier = Modifier.padding(8.dp),
-                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.padding(6.dp),
+                    shape = RoundedCornerShape(10.dp),
                     color = if (showBackground) MaterialTheme.colorScheme.surface.copy(alpha = 0.85f) else Color.Transparent,
                     border = if (showBackground) BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)) else null
                 ) {
@@ -430,21 +453,21 @@ class GameViews {
                         Row(
                             modifier = Modifier
                                 .horizontalScroll(rememberScrollState())
-                                .padding(horizontal = 12.dp, vertical = 8.dp),
+                                .padding(horizontal = 10.dp, vertical = 6.dp),
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             if (showFps) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Text(
                                         text = String.format(Locale.getDefault(), "%.1f", fps),
-                                        fontSize = 20.sp,
+                                        fontSize = 17.sp,
                                         fontWeight = FontWeight.Bold,
                                         color = fpsColor
                                     )
                                     Text(
                                         text = " FPS",
-                                        fontSize = 11.sp,
+                                        fontSize = 10.sp,
                                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
                                     )
                                 }
@@ -460,29 +483,22 @@ class GameViews {
                                     value = "${String.format(Locale.getDefault(), "%.1f", fifo.doubleValue)} %"
                                 )
                             }
-                            if (showAppMemory) {
-                                if (showFps || showFrametime) HudDivider()
-                                HudChip(
-                                    label = stringResource(R.string.perf_overlay_app_memory),
-                                    value = "${appMem.intValue} MB"
-                                )
-                            }
                             if (showSystemMemory) {
-                                if (showFps || showFrametime || showAppMemory) HudDivider()
+                                if (showFps || showFrametime) HudDivider()
                                 HudChip(
                                     label = stringResource(R.string.perf_overlay_system_memory),
                                     value = "${usedMem.intValue} / ${totalMem.intValue} MB"
                                 )
                             }
                             if (showBatteryTemp && batteryTempC.floatValue > 0f) {
-                                if (showFps || showFrametime || showAppMemory || showSystemMemory) HudDivider()
+                                if (showFps || showFrametime || showSystemMemory) HudDivider()
                                 HudChip(
                                     label = stringResource(R.string.perf_overlay_battery_temp),
                                     value = tempDisplay
                                 )
                             }
                             if (showBatteryInfo && batteryCapacityPct.intValue > 0) {
-                                if (showFps || showFrametime || showAppMemory || showSystemMemory || (showBatteryTemp && batteryTempC.floatValue > 0f)) HudDivider()
+                                if (showFps || showFrametime || showSystemMemory || (showBatteryTemp && batteryTempC.floatValue > 0f)) HudDivider()
                                 HudChip(
                                     label = stringResource(R.string.perf_overlay_battery_info),
                                     value = "$currentMa mA · ${batteryCapacityPct.intValue}%"
@@ -491,20 +507,20 @@ class GameViews {
                         }
                     } else {
                         Column(
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
                             verticalArrangement = Arrangement.spacedBy(2.dp)
                         ) {
                             if (showFps) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Text(
                                         text = String.format(Locale.getDefault(), "%.1f", fps),
-                                        fontSize = 20.sp,
+                                        fontSize = 17.sp,
                                         fontWeight = FontWeight.Bold,
                                         color = fpsColor
                                     )
                                     Text(
                                         text = " FPS",
-                                        fontSize = 11.sp,
+                                        fontSize = 10.sp,
                                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
                                     )
                                 }
@@ -517,12 +533,6 @@ class GameViews {
                                 StatRow(
                                     label = stringResource(R.string.perf_overlay_speed),
                                     value = "${String.format(Locale.getDefault(), "%.1f", fifo.doubleValue)} %"
-                                )
-                            }
-                            if (showAppMemory) {
-                                StatRow(
-                                    label = stringResource(R.string.perf_overlay_app_memory),
-                                    value = "${appMem.intValue} MB"
                                 )
                             }
                             if (showSystemMemory) {
@@ -548,7 +558,7 @@ class GameViews {
                 }
             }
 
-            mainViewModel.setStatStates(fifo, gameFps, gameTime, usedMem, totalMem, appMem, batteryTempC, batteryCurrentMa, batteryCapacityPct)
+            mainViewModel.setStatStates(fifo, gameFps, gameTime, usedMem, totalMem, batteryTempC, batteryCurrentMa, batteryCapacityPct)
         }
     }
 }

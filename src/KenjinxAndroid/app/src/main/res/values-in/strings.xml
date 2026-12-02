@@ -474,8 +474,6 @@
     <string name="perf_overlay_show_fps_desc">Tampilkan frame per detik saat ini</string>
     <string name="perf_overlay_show_frametime">Tampilkan Frametime</string>
     <string name="perf_overlay_show_frametime_desc">Tampilkan waktu frame saat ini dalam milidetik</string>
-    <string name="perf_overlay_show_app_memory">Tampilkan Penggunaan Memori Aplikasi</string>
-    <string name="perf_overlay_show_app_memory_desc">Tampilkan jumlah RAM yang digunakan emulator</string>
     <string name="perf_overlay_show_system_memory">Tampilkan Penggunaan Memori Sistem</string>
     <string name="perf_overlay_show_system_memory_desc">Tampilkan jumlah RAM yang digunakan sistem</string>
     <string name="perf_overlay_show_battery_temp">Tampilkan Suhu Baterai</string>

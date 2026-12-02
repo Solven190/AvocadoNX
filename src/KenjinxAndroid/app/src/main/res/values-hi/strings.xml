@@ -474,8 +474,6 @@
     <string name="perf_overlay_show_fps_desc">वर्तमान फ्रेम प्रति सेकंड दिखाएँ</string>
     <string name="perf_overlay_show_frametime">फ्रेमटाइम दिखाएँ</string>
     <string name="perf_overlay_show_frametime_desc">वर्तमान फ्रेम समय मिलीसेकंड में दिखाएँ</string>
-    <string name="perf_overlay_show_app_memory">ऐप मेमोरी उपयोग दिखाएँ</string>
-    <string name="perf_overlay_show_app_memory_desc">एमुलेटर कितनी RAM उपयोग कर रहा है दिखाएँ</string>
     <string name="perf_overlay_show_system_memory">सिस्टम मेमोरी उपयोग दिखाएँ</string>
     <string name="perf_overlay_show_system_memory_desc">सिस्टम कितनी RAM उपयोग कर रहा है दिखाएँ</string>
     <string name="perf_overlay_show_battery_temp">बैटरी तापमान दिखाएँ</string>

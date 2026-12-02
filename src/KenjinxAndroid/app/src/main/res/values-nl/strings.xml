@@ -474,8 +474,6 @@
     <string name="perf_overlay_show_fps_desc">Huidige frames per seconde weergeven</string>
     <string name="perf_overlay_show_frametime">Frametime weergeven</string>
     <string name="perf_overlay_show_frametime_desc">Huidige frametijd weergeven in milliseconden</string>
-    <string name="perf_overlay_show_app_memory">Appgeheugengebruik weergeven</string>
-    <string name="perf_overlay_show_app_memory_desc">Weergeven hoeveel RAM de emulator gebruikt</string>
     <string name="perf_overlay_show_system_memory">Systeemgeheugengebruik weergeven</string>
     <string name="perf_overlay_show_system_memory_desc">Weergeven hoeveel RAM het systeem gebruikt</string>
     <string name="perf_overlay_show_battery_temp">Batterijtemperatuur weergeven</string>

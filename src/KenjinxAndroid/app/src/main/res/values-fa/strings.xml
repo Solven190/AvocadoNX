@@ -474,8 +474,6 @@
     <string name="perf_overlay_show_fps_desc">نمایش فریم بر ثانیه فعلی</string>
     <string name="perf_overlay_show_frametime">نمایش زمان فریم</string>
     <string name="perf_overlay_show_frametime_desc">نمایش زمان فریم فعلی به میلی‌ثانیه</string>
-    <string name="perf_overlay_show_app_memory">نمایش مصرف حافظه برنامه</string>
-    <string name="perf_overlay_show_app_memory_desc">نمایش مقدار RAM که شبیه‌ساز استفاده می‌کند</string>
     <string name="perf_overlay_show_system_memory">نمایش مصرف حافظه سیستم</string>
     <string name="perf_overlay_show_system_memory_desc">نمایش مقدار RAM که سیستم استفاده می‌کند</string>
     <string name="perf_overlay_show_battery_temp">نمایش دمای باتری</string>

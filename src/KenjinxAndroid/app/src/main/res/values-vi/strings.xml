@@ -474,8 +474,6 @@
     <string name="perf_overlay_show_fps_desc">Hiển thị số khung hình trên giây hiện tại</string>
     <string name="perf_overlay_show_frametime">Hiển thị thời gian khung hình</string>
     <string name="perf_overlay_show_frametime_desc">Hiển thị thời gian khung hình hiện tại tính bằng mili giây</string>
-    <string name="perf_overlay_show_app_memory">Hiển thị mức sử dụng bộ nhớ ứng dụng</string>
-    <string name="perf_overlay_show_app_memory_desc">Hiển thị lượng RAM mà trình giả lập đang sử dụng</string>
     <string name="perf_overlay_show_system_memory">Hiển thị mức sử dụng bộ nhớ hệ thống</string>
     <string name="perf_overlay_show_system_memory_desc">Hiển thị lượng RAM mà hệ thống đang sử dụng</string>
     <string name="perf_overlay_show_battery_temp">Hiển thị nhiệt độ pin</string>

@@ -474,8 +474,6 @@
     <string name="perf_overlay_show_fps_desc">বর্তমান ফ্রেম প্রতি সেকেন্ড দেখান</string>
     <string name="perf_overlay_show_frametime">ফ্রেমটাইম দেখান</string>
     <string name="perf_overlay_show_frametime_desc">বর্তমান ফ্রেম সময় মিলিসেকেন্ডে দেখান</string>
-    <string name="perf_overlay_show_app_memory">অ্যাপ মেমরি ব্যবহার দেখান</string>
-    <string name="perf_overlay_show_app_memory_desc">এমুলেটর কত RAM ব্যবহার করছে তা দেখান</string>
     <string name="perf_overlay_show_system_memory">সিস্টেম মেমরি ব্যবহার দেখান</string>
     <string name="perf_overlay_show_system_memory_desc">সিস্টেম কত RAM ব্যবহার করছে তা দেখান</string>
     <string name="perf_overlay_show_battery_temp">ব্যাটারি তাপমাত্রা দেখান</string>

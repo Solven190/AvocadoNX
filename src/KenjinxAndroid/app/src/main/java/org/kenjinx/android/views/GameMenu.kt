@@ -1,15 +1,20 @@
 package org.kenjinx.android.views
 
 import android.widget.Toast
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
@@ -21,17 +26,14 @@ import androidx.compose.material.icons.filled.BatteryFull
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ExitToApp
 import androidx.compose.material.icons.filled.Layers
-import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Storage
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Whatshot
-import androidx.compose.material3.DrawerState
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -44,10 +46,8 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
@@ -55,7 +55,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.net.toUri
-import kotlinx.coroutines.launch
 import org.kenjinx.android.Icons as KenjinxIcons
 import org.kenjinx.android.KenjinxNative
 import org.kenjinx.android.R
@@ -67,106 +66,64 @@ import org.kenjinx.android.viewmodels.VSyncMode
 class GameMenu {
     companion object {
         @Composable
-        fun Drawer(
+        fun MenuPanel(
             mainViewModel: MainViewModel,
-            drawerState: DrawerState,
             perfOverlayState: MutableState<Boolean>,
             showController: MutableState<Boolean>,
             vSyncMode: MutableState<VSyncMode>,
             enableMotion: MutableState<Boolean>,
             vcPreset: MutableState<VirtualControllerPreset>,
             onPerfOverlayChanged: () -> Unit,
+            onClose: () -> Unit,
             onExitGame: () -> Unit
         ) {
-            val scope = rememberCoroutineScope()
             val gameTitle = mainViewModel.gameModel?.titleName ?: ""
             val perfBackground = remember { mutableStateOf(QuickSettings(mainViewModel.activity).perfOverlayBackground) }
             val perfPosition = remember { mutableStateOf(QuickSettings(mainViewModel.activity).perfOverlayPosition) }
             val perfLayout = remember { mutableStateOf(QuickSettings(mainViewModel.activity).perfOverlayLayout) }
             val perfShowFps = remember { mutableStateOf(QuickSettings(mainViewModel.activity).perfOverlayShowFps) }
             val perfShowFrametime = remember { mutableStateOf(QuickSettings(mainViewModel.activity).perfOverlayShowFrametime) }
-            val perfShowAppMemory = remember { mutableStateOf(QuickSettings(mainViewModel.activity).perfOverlayShowAppMemory) }
             val perfShowSystemMemory = remember { mutableStateOf(QuickSettings(mainViewModel.activity).perfOverlayShowSystemMemory) }
             val perfShowBatteryTemp = remember { mutableStateOf(QuickSettings(mainViewModel.activity).perfOverlayShowBatteryTemp) }
             val perfTempUnit = remember { mutableStateOf(QuickSettings(mainViewModel.activity).perfOverlayBatteryTempUnit) }
             val perfShowBatteryInfo = remember { mutableStateOf(QuickSettings(mainViewModel.activity).perfOverlayShowBatteryInfo) }
             var selectedSection by remember { mutableStateOf(MenuSection.Game) }
-            Surface(
+
+            Row(
                 modifier = Modifier
-                    .fillMaxHeight()
-                    .fillMaxWidth(0.92f)
-                    .widthIn(max = 560.dp),
-                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.97f)
+                    .fillMaxSize()
+                    .padding(end = 16.dp, top = 16.dp, bottom = 16.dp),
+                horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.Top
             ) {
-                Row(modifier = Modifier.fillMaxHeight()) {
-                    Surface(
-                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
-                    ) {
-                        Column(
-                            modifier = Modifier
-                                .width(64.dp)
-                                .fillMaxHeight()
-                                .padding(vertical = 12.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(4.dp)
-                        ) {
-                            RailButton(
-                                icon = Icons.Default.ExitToApp,
-                                label = stringResource(R.string.game_menu_section_game),
-                                selected = selectedSection == MenuSection.Game,
-                                onClick = { selectedSection = MenuSection.Game }
-                            )
-                            RailButton(
-                                icon = Icons.Default.Star,
-                                label = stringResource(R.string.game_menu_section_amiibo),
-                                selected = selectedSection == MenuSection.Amiibo,
-                                onClick = { selectedSection = MenuSection.Amiibo }
-                            )
-                            RailButton(
-                                icon = KenjinxIcons.barChart(),
-                                label = stringResource(R.string.perf_overlay_tab),
-                                selected = selectedSection == MenuSection.Overlay,
-                                onClick = { selectedSection = MenuSection.Overlay }
-                            )
-                            RailButton(
-                                icon = Icons.Default.Tune,
-                                label = stringResource(R.string.game_menu_section_display),
-                                selected = selectedSection == MenuSection.Display,
-                                onClick = { selectedSection = MenuSection.Display }
-                            )
-                            RailButton(
-                                icon = KenjinxIcons.videoGame(),
-                                label = stringResource(R.string.game_menu_section_controls),
-                                selected = selectedSection == MenuSection.Controls,
-                                onClick = { selectedSection = MenuSection.Controls }
-                            )
-                            Spacer(modifier = Modifier.weight(1f))
-                        }
-                    }
+                Surface(
+                    modifier = Modifier
+                        .fillMaxHeight()
+                        .widthIn(min = 300.dp, max = 420.dp),
+                    shape = RoundedCornerShape(28.dp),
+                    color = MaterialTheme.colorScheme.surface,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.48f))
+                ) {
                     Column(
                         modifier = Modifier
-                            .weight(1f)
                             .fillMaxHeight()
                             .verticalScroll(rememberScrollState())
                             .padding(horizontal = 16.dp, vertical = 12.dp)
                     ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically
+                        // Game header
+                        Surface(
+                            shape = RoundedCornerShape(22.dp),
+                            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.30f),
+                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f))
                         ) {
                             Text(
                                 text = if (gameTitle.isBlank()) stringResource(R.string.game_menu_title) else gameTitle,
                                 fontSize = 18.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurface,
-                                modifier = Modifier.weight(1f)
+                                maxLines = 2,
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp)
                             )
-                            IconButton(onClick = { scope.launch { drawerState.close() } }) {
-                                Icon(
-                                    imageVector = Icons.Default.Close,
-                                    contentDescription = stringResource(R.string.common_close)
-                                )
-                            }
                         }
                         Spacer(modifier = Modifier.height(12.dp))
                         Text(
@@ -178,84 +135,153 @@ class GameMenu {
                         Spacer(modifier = Modifier.height(8.dp))
                         when (selectedSection) {
                             MenuSection.Game -> {
-                                ActionRow(
+                                MenuActionButton(
                                     icon = Icons.Default.ExitToApp,
                                     title = stringResource(R.string.game_menu_exit_game),
                                     onClick = onExitGame
                                 )
                             }
                             MenuSection.Amiibo -> {
-                                AmiiboSection(mainViewModel = mainViewModel)
-                            }
-                            MenuSection.Overlay -> {
-                                PerfOverlaySection(
-                                    mainViewModel = mainViewModel,
-                                    perfOverlayState = perfOverlayState,
-                                    perfBackground = perfBackground,
-                                    perfPosition = perfPosition,
-                                    perfLayout = perfLayout,
-                                    perfShowFps = perfShowFps,
-                                    perfShowFrametime = perfShowFrametime,
-                                    perfShowAppMemory = perfShowAppMemory,
-                                    perfShowSystemMemory = perfShowSystemMemory,
-                                    perfShowBatteryTemp = perfShowBatteryTemp,
-                                    perfTempUnit = perfTempUnit,
-                                    perfShowBatteryInfo = perfShowBatteryInfo,
-                                    onPerfOverlayChanged = onPerfOverlayChanged
-                                )
+                                SectionCard {
+                                    AmiiboSection(mainViewModel = mainViewModel)
+                                }
                             }
                             MenuSection.Display -> {
-                                ToggleRow(
-                                    icon = KenjinxIcons.vSync(),
-                                    title = stringResource(R.string.game_menu_vsync),
-                                    checked = vSyncMode.value == VSyncMode.Switch,
-                                    onCheckedChange = { checked ->
-                                        vSyncMode.value = if (checked) VSyncMode.Switch else VSyncMode.Unbounded
-                                        KenjinxNative.graphicsRendererSetVsync(vSyncMode.value.ordinal)
-                                    }
-                                )
-                                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-                                LayoutRow(
-                                    mainViewModel = mainViewModel,
-                                    vcPreset = vcPreset
-                                )
+                                SectionCard {
+                                    ToggleRow(
+                                        icon = KenjinxIcons.vSync(),
+                                        title = stringResource(R.string.game_menu_vsync),
+                                        checked = vSyncMode.value == VSyncMode.Switch,
+                                        onCheckedChange = { checked ->
+                                            vSyncMode.value = if (checked) VSyncMode.Switch else VSyncMode.Unbounded
+                                            KenjinxNative.graphicsRendererSetVsync(vSyncMode.value.ordinal)
+                                        }
+                                    )
+                                    LayoutRow(
+                                        mainViewModel = mainViewModel,
+                                        vcPreset = vcPreset
+                                    )
+                                }
                             }
                             MenuSection.Controls -> {
-                                ToggleRow(
-                                    icon = KenjinxIcons.videoGame(),
-                                    title = stringResource(R.string.game_menu_virtual_controller),
-                                    checked = showController.value,
-                                    onCheckedChange = { checked ->
-                                        showController.value = checked
-                                        KenjinxNative.inputReleaseTouchPoint()
-                                        mainViewModel.controller?.setVisible(checked)
-                                    }
-                                )
-                                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-                                ToggleRow(
-                                    icon = KenjinxIcons.motionSensor(),
-                                    title = stringResource(R.string.game_menu_motion_sensor),
-                                    checked = enableMotion.value,
-                                    onCheckedChange = { checked ->
-                                        enableMotion.value = checked
-                                        val settings = QuickSettings(mainViewModel.activity)
-                                        settings.enableMotion = checked
-                                        settings.save()
-                                        if (checked)
-                                            mainViewModel.motionSensorManager?.register()
-                                        else
-                                            mainViewModel.motionSensorManager?.unregister()
-                                    }
-                                )
+                                SectionCard {
+                                    ToggleRow(
+                                        icon = KenjinxIcons.videoGame(),
+                                        title = stringResource(R.string.game_menu_virtual_controller),
+                                        checked = showController.value,
+                                        onCheckedChange = { checked ->
+                                            showController.value = checked
+                                            KenjinxNative.inputReleaseTouchPoint()
+                                            mainViewModel.controller?.setVisible(checked)
+                                        }
+                                    )
+                                    ToggleRow(
+                                        icon = KenjinxIcons.motionSensor(),
+                                        title = stringResource(R.string.game_menu_motion_sensor),
+                                        checked = enableMotion.value,
+                                        onCheckedChange = { checked ->
+                                            enableMotion.value = checked
+                                            val settings = QuickSettings(mainViewModel.activity)
+                                            settings.enableMotion = checked
+                                            settings.save()
+                                            if (checked)
+                                                mainViewModel.motionSensorManager?.register()
+                                            else
+                                                mainViewModel.motionSensorManager?.unregister()
+                                        }
+                                    )
+                                }
+                            }
+                            MenuSection.Overlay -> {
+                                SectionCard(label = stringResource(R.string.perf_overlay_section_customization)) {
+                                    PerfOverlaySection(
+                                        mainViewModel = mainViewModel,
+                                        perfOverlayState = perfOverlayState,
+                                        perfBackground = perfBackground,
+                                        perfPosition = perfPosition,
+                                        perfLayout = perfLayout,
+                                        onPerfOverlayChanged = onPerfOverlayChanged
+                                    )
+                                }
+                                Spacer(modifier = Modifier.height(12.dp))
+                                SectionCard(label = stringResource(R.string.perf_overlay_section_visibility)) {
+                                    PerfOverlayVisibilitySection(
+                                        mainViewModel = mainViewModel,
+                                        perfShowFps = perfShowFps,
+                                        perfShowFrametime = perfShowFrametime,
+                                        perfShowSystemMemory = perfShowSystemMemory,
+                                        perfShowBatteryTemp = perfShowBatteryTemp,
+                                        perfTempUnit = perfTempUnit,
+                                        perfShowBatteryInfo = perfShowBatteryInfo,
+                                        onPerfOverlayChanged = onPerfOverlayChanged
+                                    )
+                                }
                             }
                         }
+                    }
+                }
+                Spacer(modifier = Modifier.width(12.dp))
+                Surface(
+                    modifier = Modifier
+                        .fillMaxHeight()
+                        .width(74.dp),
+                    shape = RoundedCornerShape(24.dp),
+                    color = MaterialTheme.colorScheme.surface,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.48f))
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .verticalScroll(rememberScrollState())
+                            .padding(vertical = 16.dp, horizontal = 10.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        RailButton(
+                            icon = Icons.Default.ExitToApp,
+                            label = stringResource(R.string.game_menu_section_game),
+                            selected = selectedSection == MenuSection.Game,
+                            onClick = { selectedSection = MenuSection.Game }
+                        )
+                        RailButton(
+                            icon = Icons.Default.Star,
+                            label = stringResource(R.string.game_menu_section_amiibo),
+                            selected = selectedSection == MenuSection.Amiibo,
+                            onClick = { selectedSection = MenuSection.Amiibo }
+                        )
+                        RailButton(
+                            icon = Icons.Default.Tune,
+                            label = stringResource(R.string.game_menu_section_display),
+                            selected = selectedSection == MenuSection.Display,
+                            onClick = { selectedSection = MenuSection.Display }
+                        )
+                        RailButton(
+                            icon = KenjinxIcons.videoGame(),
+                            label = stringResource(R.string.game_menu_section_controls),
+                            selected = selectedSection == MenuSection.Controls,
+                            onClick = { selectedSection = MenuSection.Controls }
+                        )
+                        RailButton(
+                            icon = KenjinxIcons.barChart(),
+                            label = stringResource(R.string.perf_overlay_tab),
+                            selected = selectedSection == MenuSection.Overlay,
+                            onClick = { selectedSection = MenuSection.Overlay }
+                        )
+                        Spacer(modifier = Modifier.weight(1f))
+                        RailButton(
+                            icon = Icons.Default.Close,
+                            label = stringResource(R.string.common_close),
+                            selected = false,
+                            destructive = true,
+                            onClick = onClose
+                        )
                     }
                 }
             }
         }
 
         private enum class MenuSection {
-            Game, Amiibo, Overlay, Display, Controls
+            Game, Amiibo, Display, Controls, Overlay
         }
 
         @Composable
@@ -263,33 +289,99 @@ class GameMenu {
             icon: ImageVector,
             label: String,
             selected: Boolean,
-            onClick: () -> Unit
+            onClick: () -> Unit,
+            destructive: Boolean = false
         ) {
-            Column(
-                modifier = Modifier
-                    .width(56.dp)
-                    .clickable(onClick = onClick)
-                    .padding(vertical = 6.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
+            Surface(
+                modifier = Modifier.clickable(onClick = onClick),
+                shape = RoundedCornerShape(18.dp),
+                color = when {
+                    destructive -> MaterialTheme.colorScheme.error.copy(alpha = 0.12f)
+                    selected -> MaterialTheme.colorScheme.primaryContainer
+                    else -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.32f)
+                },
+                border = BorderStroke(
+                    1.dp,
+                    when {
+                        destructive -> MaterialTheme.colorScheme.error.copy(alpha = 0.22f)
+                        selected -> MaterialTheme.colorScheme.primary.copy(alpha = 0.30f)
+                        else -> MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.52f)
+                    }
+                )
             ) {
-                Surface(
-                    shape = RoundedCornerShape(16.dp),
-                    color = if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent
+                Box(
+                    modifier = Modifier.size(52.dp),
+                    contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = icon,
                         contentDescription = label,
-                        tint = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                        tint = when {
+                            destructive -> MaterialTheme.colorScheme.error
+                            selected -> MaterialTheme.colorScheme.onPrimaryContainer
+                            else -> MaterialTheme.colorScheme.onSurfaceVariant
+                        },
+                        modifier = Modifier.size(22.dp)
                     )
                 }
-                Text(
-                    text = label,
-                    fontSize = 10.sp,
-                    maxLines = 1,
-                    color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
-                    modifier = Modifier.padding(top = 2.dp)
-                )
+            }
+        }
+
+        @Composable
+        private fun SectionCard(
+            label: String? = null,
+            content: @Composable ColumnScope.() -> Unit
+        ) {
+            Surface(
+                shape = RoundedCornerShape(16.dp),
+                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)
+            ) {
+                Column(
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    if (label != null) {
+                        Text(
+                            text = label,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                    content()
+                }
+            }
+        }
+
+        @Composable
+        private fun MenuActionButton(
+            icon: ImageVector,
+            title: String,
+            onClick: () -> Unit
+        ) {
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(onClick = onClick),
+                shape = RoundedCornerShape(16.dp),
+                color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.28f)
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.error
+                    )
+                    Text(
+                        text = title,
+                        fontSize = 15.sp,
+                        color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.padding(start = 12.dp)
+                    )
+                }
             }
         }
 
@@ -311,13 +403,6 @@ class GameMenu {
             perfBackground: MutableState<Boolean>,
             perfPosition: MutableState<QuickSettings.PerfOverlayPosition>,
             perfLayout: MutableState<QuickSettings.PerfOverlayLayout>,
-            perfShowFps: MutableState<Boolean>,
-            perfShowFrametime: MutableState<Boolean>,
-            perfShowAppMemory: MutableState<Boolean>,
-            perfShowSystemMemory: MutableState<Boolean>,
-            perfShowBatteryTemp: MutableState<Boolean>,
-            perfTempUnit: MutableState<QuickSettings.BatteryTempUnit>,
-            perfShowBatteryInfo: MutableState<Boolean>,
             onPerfOverlayChanged: () -> Unit
         ) {
             fun saveAndRefresh(update: QuickSettings.() -> Unit) {
@@ -336,7 +421,6 @@ class GameMenu {
                     saveAndRefresh { showPerfOverlay = checked }
                 }
             )
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
             ToggleRow(
                 icon = Icons.Default.Layers,
                 title = stringResource(R.string.perf_overlay_background),
@@ -346,7 +430,6 @@ class GameMenu {
                     saveAndRefresh { perfOverlayBackground = checked }
                 }
             )
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
             SelectionRow(
                 icon = Icons.Default.Place,
                 title = stringResource(R.string.perf_overlay_position),
@@ -358,7 +441,6 @@ class GameMenu {
                     saveAndRefresh { perfOverlayPosition = pos }
                 }
             )
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
             SelectionRow(
                 icon = Icons.Default.Tune,
                 title = stringResource(R.string.perf_overlay_layout),
@@ -370,7 +452,26 @@ class GameMenu {
                     saveAndRefresh { perfOverlayLayout = layout }
                 }
             )
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+        }
+
+        @Composable
+        private fun PerfOverlayVisibilitySection(
+            mainViewModel: MainViewModel,
+            perfShowFps: MutableState<Boolean>,
+            perfShowFrametime: MutableState<Boolean>,
+            perfShowSystemMemory: MutableState<Boolean>,
+            perfShowBatteryTemp: MutableState<Boolean>,
+            perfTempUnit: MutableState<QuickSettings.BatteryTempUnit>,
+            perfShowBatteryInfo: MutableState<Boolean>,
+            onPerfOverlayChanged: () -> Unit
+        ) {
+            fun saveAndRefresh(update: QuickSettings.() -> Unit) {
+                QuickSettings(mainViewModel.activity).apply {
+                    update()
+                    save()
+                }
+                onPerfOverlayChanged()
+            }
             ToggleRow(
                 icon = KenjinxIcons.barChart(),
                 title = stringResource(R.string.perf_overlay_show_fps),
@@ -380,7 +481,6 @@ class GameMenu {
                     saveAndRefresh { perfOverlayShowFps = checked }
                 }
             )
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
             ToggleRow(
                 icon = Icons.Default.Timer,
                 title = stringResource(R.string.perf_overlay_show_frametime),
@@ -390,17 +490,6 @@ class GameMenu {
                     saveAndRefresh { perfOverlayShowFrametime = checked }
                 }
             )
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-            ToggleRow(
-                icon = Icons.Default.Memory,
-                title = stringResource(R.string.perf_overlay_show_app_memory),
-                checked = perfShowAppMemory.value,
-                onCheckedChange = { checked ->
-                    perfShowAppMemory.value = checked
-                    saveAndRefresh { perfOverlayShowAppMemory = checked }
-                }
-            )
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
             ToggleRow(
                 icon = Icons.Default.Storage,
                 title = stringResource(R.string.perf_overlay_show_system_memory),
@@ -410,7 +499,6 @@ class GameMenu {
                     saveAndRefresh { perfOverlayShowSystemMemory = checked }
                 }
             )
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
             ToggleRow(
                 icon = Icons.Default.Whatshot,
                 title = stringResource(R.string.perf_overlay_show_battery_temp),
@@ -420,7 +508,6 @@ class GameMenu {
                     saveAndRefresh { perfOverlayShowBatteryTemp = checked }
                 }
             )
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
             SelectionRow(
                 icon = Icons.Default.Whatshot,
                 title = stringResource(R.string.perf_overlay_battery_temp_units),
@@ -432,7 +519,6 @@ class GameMenu {
                     saveAndRefresh { perfOverlayBatteryTempUnit = unit }
                 }
             )
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
             ToggleRow(
                 icon = Icons.Default.BatteryFull,
                 title = stringResource(R.string.perf_overlay_show_battery_info),
@@ -485,7 +571,7 @@ class GameMenu {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(vertical = 8.dp),
+                    .padding(vertical = 2.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(
@@ -539,7 +625,7 @@ class GameMenu {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(vertical = 8.dp),
+                    .padding(vertical = 2.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(
@@ -556,35 +642,6 @@ class GameMenu {
                         .padding(start = 12.dp)
                 )
                 Switch(checked = checked, onCheckedChange = onCheckedChange)
-            }
-        }
-
-        @Composable
-        private fun ActionRow(
-            icon: ImageVector,
-            title: String,
-            onClick: () -> Unit
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable(onClick = onClick)
-                    .padding(vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.error
-                )
-                Text(
-                    text = title,
-                    fontSize = 15.sp,
-                    color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(start = 12.dp)
-                )
             }
         }
 

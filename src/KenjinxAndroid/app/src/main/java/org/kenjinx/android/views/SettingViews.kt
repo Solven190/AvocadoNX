@@ -265,9 +265,6 @@ class SettingViews {
             val perfOverlayShowFrametime = remember {
                 mutableStateOf(QuickSettings(mainViewModel.activity).perfOverlayShowFrametime)
             }
-            val perfOverlayShowAppMemory = remember {
-                mutableStateOf(QuickSettings(mainViewModel.activity).perfOverlayShowAppMemory)
-            }
             val perfOverlayShowSystemMemory = remember {
                 mutableStateOf(QuickSettings(mainViewModel.activity).perfOverlayShowSystemMemory)
             }
@@ -596,7 +593,7 @@ class SettingViews {
                             7 -> OverlayTab(
                                 showPerfOverlay, perfOverlayBackground, perfOverlayPosition,
                                 perfOverlayLayout,
-                                perfOverlayShowFps, perfOverlayShowFrametime, perfOverlayShowAppMemory,
+                                perfOverlayShowFps, perfOverlayShowFrametime,
                                 perfOverlayShowSystemMemory, perfOverlayShowBatteryTemp,
                                 perfOverlayBatteryTempUnit, perfOverlayShowBatteryInfo,
                                 mainViewModel, searchQuery
@@ -1628,7 +1625,6 @@ class SettingViews {
             perfOverlayLayout: MutableState<PerfOverlayLayout>,
             perfOverlayShowFps: MutableState<Boolean>,
             perfOverlayShowFrametime: MutableState<Boolean>,
-            perfOverlayShowAppMemory: MutableState<Boolean>,
             perfOverlayShowSystemMemory: MutableState<Boolean>,
             perfOverlayShowBatteryTemp: MutableState<Boolean>,
             perfOverlayBatteryTempUnit: MutableState<BatteryTempUnit>,
@@ -1730,19 +1726,6 @@ class SettingViews {
                         perfOverlayShowFrametime.value = it
                         val qs = QuickSettings(mainViewModel.activity)
                         qs.perfOverlayShowFrametime = it
-                        qs.save()
-                    },
-                    searchQuery = searchQuery
-                )
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-                SettingSwitchItem(
-                    title = stringResource(R.string.perf_overlay_show_app_memory),
-                    description = stringResource(R.string.perf_overlay_show_app_memory_desc),
-                    isChecked = perfOverlayShowAppMemory.value,
-                    onCheckedChange = {
-                        perfOverlayShowAppMemory.value = it
-                        val qs = QuickSettings(mainViewModel.activity)
-                        qs.perfOverlayShowAppMemory = it
                         qs.save()
                     },
                     searchQuery = searchQuery

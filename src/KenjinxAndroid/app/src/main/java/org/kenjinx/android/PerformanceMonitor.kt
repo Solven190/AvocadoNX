@@ -6,7 +6,6 @@ import android.content.Context.BATTERY_SERVICE
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.BatteryManager
-import android.os.Process
 import android.util.Log
 import androidx.compose.runtime.MutableState
 
@@ -23,22 +22,6 @@ object PerformanceMonitor {
 
             usedMem.value = (totalMemory - availMemory).toInt()
             totalMem.value = totalMemory.toInt()
-        }
-    }
-
-    // App memory (emulator process PSS, MB)
-    fun getAppMemoryUsage(appMem: MutableState<Int>) {
-        MainActivity.mainViewModel?.activity?.apply {
-            runCatching {
-                val actManager = getSystemService(ACTIVITY_SERVICE) as ActivityManager
-                val info = actManager.getProcessMemoryInfo(intArrayOf(Process.myPid()))
-                if (info.isNotEmpty()) {
-                    // totalPss is in KB
-                    appMem.value = info[0].totalPss / 1024
-                }
-            }.onFailure {
-                Log.e("Performance Monitor", "Failed to read app memory usage", it)
-            }
         }
     }
 

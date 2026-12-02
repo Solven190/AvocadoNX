@@ -474,8 +474,6 @@
     <string name="perf_overlay_show_fps_desc">Visa aktuella bilder per sekund</string>
     <string name="perf_overlay_show_frametime">Visa bildtid</string>
     <string name="perf_overlay_show_frametime_desc">Visa aktuell bildtid i millisekunder</string>
-    <string name="perf_overlay_show_app_memory">Visa appens minnesanvändning</string>
-    <string name="perf_overlay_show_app_memory_desc">Visa hur mycket RAM emulatorn använder</string>
     <string name="perf_overlay_show_system_memory">Visa systemets minnesanvändning</string>
     <string name="perf_overlay_show_system_memory_desc">Visa hur mycket RAM systemet använder</string>
     <string name="perf_overlay_show_battery_temp">Visa batteritemperatur</string>
