@@ -465,10 +465,10 @@ class SettingViews {
                 Triple(stringResource(R.string.section_graphics), Icons.Outlined.ColorLens, 1),
                 Triple("CPU", Icons.Outlined.Speed, 2),
                 Triple(stringResource(R.string.settings_tab_input), Icons.Outlined.VideogameAsset, 3),
-                Triple(stringResource(R.string.settings_tab_interface), Icons.Outlined.Dashboard, 4),
-                Triple(stringResource(R.string.settings_tab_system_files), Icons.Outlined.Folder, 5),
-                Triple(stringResource(R.string.settings_tab_logging), Icons.Outlined.FileOpen, 6),
-                Triple(stringResource(R.string.perf_overlay_tab), KenjinxIcons.barChart(), 7)
+                Triple(stringResource(R.string.perf_overlay_tab), KenjinxIcons.barChart(), 4),
+                Triple(stringResource(R.string.settings_tab_interface), Icons.Outlined.Dashboard, 5),
+                Triple(stringResource(R.string.settings_tab_system_files), Icons.Outlined.Folder, 6),
+                Triple(stringResource(R.string.settings_tab_logging), Icons.Outlined.FileOpen, 7)
             )
 
             Scaffold(
@@ -576,27 +576,27 @@ class SettingViews {
                                 meloControllerScale, meloControllerOpacity, meloStickButtons,
                                 meloButtonSlide, meloJoystickDpad, meloHaptics
                             )
-                            4 -> UserInterfaceTab(
-                                orientationPref,
-                                isGrid, mainViewModel, searchQuery
-                            )
-                            5 -> SystemFilesTab(
-                                showKeyDialog, showFirwmareDialog, firmwareVersion,
-                                showDataResetDialog, showDataImportDialog, settingsViewModel, mainViewModel,
-                                searchQuery
-                            )
-                            6 -> LoggingTab(
-                                enableStubLogs, enableInfoLogs, enableWarningLogs, enableErrorLogs,
-                                enableGuestLogs, enableTraceLogs, enableFsAccessLogs, enableDebugLogs,
-                                enableGraphicsLogs, fsGlobalAccessLogMode, mainViewModel, searchQuery
-                            )
-                            7 -> OverlayTab(
+                            4 -> OverlayTab(
                                 showPerfOverlay, perfOverlayBackground, perfOverlayPosition,
                                 perfOverlayLayout,
                                 perfOverlayShowFps, perfOverlayShowFrametime,
                                 perfOverlayShowSystemMemory, perfOverlayShowBatteryTemp,
                                 perfOverlayBatteryTempUnit, perfOverlayShowBatteryInfo,
                                 mainViewModel, searchQuery
+                            )
+                            5 -> UserInterfaceTab(
+                                orientationPref,
+                                isGrid, mainViewModel, searchQuery
+                            )
+                            6 -> SystemFilesTab(
+                                showKeyDialog, showFirwmareDialog, firmwareVersion,
+                                showDataResetDialog, showDataImportDialog, settingsViewModel, mainViewModel,
+                                searchQuery
+                            )
+                            7 -> LoggingTab(
+                                enableStubLogs, enableInfoLogs, enableWarningLogs, enableErrorLogs,
+                                enableGuestLogs, enableTraceLogs, enableFsAccessLogs, enableDebugLogs,
+                                enableGraphicsLogs, fsGlobalAccessLogMode, mainViewModel, searchQuery
                             )
                         }
                         }
