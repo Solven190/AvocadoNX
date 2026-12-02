@@ -506,6 +506,10 @@ class MainActivity : BaseActivity() {
             // First ensure that the binding exists
             try { mainViewModel?.gameHost?.ensureServiceStartedAndBound() } catch (_: Throwable) {}
 
+            // If presenting was never disabled (e.g. a Dialog just closed),
+            // the window is still attached; no rebind needed.
+            if (wantPresentEnabled) return
+
             setPresentEnabled(false, "focus gained → pre-rebind")
             try { mainViewModel?.gameHost?.rebindNativeWindow(force = true) } catch (_: Throwable) {}
             handler.postDelayed(reattachWindowWhenReady, 150L)
@@ -513,6 +517,11 @@ class MainActivity : BaseActivity() {
             handler.postDelayed({ try { mainViewModel?.gameHost?.postReattachKicks(rot) } catch (_: Throwable) {} }, 200L)
             handler.postDelayed(enablePresentWhenReady, 450L)
         } else {
+            // A Dialog (e.g. an in-game menu popup) takes window focus
+            // without pausing the Activity; keep presenting and keep the
+            // native window attached so the game does not freeze.
+            val stillResumed = lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) && isActive
+            if (stillResumed) return
             setAudioForegroundState(false)
             setPresentEnabled(false, "focus lost")
             try { KenjinxNative.detachWindow() } catch (_: Throwable) {}
