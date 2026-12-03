@@ -170,7 +170,7 @@ class SavesViews {
                         modifier = Modifier
                             .fillMaxWidth()
                             .heightIn(max = 420.dp)
-                            .glassPanel(RoundedCornerShape(22.dp))
+                            .glassPanel(RoundedCornerShape(22.dp), isPopup = true)
                     ) {
                         LazyColumn(modifier = Modifier.padding(8.dp)) {
                             item {
