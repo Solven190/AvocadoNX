@@ -40,6 +40,14 @@
     <string name="cheat_import_select_txt">Vyberte prosím soubor .txt</string>
     <string name="cheats_empty">Pro tento titul nebyly nalezeny žádné cheaty.</string>
     <string name="cheats_import_txt">Importovat .txt</string>
+    <string name="cheats_import_title">Importovat cheaty</string>
+    <string name="cheats_import_desc">Importujte soubor s cheaty .txt. Název souboru musí být 16místné Build ID.</string>
+    <string name="cheats_group_buildid">Build ID %1$s</string>
+    <string name="cheats_empty_title">Nebyly nalezeny žádné cheaty</string>
+    <string name="cheats_empty_body">Importujte soubor s cheaty .txt a přidejte cheaty pro tuto hru.</string>
+    <string name="cheats_save_success">Cheaty uloženy</string>
+    <string name="cheats_save_failed">Cheaty se nepodařilo uložit</string>
+    <string name="cheats_unsaved_changes">Neuložené změny</string>
     <string name="common_cancel">Zrušit</string>
     <string name="common_close">Zavřít</string>
     <string name="common_delete">Odstranit</string>

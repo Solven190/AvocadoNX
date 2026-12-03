@@ -40,6 +40,14 @@
     <string name="cheat_import_select_txt">اختر ملف .txt</string>
     <string name="cheats_empty">لا توجد شفرات لهذه اللعبة.</string>
     <string name="cheats_import_txt">استيراد ‎.txt</string>
+    <string name="cheats_import_title">استيراد الشفرات</string>
+    <string name="cheats_import_desc">استورد ملف شفرات .txt. يجب أن يكون اسم الملف Build ID من 16 رقمًا.</string>
+    <string name="cheats_group_buildid">Build ID %1$s</string>
+    <string name="cheats_empty_title">لا توجد شفرات</string>
+    <string name="cheats_empty_body">استورد ملف شفرات .txt لإضافة شفرات لهذه اللعبة.</string>
+    <string name="cheats_save_success">تم حفظ الشفرات</string>
+    <string name="cheats_save_failed">تعذّر حفظ الشفرات</string>
+    <string name="cheats_unsaved_changes">تغييرات غير محفوظة</string>
     <string name="common_cancel">إلغاء</string>
     <string name="common_close">إغلاق</string>
     <string name="common_delete">حذف</string>

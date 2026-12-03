@@ -40,6 +40,14 @@
     <string name="cheat_import_select_txt">Please select a .txt file</string>
     <string name="cheats_empty">No cheats found for this title.</string>
     <string name="cheats_import_txt">Import .txt</string>
+    <string name="cheats_import_title">Import cheats</string>
+    <string name="cheats_import_desc">Import a .txt cheat file. The file name must be a 16-digit build ID.</string>
+    <string name="cheats_group_buildid">Build ID %1$s</string>
+    <string name="cheats_empty_title">No cheats found</string>
+    <string name="cheats_empty_body">Import a .txt cheat file to add cheats for this game.</string>
+    <string name="cheats_save_success">Cheats saved</string>
+    <string name="cheats_save_failed">Could not save cheats</string>
+    <string name="cheats_unsaved_changes">Unsaved changes</string>
     <string name="common_cancel">Cancel</string>
     <string name="common_close">Close</string>
     <string name="common_delete">Delete</string>

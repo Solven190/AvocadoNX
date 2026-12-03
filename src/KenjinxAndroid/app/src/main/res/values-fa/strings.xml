@@ -40,6 +40,14 @@
     <string name="cheat_import_select_txt">لطفاً یک فایل .txt انتخاب کنید</string>
     <string name="cheats_empty">برای این عنوان چیتی یافت نشد.</string>
     <string name="cheats_import_txt">وارد کردن .txt</string>
+    <string name="cheats_import_title">وارد کردن چیت‌ها</string>
+    <string name="cheats_import_desc">یک فایل چیت .txt وارد کنید. نام فایل باید یک Build ID با 16 رقم باشد.</string>
+    <string name="cheats_group_buildid">Build ID %1$s</string>
+    <string name="cheats_empty_title">چیتی یافت نشد</string>
+    <string name="cheats_empty_body">برای افزودن چیت به این بازی، یک فایل چیت .txt وارد کنید.</string>
+    <string name="cheats_save_success">چیت‌ها ذخیره شدند</string>
+    <string name="cheats_save_failed">ذخیره چیت‌ها ممکن نشد</string>
+    <string name="cheats_unsaved_changes">تغییرات ذخیره‌نشده</string>
     <string name="common_cancel">لغو</string>
     <string name="common_close">بستن</string>
     <string name="common_delete">حذف</string>

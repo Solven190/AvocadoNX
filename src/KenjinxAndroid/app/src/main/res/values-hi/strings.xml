@@ -40,6 +40,14 @@
     <string name="cheat_import_select_txt">कृपया .txt फ़ाइल चुनें</string>
     <string name="cheats_empty">इस शीर्षक के लिए कोई चीट नहीं मिली।</string>
     <string name="cheats_import_txt">.txt आयात करें</string>
+    <string name="cheats_import_title">चीट्स आयात करें</string>
+    <string name="cheats_import_desc">.txt चीट फ़ाइल आयात करें। फ़ाइल का नाम 16 अंकों का Build ID होना चाहिए।</string>
+    <string name="cheats_group_buildid">Build ID %1$s</string>
+    <string name="cheats_empty_title">कोई चीट नहीं मिली</string>
+    <string name="cheats_empty_body">इस गेम में चीट जोड़ने के लिए .txt चीट फ़ाइल आयात करें।</string>
+    <string name="cheats_save_success">चीट्स सहेजे गए</string>
+    <string name="cheats_save_failed">चीट्स सहेजे नहीं जा सके</string>
+    <string name="cheats_unsaved_changes">असहेजे गए परिवर्तन</string>
     <string name="common_cancel">रद्द करें</string>
     <string name="common_close">बंद करें</string>
     <string name="common_delete">हटाएँ</string>

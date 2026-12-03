@@ -40,6 +40,14 @@
     <string name="cheat_import_select_txt">Selectați un fișier .txt</string>
     <string name="cheats_empty">Nu s-au găsit cheat-uri pentru acest titlu.</string>
     <string name="cheats_import_txt">Importare .txt</string>
+    <string name="cheats_import_title">Importă cheat-uri</string>
+    <string name="cheats_import_desc">Importă un fișier cheat .txt. Numele fișierului trebuie să fie un Build ID din 16 cifre.</string>
+    <string name="cheats_group_buildid">Build ID %1$s</string>
+    <string name="cheats_empty_title">Nu s-au găsit cheat-uri</string>
+    <string name="cheats_empty_body">Importă un fișier cheat .txt pentru a adăuga cheat-uri pentru acest joc.</string>
+    <string name="cheats_save_success">Cheat-urile au fost salvate</string>
+    <string name="cheats_save_failed">Cheat-urile nu au putut fi salvate</string>
+    <string name="cheats_unsaved_changes">Modificări nesalvate</string>
     <string name="common_cancel">Anulare</string>
     <string name="common_close">Închidere</string>
     <string name="common_delete">Ștergere</string>

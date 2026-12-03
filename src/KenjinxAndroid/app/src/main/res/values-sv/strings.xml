@@ -40,6 +40,14 @@
     <string name="cheat_import_select_txt">Välj en .txt-fil</string>
     <string name="cheats_empty">Inga fusk hittades för denna titel.</string>
     <string name="cheats_import_txt">Importera .txt</string>
+    <string name="cheats_import_title">Importera fusk</string>
+    <string name="cheats_import_desc">Importera en .txt-fuskfil. Filnamnet måste vara ett Build ID med 16 siffror.</string>
+    <string name="cheats_group_buildid">Build ID %1$s</string>
+    <string name="cheats_empty_title">Inga fusk hittades</string>
+    <string name="cheats_empty_body">Importera en .txt-fuskfil för att lägga till fusk för det här spelet.</string>
+    <string name="cheats_save_success">Fusken sparades</string>
+    <string name="cheats_save_failed">Kunde inte spara fusken</string>
+    <string name="cheats_unsaved_changes">Osparade ändringar</string>
     <string name="common_cancel">Avbryt</string>
     <string name="common_close">Stäng</string>
     <string name="common_delete">Ta bort</string>

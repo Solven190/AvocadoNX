@@ -74,7 +74,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -154,13 +153,6 @@ import androidx.compose.material3.TextButton
 import androidx.documentfile.provider.DocumentFile
 
 import org.kenjinx.android.ui.theme.glassPanel
-
-// Cheats
-import org.kenjinx.android.cheats.CheatPrefs
-import org.kenjinx.android.cheats.CheatItem
-import org.kenjinx.android.cheats.loadCheatsFromDisk
-import org.kenjinx.android.cheats.applyCheatSelectionOnDisk
-import org.kenjinx.android.cheats.importCheatTxt
 
 // Touch controls
 import org.kenjinx.android.input.melo.MeloLayoutEditor
@@ -436,11 +428,6 @@ class HomeViews {
             val showAmiiboSlotDialog = remember { mutableStateOf(false) }
             val pendingSlot = remember { mutableStateOf(1) }
 
-            // Cheats UI state
-            val openCheatsDialog = remember { mutableStateOf(false) }
-            val cheatsForSelected = remember { mutableStateOf(listOf<CheatItem>()) }
-            val enabledCheatKeys = remember { mutableStateOf(mutableSetOf<String>()) }
-
             // Per-game settings UI state
             val openPerGameSettingsDialog = remember { mutableStateOf(false) }
     val openMeloLayoutEditor = remember { mutableStateOf(false) }
@@ -476,34 +463,6 @@ class HomeViews {
                     }
                     qs.save()
                     Toast.makeText(activity, activity.getString(R.string.amiibo_saved_to_slot, pendingSlot.value), Toast.LENGTH_SHORT).show()
-                }
-            }
-
-            // Cheats Import (.txt)
-            val importCheatLauncher = rememberLauncherForActivityResult(
-                contract = ActivityResultContracts.OpenDocument()
-            ) { uri: Uri? ->
-                val gm = viewModel.mainViewModel?.selected
-                val act = viewModel.activity
-                val titleId = gm?.titleId ?: ""
-                if (uri != null && act != null && titleId.isNotEmpty()) {
-                    // Only accept .txt files
-                    val okExt = runCatching {
-                        DocumentFile.fromSingleUri(act, uri)?.name?.lowercase()?.endsWith(".txt") == true
-                    }.getOrElse { false }
-                    if (!okExt) {
-                        Toast.makeText(act, act.getString(R.string.cheat_import_select_txt), Toast.LENGTH_SHORT).show()
-                        return@rememberLauncherForActivityResult
-                    }
-
-                    val res = importCheatTxt(act, titleId, uri)
-                    if (res.isSuccess) {
-                        Toast.makeText(act, act.getString(R.string.imported_name, res.getOrNull()?.name), Toast.LENGTH_SHORT).show()
-                        // Then update the list
-                        cheatsForSelected.value = loadCheatsFromDisk(act, titleId)
-                    } else {
-                        Toast.makeText(act, act.getString(R.string.import_failed_with_error, res.exceptionOrNull()?.message), Toast.LENGTH_LONG).show()
-                    }
                 }
             }
 
@@ -879,10 +838,7 @@ class HomeViews {
                                             val gm = viewModel.mainViewModel?.selected
                                             val act = viewModel.activity
                                             if (gm != null && !gm.titleId.isNullOrEmpty() && act != null) {
-                                                val titleId = gm.titleId!!
-                                                cheatsForSelected.value = loadCheatsFromDisk(act, titleId)
-                                                enabledCheatKeys.value = CheatPrefs(act).getEnabled(titleId)
-                                                openCheatsDialog.value = true
+                                                navigateTo("cheats")
                                             } else {
                                                 showError.value = act?.getString(R.string.home_no_title_selected) ?: ""
                                             }
@@ -998,106 +954,6 @@ class HomeViews {
                                 )
                             )
                         )
-                    }
-                }
-
-                // --- Cheats Bottom Sheet ---
-                if (openCheatsDialog.value) {
-                    ModalBottomSheet(
-                        onDismissRequest = { openCheatsDialog.value = false },
-                        containerColor = Color.Transparent
-                    ) {
-                        val gm = viewModel.mainViewModel?.selected
-                        val act = viewModel.activity
-                        val titleId = gm?.titleId ?: ""
-
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .glassPanel(shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp), isPopup = true)
-                        ) {
-                            Column(Modifier.padding(16.dp)) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween
-                                ) {
-                                    // LINKS: Import .txt
-                                    TextButton(onClick = {
-                                        importCheatLauncher.launch(arrayOf("text/plain", "text/*", "*/*"))
-                                    }) { Text(stringResource(R.string.cheats_import_txt)) }
-
-                                    // RIGHT: Cancel + Save
-                                    Row {
-                                        TextButton(onClick = { openCheatsDialog.value = false }) { Text(stringResource(R.string.common_cancel)) }
-                                        TextButton(onClick = {
-                                            val act2 = act
-                                            if (act2 != null && titleId.isNotEmpty()) {
-                                                if (applyCheatSelectionOnDisk(act2, titleId, enabledCheatKeys.value)) {
-                                                    CheatPrefs(act2).setEnabled(titleId, enabledCheatKeys.value)
-                                                    cheatsForSelected.value = loadCheatsFromDisk(act2, titleId)
-                                                    openCheatsDialog.value = false
-                                                } else {
-                                                    showError.value = "Failed to save cheats. Your selections were not saved."
-                                                }
-                                            } else {
-                                                openCheatsDialog.value = false
-                                            }
-                                        }) { Text(stringResource(R.string.common_save)) }
-                                    }
-                                }
-
-                                Text(stringResource(R.string.menu_manage_cheats), style = MaterialTheme.typography.titleLarge)
-                                Text(
-                                    text = gm?.titleName ?: "",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
-                                    modifier = Modifier.padding(bottom = 8.dp)
-                                )
-
-                                if (cheatsForSelected.value.isEmpty()) {
-                                    Text(stringResource(R.string.cheats_empty))
-                                } else {
-                                    LazyColumn(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(bottom = 12.dp)
-                                    ) {
-                                        items(cheatsForSelected.value) { cheat ->
-                                            Row(
-                                                modifier = Modifier
-                                                    .fillMaxWidth()
-                                                    .padding(vertical = 8.dp),
-                                                verticalAlignment = Alignment.CenterVertically,
-                                                horizontalArrangement = Arrangement.SpaceBetween
-                                            ) {
-                                                Column(
-                                                    Modifier
-                                                        .weight(1f)
-                                                        .padding(end = 12.dp)
-                                                ) {
-                                                    Text(cheat.name, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                                                    Text(
-                                                        cheat.buildId,
-                                                        style = MaterialTheme.typography.labelSmall,
-                                                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
-                                                    )
-                                                }
-                                                val checked = enabledCheatKeys.value.contains(cheat.key)
-                                                androidx.compose.material3.Switch(
-                                                    checked = checked,
-                                                    onCheckedChange = { isOn ->
-                                                        enabledCheatKeys.value =
-                                                            enabledCheatKeys.value.toMutableSet().apply {
-                                                                if (isOn) add(cheat.key) else remove(cheat.key)
-                                                            }
-                                                    }
-                                                )
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
                     }
                 }
 

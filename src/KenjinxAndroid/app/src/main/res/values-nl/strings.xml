@@ -40,6 +40,14 @@
     <string name="cheat_import_select_txt">Selecteer een .txt-bestand</string>
     <string name="cheats_empty">Geen cheats gevonden voor deze titel.</string>
     <string name="cheats_import_txt">.txt importeren</string>
+    <string name="cheats_import_title">Cheats importeren</string>
+    <string name="cheats_import_desc">Importeer een .txt-cheatbestand. De bestandsnaam moet een Build ID van 16 cijfers zijn.</string>
+    <string name="cheats_group_buildid">Build ID %1$s</string>
+    <string name="cheats_empty_title">Geen cheats gevonden</string>
+    <string name="cheats_empty_body">Importeer een .txt-cheatbestand om cheats toe te voegen voor dit spel.</string>
+    <string name="cheats_save_success">Cheats opgeslagen</string>
+    <string name="cheats_save_failed">Cheats konden niet worden opgeslagen</string>
+    <string name="cheats_unsaved_changes">Niet-opgeslagen wijzigingen</string>
     <string name="common_cancel">Annuleren</string>
     <string name="common_close">Sluiten</string>
     <string name="common_delete">Verwijderen</string>

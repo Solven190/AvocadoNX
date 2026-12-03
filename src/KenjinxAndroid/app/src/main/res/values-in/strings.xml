@@ -40,6 +40,14 @@
     <string name="cheat_import_select_txt">Silakan pilih file .txt</string>
     <string name="cheats_empty">Tidak ada cheat untuk judul ini.</string>
     <string name="cheats_import_txt">Impor .txt</string>
+    <string name="cheats_import_title">Impor cheat</string>
+    <string name="cheats_import_desc">Impor file cheat .txt. Nama file harus berupa Build ID 16 digit.</string>
+    <string name="cheats_group_buildid">Build ID %1$s</string>
+    <string name="cheats_empty_title">Tidak ada cheat ditemukan</string>
+    <string name="cheats_empty_body">Impor file cheat .txt untuk menambahkan cheat ke game ini.</string>
+    <string name="cheats_save_success">Cheat disimpan</string>
+    <string name="cheats_save_failed">Cheat tidak dapat disimpan</string>
+    <string name="cheats_unsaved_changes">Perubahan belum disimpan</string>
     <string name="common_cancel">Batal</string>
     <string name="common_close">Tutup</string>
     <string name="common_delete">Hapus</string>
