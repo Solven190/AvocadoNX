@@ -54,6 +54,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -89,6 +92,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.Modifier
@@ -995,11 +999,21 @@ class HomeViews {
                         title = { Text(stringResource(R.string.shortcut_dialog_title)) },
                         text = {
                             Column {
+                                val shortcutState = rememberTextFieldState(initialText = shortcutName.value)
+                                LaunchedEffect(shortcutName.value) {
+                                    if (shortcutState.text.toString() != shortcutName.value) {
+                                        shortcutState.edit { replace(0, length, shortcutName.value) }
+                                    }
+                                }
+                                LaunchedEffect(shortcutState) {
+                                    snapshotFlow { shortcutState.text.toString() }.collect { text ->
+                                        if (text != shortcutName.value) shortcutName.value = text
+                                    }
+                                }
                                 OutlinedTextField(
-                                    value = shortcutName.value,
-                                    onValueChange = { shortcutName.value = it },
+                                    state = shortcutState,
                                     label = { Text(stringResource(R.string.shortcut_name_label)) },
-                                    singleLine = true
+                                    lineLimits = TextFieldLineLimits.SingleLine
                                 )
                                 Text(
                                     text = stringResource(R.string.shortcut_choose_icon),
@@ -1368,7 +1382,18 @@ private fun LibrarySearchField(
                 .padding(start = 10.dp),
             contentAlignment = Alignment.CenterStart
         ) {
-            if (query.isEmpty()) {
+            val searchState = rememberTextFieldState(initialText = query)
+            LaunchedEffect(query) {
+                if (searchState.text.toString() != query) {
+                    searchState.edit { replace(0, length, query) }
+                }
+            }
+            LaunchedEffect(searchState) {
+                snapshotFlow { searchState.text.toString() }.collect { text ->
+                    if (text != query) onQueryChange(text)
+                }
+            }
+            if (searchState.text.isEmpty()) {
                 Text(
                     text = stringResource(R.string.home_search_desc),
                     style = MaterialTheme.typography.bodyLarge,
@@ -1376,9 +1401,8 @@ private fun LibrarySearchField(
                 )
             }
             BasicTextField(
-                value = query,
-                onValueChange = onQueryChange,
-                singleLine = true,
+                state = searchState,
+                lineLimits = TextFieldLineLimits.SingleLine,
                 textStyle = MaterialTheme.typography.bodyLarge.copy(color = contentColor),
                 cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
                 modifier = Modifier.fillMaxWidth()

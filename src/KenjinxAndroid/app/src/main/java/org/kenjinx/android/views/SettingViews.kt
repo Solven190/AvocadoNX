@@ -39,6 +39,8 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -166,6 +168,17 @@ class SettingViews {
             var selectedCategoryIndex by remember { mutableIntStateOf(0) }
             var isSearchActive by remember { mutableStateOf(false) }
             var searchQuery by remember { mutableStateOf("") }
+            val searchState = rememberTextFieldState(initialText = searchQuery)
+            LaunchedEffect(searchQuery) {
+                if (searchState.text.toString() != searchQuery) {
+                    searchState.edit { replace(0, length, searchQuery) }
+                }
+            }
+            LaunchedEffect(searchState) {
+                snapshotFlow { searchState.text.toString() }.collect { text ->
+                    if (text != searchQuery) searchQuery = text
+                }
+            }
             val searchMatchCount = remember { mutableIntStateOf(0) }
             
             val loaded = remember { mutableStateOf(false) }
@@ -484,8 +497,7 @@ class SettingViews {
                         TopAppBar(
                             title = {
                                 TextField(
-                                    value = searchQuery,
-                                    onValueChange = { searchQuery = it },
+                                    state = searchState,
                                     placeholder = { Text(stringResource(R.string.settings_search_hint)) },
                                     colors = TextFieldDefaults.colors(
                                         focusedContainerColor = Color.Transparent,

@@ -9,6 +9,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -18,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -155,11 +159,21 @@ class UiHandler {
                     }
 
                     if (type == 2) {
+                        val inputState = rememberTextFieldState(initialText = inputListener.value)
+                        LaunchedEffect(inputListener.value) {
+                            if (inputState.text.toString() != inputListener.value) {
+                                inputState.edit { replace(0, length, inputListener.value) }
+                            }
+                        }
+                        LaunchedEffect(inputState) {
+                            snapshotFlow { inputState.text.toString() }.collect { text ->
+                                if (text != inputListener.value) inputListener.value = text
+                            }
+                        }
                         validate()
                         if (watermark.isNotEmpty()) {
                             TextField(
-                                value = inputListener.value,
-                                onValueChange = { inputListener.value = it },
+                                state = inputState,
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(4.dp)
@@ -170,8 +184,7 @@ class UiHandler {
                             )
                         } else {
                             TextField(
-                                value = inputListener.value,
-                                onValueChange = { inputListener.value = it },
+                                state = inputState,
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(4.dp)
@@ -181,7 +194,7 @@ class UiHandler {
                                     imeAction = ImeAction.Done
                                 ),
                                 isError = validate(),
-                                singleLine = true,
+                                lineLimits = TextFieldLineLimits.SingleLine,
                                 keyboardActions = KeyboardActions(onDone = { submit() })
                             )
                         }
