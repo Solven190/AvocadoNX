@@ -1276,6 +1276,8 @@ class SettingViews {
             threadToggleInitialized: MutableState<Boolean>,
             searchQuery: String
         ) {
+            val isNavigating = remember { mutableStateOf(false) }
+
             val scaleOptions = listOf(
                 0.5f to stringResource(R.string.resolution_scale_0_5x),
                 0.75f to stringResource(R.string.resolution_scale_0_75x),
