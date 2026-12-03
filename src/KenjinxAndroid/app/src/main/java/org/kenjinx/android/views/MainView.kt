@@ -22,6 +22,7 @@ class MainView {
                 composable("welcome") { WelcomeViews.Main(navController, mainViewModel) }
                 composable("home") { HomeViews.Home(mainViewModel.homeViewModel, navController) }
                 composable("saves") { SavesViews.Main(navController, mainViewModel) }
+                composable("mods") { ModsViews.Main(navController, mainViewModel) }
                 composable("user") { UserViews.Main(mainViewModel) }
                 composable("game") { GameViews.Main() }
                 composable("settings") { SettingViews.Main(SettingsViewModel(mainViewModel.activity), mainViewModel) }

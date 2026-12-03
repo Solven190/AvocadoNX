@@ -279,6 +279,14 @@
     <string name="menu_purge_shader_cache">Purge Shader Cache</string>
     <string name="mods_empty">No mods found for this title.</string>
     <string name="mods_import_zip">Import .zip</string>
+    <string name="mods_import_title">Import mods</string>
+    <string name="mods_import_desc">Import a .zip archive. Each top-level folder in the archive becomes one mod.</string>
+    <string name="mods_delete_title">Delete mod</string>
+    <string name="mods_delete_message">Delete "%1$s"?</string>
+    <string name="mods_deleted">Mod deleted</string>
+    <string name="mods_delete_failed">Could not delete mod</string>
+    <string name="mods_empty_title">No mods installed</string>
+    <string name="mods_empty_body">Import a .zip archive to add mods for this game.</string>
     <string name="motion_sensor">Motion Sensor</string>
     <string name="nav_library">Library</string>
     <string name="nav_user">User</string>

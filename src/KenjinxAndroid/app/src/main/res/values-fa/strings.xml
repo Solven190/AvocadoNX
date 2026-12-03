@@ -279,6 +279,14 @@
     <string name="menu_purge_shader_cache">پاک کردن حافظه پنهان Shader</string>
     <string name="mods_empty">برای این عنوان مادی یافت نشد.</string>
     <string name="mods_import_zip">وارد کردن .zip</string>
+    <string name="mods_import_title">وارد کردن مادها</string>
+    <string name="mods_import_desc">یک بایگانی .zip وارد کنید. هر پوشه سطح بالا در بایگانی به یک ماد تبدیل می‌شود.</string>
+    <string name="mods_delete_title">حذف ماد</string>
+    <string name="mods_delete_message">"%1$s" حذف شود؟</string>
+    <string name="mods_deleted">ماد حذف شد</string>
+    <string name="mods_delete_failed">حذف ماد ممکن نشد</string>
+    <string name="mods_empty_title">هیچ مادی نصب نشده است</string>
+    <string name="mods_empty_body">برای افزودن ماد به این بازی، یک بایگانی .zip وارد کنید.</string>
     <string name="motion_sensor">حسگر حرکت</string>
     <string name="nav_library">کتابخانه</string>
     <string name="nav_user">کاربر</string>

@@ -279,6 +279,14 @@
     <string name="menu_purge_shader_cache">Shader कैश हटाएँ</string>
     <string name="mods_empty">इस शीर्षक के लिए कोई मॉड नहीं मिला।</string>
     <string name="mods_import_zip">.zip आयात करें</string>
+    <string name="mods_import_title">मॉड आयात करें</string>
+    <string name="mods_import_desc">.zip संग्रह आयात करें। संग्रह का प्रत्येक शीर्ष-स्तरीय फ़ोल्डर एक मॉड बन जाता है।</string>
+    <string name="mods_delete_title">मॉड हटाएँ</string>
+    <string name="mods_delete_message">"%1$s" हटाएँ?</string>
+    <string name="mods_deleted">मॉड हटा दिया गया</string>
+    <string name="mods_delete_failed">मॉड हटाया नहीं जा सका</string>
+    <string name="mods_empty_title">कोई मॉड इंस्टॉल नहीं है</string>
+    <string name="mods_empty_body">इस गेम में मॉड जोड़ने के लिए .zip संग्रह आयात करें।</string>
     <string name="motion_sensor">मोशन सेंसर</string>
     <string name="nav_library">लाइब्रेरी</string>
     <string name="nav_user">उपयोगकर्ता</string>

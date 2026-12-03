@@ -279,6 +279,14 @@
     <string name="menu_purge_shader_cache">Hapus Cache Shader</string>
     <string name="mods_empty">Tidak ada mod untuk judul ini.</string>
     <string name="mods_import_zip">Impor .zip</string>
+    <string name="mods_import_title">Impor mod</string>
+    <string name="mods_import_desc">Impor arsip .zip. Setiap folder tingkat atas dalam arsip menjadi satu mod.</string>
+    <string name="mods_delete_title">Hapus mod</string>
+    <string name="mods_delete_message">Hapus "%1$s"?</string>
+    <string name="mods_deleted">Mod dihapus</string>
+    <string name="mods_delete_failed">Mod tidak dapat dihapus</string>
+    <string name="mods_empty_title">Tidak ada mod terinstal</string>
+    <string name="mods_empty_body">Impor arsip .zip untuk menambahkan mod ke game ini.</string>
     <string name="motion_sensor">Sensor Gerakan</string>
     <string name="nav_library">Perpustakaan</string>
     <string name="nav_user">Pengguna</string>

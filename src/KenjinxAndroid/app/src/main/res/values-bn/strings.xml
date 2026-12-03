@@ -279,6 +279,14 @@
     <string name="menu_purge_shader_cache">Shader ক্যাশ মুছুন</string>
     <string name="mods_empty">এই শিরোনামের জন্য কোনো মড পাওয়া যায়নি।</string>
     <string name="mods_import_zip">.zip আমদানি করুন</string>
+    <string name="mods_import_title">মড আমদানি করুন</string>
+    <string name="mods_import_desc">.zip আর্কাইভ আমদানি করুন। আর্কাইভের প্রতিটি শীর্ষ-স্তরের ফোল্ডার একটি মড হয়ে যায়।</string>
+    <string name="mods_delete_title">মড মুছুন</string>
+    <string name="mods_delete_message">"%1$s" মুছবেন?</string>
+    <string name="mods_deleted">মড মোছা হয়েছে</string>
+    <string name="mods_delete_failed">মড মোছা যায়নি</string>
+    <string name="mods_empty_title">কোনো মড ইনস্টল করা হয়নি</string>
+    <string name="mods_empty_body">এই গেমে মড যোগ করতে একটি .zip আর্কাইভ আমদানি করুন।</string>
     <string name="motion_sensor">মোশন সেন্সর</string>
     <string name="nav_library">লাইব্রেরি</string>
     <string name="nav_user">ব্যবহারকারী</string>

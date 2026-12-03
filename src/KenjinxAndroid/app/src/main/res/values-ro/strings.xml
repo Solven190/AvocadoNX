@@ -279,6 +279,14 @@
     <string name="menu_purge_shader_cache">Golire cache shader</string>
     <string name="mods_empty">Nu s-au găsit moduri pentru acest titlu.</string>
     <string name="mods_import_zip">Importare .zip</string>
+    <string name="mods_import_title">Importă moduri</string>
+    <string name="mods_import_desc">Importă o arhivă .zip. Fiecare dosar de nivel superior din arhivă devine un mod.</string>
+    <string name="mods_delete_title">Șterge modul</string>
+    <string name="mods_delete_message">Ștergi "%1$s"?</string>
+    <string name="mods_deleted">Modul a fost șters</string>
+    <string name="mods_delete_failed">Modul nu a putut fi șters</string>
+    <string name="mods_empty_title">Niciun mod instalat</string>
+    <string name="mods_empty_body">Importă o arhivă .zip pentru a adăuga moduri pentru acest joc.</string>
     <string name="motion_sensor">Senzor de mișcare</string>
     <string name="nav_library">Bibliotecă</string>
     <string name="nav_user">Utilizator</string>

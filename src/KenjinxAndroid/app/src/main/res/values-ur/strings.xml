@@ -279,6 +279,14 @@
     <string name="menu_purge_shader_cache">Shader کیش حذف کریں</string>
     <string name="mods_empty">اس عنوان کے لیے کوئی موڈ نہیں ملا۔</string>
     <string name="mods_import_zip">.zip درآمد کریں</string>
+    <string name="mods_import_title">موڈز درآمد کریں</string>
+    <string name="mods_import_desc">.zip آرکائیو درآمد کریں۔ آرکائیو کا ہر اوپری سطح کا فولڈر ایک موڈ بن جاتا ہے۔</string>
+    <string name="mods_delete_title">موڈ حذف کریں</string>
+    <string name="mods_delete_message">"%1$s" حذف کریں؟</string>
+    <string name="mods_deleted">موڈ حذف کر دیا گیا</string>
+    <string name="mods_delete_failed">موڈ حذف نہیں ہو سکا</string>
+    <string name="mods_empty_title">کوئی موڈ انسٹال نہیں ہے</string>
+    <string name="mods_empty_body">اس گیم میں موڈز شامل کرنے کے لیے .zip آرکائیو درآمد کریں۔</string>
     <string name="motion_sensor">موشن سینسر</string>
     <string name="nav_library">لائبریری</string>
     <string name="nav_user">صارف</string>

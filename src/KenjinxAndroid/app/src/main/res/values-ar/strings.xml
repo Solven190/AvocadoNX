@@ -279,6 +279,14 @@
     <string name="menu_purge_shader_cache">مسح ذاكرة Shader المؤقتة</string>
     <string name="mods_empty">لا توجد تعديلات لهذه اللعبة.</string>
     <string name="mods_import_zip">استيراد ‎.zip</string>
+    <string name="mods_import_title">استيراد التعديلات</string>
+    <string name="mods_import_desc">استورد أرشيف .zip. كل مجلد رئيسي في الأرشيف يصبح تعديلًا واحدًا.</string>
+    <string name="mods_delete_title">حذف التعديل</string>
+    <string name="mods_delete_message">حذف "%1$s"؟</string>
+    <string name="mods_deleted">تم حذف التعديل</string>
+    <string name="mods_delete_failed">تعذّر حذف التعديل</string>
+    <string name="mods_empty_title">لا توجد تعديلات مثبتة</string>
+    <string name="mods_empty_body">استورد أرشيف .zip لإضافة تعديلات لهذه اللعبة.</string>
     <string name="motion_sensor">مستشعر الحركة</string>
     <string name="nav_library">المكتبة</string>
     <string name="nav_user">المستخدم</string>

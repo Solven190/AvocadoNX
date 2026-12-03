@@ -279,6 +279,14 @@
     <string name="menu_purge_shader_cache">Vymazat mezipaměť shaderů</string>
     <string name="mods_empty">Pro tento titul nebyly nalezeny žádné mody.</string>
     <string name="mods_import_zip">Importovat .zip</string>
+    <string name="mods_import_title">Importovat mody</string>
+    <string name="mods_import_desc">Importujte archiv .zip. Každá složka nejvyšší úrovně v archivu se stane jedním modem.</string>
+    <string name="mods_delete_title">Smazat mod</string>
+    <string name="mods_delete_message">Smazat "%1$s"?</string>
+    <string name="mods_deleted">Mod smazán</string>
+    <string name="mods_delete_failed">Mod se nepodařilo smazat</string>
+    <string name="mods_empty_title">Nejsou nainstalovány žádné mody</string>
+    <string name="mods_empty_body">Importujte archiv .zip a přidejte mody pro tuto hru.</string>
     <string name="motion_sensor">Pohybový senzor</string>
     <string name="nav_library">Knihovna</string>
     <string name="nav_user">Uživatel</string>

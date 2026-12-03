@@ -279,6 +279,14 @@
     <string name="menu_purge_shader_cache">Shadercache wissen</string>
     <string name="mods_empty">Geen mods gevonden voor deze titel.</string>
     <string name="mods_import_zip">.zip importeren</string>
+    <string name="mods_import_title">Mods importeren</string>
+    <string name="mods_import_desc">Importeer een .zip-archief. Elke map op het hoogste niveau in het archief wordt één mod.</string>
+    <string name="mods_delete_title">Mod verwijderen</string>
+    <string name="mods_delete_message">"%1$s" verwijderen?</string>
+    <string name="mods_deleted">Mod verwijderd</string>
+    <string name="mods_delete_failed">Mod kon niet worden verwijderd</string>
+    <string name="mods_empty_title">Geen mods geïnstalleerd</string>
+    <string name="mods_empty_body">Importeer een .zip-archief om mods toe te voegen voor dit spel.</string>
     <string name="motion_sensor">Bewegingssensor</string>
     <string name="nav_library">Bibliotheek</string>
     <string name="nav_user">Gebruiker</string>

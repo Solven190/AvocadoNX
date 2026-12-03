@@ -279,6 +279,14 @@
     <string name="menu_purge_shader_cache">Xóa bộ nhớ đệm shader</string>
     <string name="mods_empty">Không tìm thấy mod nào cho tiêu đề này.</string>
     <string name="mods_import_zip">Nhập .zip</string>
+    <string name="mods_import_title">Nhập mod</string>
+    <string name="mods_import_desc">Nhập tệp lưu trữ .zip. Mỗi thư mục cấp cao nhất trong tệp lưu trữ sẽ trở thành một mod.</string>
+    <string name="mods_delete_title">Xóa mod</string>
+    <string name="mods_delete_message">Xóa "%1$s"?</string>
+    <string name="mods_deleted">Đã xóa mod</string>
+    <string name="mods_delete_failed">Không thể xóa mod</string>
+    <string name="mods_empty_title">Chưa cài đặt mod nào</string>
+    <string name="mods_empty_body">Nhập tệp lưu trữ .zip để thêm mod cho trò chơi này.</string>
     <string name="motion_sensor">Cảm biến chuyển động</string>
     <string name="nav_library">Thư viện</string>
     <string name="nav_user">Người dùng</string>

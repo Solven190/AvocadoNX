@@ -151,7 +151,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.TextButton
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.documentfile.provider.DocumentFile
 
 import org.kenjinx.android.ui.theme.glassPanel
@@ -162,11 +161,6 @@ import org.kenjinx.android.cheats.CheatItem
 import org.kenjinx.android.cheats.loadCheatsFromDisk
 import org.kenjinx.android.cheats.applyCheatSelectionOnDisk
 import org.kenjinx.android.cheats.importCheatTxt
-
-// Mods
-import org.kenjinx.android.cheats.listMods
-import org.kenjinx.android.cheats.deleteMod
-import org.kenjinx.android.cheats.importModsZip
 
 // Touch controls
 import org.kenjinx.android.input.melo.MeloLayoutEditor
@@ -451,12 +445,6 @@ class HomeViews {
             val openPerGameSettingsDialog = remember { mutableStateOf(false) }
     val openMeloLayoutEditor = remember { mutableStateOf(false) }
 
-            // Mods UI state
-            val openModsDialog = remember { mutableStateOf(false) }
-            val modsForSelected = remember { mutableStateOf(listOf<String>()) }
-            val modsImportProgress = remember { mutableFloatStateOf(0f) }
-            val modsImportBusy = remember { mutableStateOf(false) }
-            val modsImportStatusText = remember { mutableStateOf("") }
 
             val activity = LocalContext.current as? Activity
 
@@ -518,52 +506,6 @@ class HomeViews {
                     }
                 }
             }
-            // Launcher for Mods
-            val pickModZipLauncher = rememberLauncherForActivityResult(
-                contract = ActivityResultContracts.OpenDocument()
-            ) { uri: Uri? ->
-                val gm = viewModel.mainViewModel?.selected
-                val act = viewModel.activity
-                val titleId = gm?.titleId ?: ""
-                if (uri != null && act != null && titleId.isNotEmpty()) {
-                    // Persist permission (read)
-                    try {
-                        act.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                    } catch (_: Exception) {}
-
-                    modsImportBusy.value = true
-                    modsImportProgress.floatValue = 0f
-                    modsImportStatusText.value = act.getString(R.string.common_starting)
-
-                    thread {
-                        val res = importModsZip(
-                            act,
-                            titleId,
-                            uri
-                        ) { prog ->
-                            modsImportProgress.floatValue = prog.fraction
-                            modsImportStatusText.value = if (prog.currentEntry.isNotEmpty())
-                                act.getString(R.string.copying_entry, prog.currentEntry)
-                            else
-                                act.getString(R.string.copying_progress, (prog.fraction * 100).toInt())
-                        }
-
-                        // Update list
-                        modsForSelected.value = listMods(act, titleId)
-                        modsImportBusy.value = false
-
-                        launchOnUiThread {
-                            val msg = if (res.ok)
-                                act.getString(R.string.imported_list, res.imported.joinToString(", "))
-                            else
-                                act.getString(R.string.import_failed)
-                            Toast.makeText(act, msg, Toast.LENGTH_SHORT).show()
-                        }
-                    }
-
-                }
-            }
-
 
             // Launcher for "Custom icon" (OpenDocument)
             val pickImageLauncher = rememberLauncherForActivityResult(
@@ -955,9 +897,7 @@ class HomeViews {
                                             val gm = viewModel.mainViewModel?.selected
                                             val act = viewModel.activity
                                             if (gm != null && !gm.titleId.isNullOrEmpty() && act != null) {
-                                                val titleId = gm.titleId!!
-                                                modsForSelected.value = listMods(act, titleId)
-                                                openModsDialog.value = true
+                                                navigateTo("mods")
                                             } else {
                                                 showError.value = act?.getString(R.string.home_no_title_selected) ?: ""
                                             }
@@ -1188,109 +1128,6 @@ class HomeViews {
                             activity = act,
                             onDismiss = { openMeloLayoutEditor.value = false }
                         )
-                    }
-                }
-
-                // --- Mods Bottom Sheet ---
-                if (openModsDialog.value) {
-                    ModalBottomSheet(
-                        onDismissRequest = { openModsDialog.value = false },
-                        containerColor = Color.Transparent
-                    ) {
-                        val gm = viewModel.mainViewModel?.selected
-                        val act = viewModel.activity
-                        val titleId = gm?.titleId ?: ""
-
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .glassPanel(shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp), isPopup = true)
-                        ) {
-                            Column(Modifier.padding(16.dp)) {
-                                Text(stringResource(R.string.menu_manage_mods), style = MaterialTheme.typography.titleLarge)
-                                Text(
-                                    text = gm?.titleName ?: "",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
-                                    modifier = Modifier.padding(bottom = 8.dp)
-                                )
-
-                                // Import line
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(bottom = 8.dp),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    TextButton(
-                                        enabled = !modsImportBusy.value,
-                                        onClick = { pickModZipLauncher.launch(arrayOf("application/zip", "application/octet-stream", "*/*")) }
-                                    ) { Text(stringResource(R.string.mods_import_zip)) }
-                                }
-
-                                // Progress
-                                if (modsImportBusy.value) {
-                                    androidx.compose.material3.LinearProgressIndicator(
-                                        progress = { modsImportProgress.value },
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(bottom = 8.dp)
-                                    )
-                                    Text(
-                                        modsImportStatusText.value,
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
-                                        modifier = Modifier.padding(bottom = 8.dp)
-                                    )
-                                }
-
-                                // List of mods
-                                if (modsForSelected.value.isEmpty()) {
-                                    Text(stringResource(R.string.mods_empty))
-                                } else {
-                                    LazyColumn(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(bottom = 12.dp)
-                                    ) {
-                                        items(modsForSelected.value) { modName ->
-                                            Row(
-                                                modifier = Modifier
-                                                    .fillMaxWidth()
-                                                    .padding(vertical = 8.dp),
-                                                verticalAlignment = Alignment.CenterVertically,
-                                                horizontalArrangement = Arrangement.SpaceBetween
-                                            ) {
-                                                Text(modName, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                                                Row {
-                                                    TextButton(
-                                                        onClick = {
-                                                            val a = act
-                                                            if (a != null && titleId.isNotEmpty()) {
-                                                                thread {
-                                                                    val ok = deleteMod(a, titleId, modName)
-                                                                    if (ok) {
-                                                                        modsForSelected.value = listMods(a, titleId)
-                                                                    }
-                                                                }
-                                                            }
-                                                        }
-                                                    ) { Text(stringResource(R.string.common_delete)) }
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.End
-                                ) {
-                                    TextButton(onClick = { openModsDialog.value = false }) { Text(stringResource(R.string.common_close)) }
-                                }
-                            }
-                        }
                     }
                 }
 

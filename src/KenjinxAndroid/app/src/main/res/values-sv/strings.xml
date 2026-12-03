@@ -279,6 +279,14 @@
     <string name="menu_purge_shader_cache">Rensa shadercache</string>
     <string name="mods_empty">Inga moddar hittades för denna titel.</string>
     <string name="mods_import_zip">Importera .zip</string>
+    <string name="mods_import_title">Importera moddar</string>
+    <string name="mods_import_desc">Importera ett .zip-arkiv. Varje mapp på översta nivån i arkivet blir en mod.</string>
+    <string name="mods_delete_title">Ta bort mod</string>
+    <string name="mods_delete_message">Ta bort "%1$s"?</string>
+    <string name="mods_deleted">Modden togs bort</string>
+    <string name="mods_delete_failed">Kunde inte ta bort modden</string>
+    <string name="mods_empty_title">Inga moddar installerade</string>
+    <string name="mods_empty_body">Importera ett .zip-arkiv för att lägga till moddar för det här spelet.</string>
     <string name="motion_sensor">Rörelsesensor</string>
     <string name="nav_library">Bibliotek</string>
     <string name="nav_user">Användare</string>
