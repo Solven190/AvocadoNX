@@ -49,7 +49,7 @@ namespace Ryujinx.Graphics.Gpu.Image
     {
         private const int MinCountForDeletion = 32;
 #if ANDROID
-        private const int MaxCapacity = 1024;
+        private const int MaxCapacity = 4096;
 #else
         private const int MaxCapacity = 2048;
 #endif

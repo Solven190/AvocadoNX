@@ -175,7 +175,7 @@ class SettingViews {
             val enableDocked = remember { mutableStateOf(false) }
             val enablePptc = remember { mutableStateOf(false) }
             val enableLowPowerPptc = remember { mutableStateOf(false) }
-            val enableJitCacheEviction = remember { mutableStateOf(false) }
+            val enableJitCacheEviction = remember { mutableStateOf(true) }
             val enableFsIntegrityChecks = remember { mutableStateOf(false) }
             val fsGlobalAccessLogMode = remember { mutableIntStateOf(0) }
             val ignoreMissingServices = remember { mutableStateOf(false) }

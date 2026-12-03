@@ -171,7 +171,7 @@ class QuickSettings(val activity: Activity) {
         enableDocked = sharedPref.getBoolean("enableDocked", true)
         enablePptc = sharedPref.getBoolean("enablePptc", true)
         enableLowPowerPptc = sharedPref.getBoolean("enableLowPowerPptc", false)
-        enableJitCacheEviction = sharedPref.getBoolean("enableJitCacheEviction", false)
+        enableJitCacheEviction = sharedPref.getBoolean("enableJitCacheEviction", true)
         enableFsIntegrityChecks = sharedPref.getBoolean("enableFsIntegrityChecks", false)
         fsGlobalAccessLogMode = sharedPref.getInt("fsGlobalAccessLogMode", 0)
         ignoreMissingServices = sharedPref.getBoolean("ignoreMissingServices", false)

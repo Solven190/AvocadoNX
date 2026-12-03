@@ -83,7 +83,7 @@ class SettingsViewModel(val activity: MainActivity) {
         enableDocked.value = sharedPref.getBoolean("enableDocked", true)
         enablePptc.value = sharedPref.getBoolean("enablePptc", true)
         enableLowPowerPptc.value = sharedPref.getBoolean("enableLowPowerPptc", false)
-        enableJitCacheEviction.value = sharedPref.getBoolean("enableJitCacheEviction", false)
+        enableJitCacheEviction.value = sharedPref.getBoolean("enableJitCacheEviction", true)
         enableFsIntegrityChecks.value = sharedPref.getBoolean("enableFsIntegrityChecks", false)
         fsGlobalAccessLogMode.value = sharedPref.getInt("fsGlobalAccessLogMode", 0)
         ignoreMissingServices.value = sharedPref.getBoolean("ignoreMissingServices", false)
