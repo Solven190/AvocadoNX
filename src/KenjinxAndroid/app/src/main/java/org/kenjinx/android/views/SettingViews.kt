@@ -77,6 +77,7 @@ import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -1204,6 +1205,17 @@ class SettingViews {
             RegisterSearchMatch()
 
             val interactionSource = remember { MutableInteractionSource() }
+            val sliderState = rememberSliderState(value = value, steps = steps, trackRange = valueRange)
+            LaunchedEffect(value) {
+                if (sliderState.value != value) {
+                    sliderState.value = value
+                }
+            }
+            LaunchedEffect(sliderState) {
+                snapshotFlow { sliderState.value }.collect { newValue ->
+                    if (newValue != value) onValueChange(newValue)
+                }
+            }
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -1219,14 +1231,12 @@ class SettingViews {
                     )
                 }
                 Slider(
+                    state = sliderState,
+                    onValueChange = { newValue -> sliderState.value = newValue },
                     modifier = Modifier.fillMaxWidth(),
-                    value = value,
-                    onValueChange = onValueChange,
-                    valueRange = valueRange,
-                    steps = steps,
                     interactionSource = interactionSource,
                     onValueChangeFinished = onValueChangeFinished,
-                    thumb = {
+                    thumb = { state ->
                         Label(
                             label = {
                                 PlainTooltip(
@@ -1234,7 +1244,7 @@ class SettingViews {
                                         .sizeIn(45.dp, 25.dp)
                                         .wrapContentWidth()
                                 ) {
-                                    Text(valueText(value))
+                                    Text(valueText(state.value))
                                 }
                             },
                             interactionSource = interactionSource
