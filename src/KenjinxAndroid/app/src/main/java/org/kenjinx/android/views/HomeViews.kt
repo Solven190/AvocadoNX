@@ -120,6 +120,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -1125,34 +1126,72 @@ class HomeViews {
                         .fillMaxWidth()
                         .background(selectionColor)
                         .padding(8.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Row {
-                        if (!gameModel.titleId.isNullOrEmpty()
-                            && (gameModel.titleId != "0000000000000000" || gameModel.type == FileType.Nro)
-                        ) {
-                            if (gameModel.icon?.isNotEmpty() == true) {
-                                val size = ListImageSize / Resources.getSystem().displayMetrics.density
-                                GameCoverImage(
-                                    iconBase64 = gameModel.icon,
-                                    contentDescription = stringResource(R.string.game_icon_desc, gameModel.titleName ?: ""),
-                                    modifier = Modifier
-                                        .padding(end = 8.dp)
-                                        .width(size.roundToInt().dp)
-                                        .height(size.roundToInt().dp)
-                                )
-                            } else if (gameModel.type == FileType.Nro) NROIcon()
-                            else NotAvailableIcon()
-                        } else NotAvailableIcon()
-                        Column {
-                            Text(text = gameModel.titleName ?: "")
-                            Text(text = gameModel.developer ?: "")
-                            Text(text = gameModel.titleId ?: "")
-                        }
+                    if (!gameModel.titleId.isNullOrEmpty()
+                        && (gameModel.titleId != "0000000000000000" || gameModel.type == FileType.Nro)
+                    ) {
+                        if (gameModel.icon?.isNotEmpty() == true) {
+                            val size = ListImageSize / Resources.getSystem().displayMetrics.density
+                            GameCoverImage(
+                                iconBase64 = gameModel.icon,
+                                contentDescription = stringResource(R.string.game_icon_desc, gameModel.titleName ?: ""),
+                                modifier = Modifier
+                                    .padding(end = 8.dp)
+                                    .width(size.roundToInt().dp)
+                                    .height(size.roundToInt().dp)
+                            )
+                        } else if (gameModel.type == FileType.Nro) NROIcon()
+                        else NotAvailableIcon()
+                    } else NotAvailableIcon()
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
+                        Text(
+                            text = gameModel.titleName ?: "",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Text(
+                            text = gameModel.developer ?: "",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Text(
+                            text = gameModel.titleId ?: "",
+                            style = MaterialTheme.typography.bodySmall,
+                            fontFamily = FontFamily.Monospace,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
                     }
-                    Column {
-                        Text(text = gameModel.version ?: "")
-                        Text(text = String.format(Locale.getDefault(), "%.3f", gameModel.fileSize))
+                    Column(
+                        modifier = Modifier.padding(start = 12.dp),
+                        horizontalAlignment = Alignment.End,
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
+                        Text(
+                            text = gameModel.version ?: "",
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.Medium,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            textAlign = TextAlign.End
+                        )
+                        Text(
+                            text = String.format(Locale.getDefault(), "%.2f GB", gameModel.fileSize),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            textAlign = TextAlign.End
+                        )
                     }
                 }
             }

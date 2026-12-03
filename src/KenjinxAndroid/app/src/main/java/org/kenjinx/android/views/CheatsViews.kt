@@ -298,11 +298,7 @@ class CheatsViews {
                         item {
                             SavesViews.ManageEmptyStateCard(
                                 title = stringResource(R.string.cheats_empty_title),
-                                body = stringResource(R.string.cheats_empty_body),
-                                actionLabel = stringResource(R.string.cheats_import_txt),
-                                onAction = {
-                                    importCheatLauncher.launch(arrayOf("text/plain", "text/*", "*/*"))
-                                }
+                                body = stringResource(R.string.cheats_empty_body)
                             )
                         }
                     } else {

@@ -345,17 +345,7 @@ class ModsViews {
                         item {
                             SavesViews.ManageEmptyStateCard(
                                 title = stringResource(R.string.mods_empty_title),
-                                body = stringResource(R.string.mods_empty_body),
-                                actionLabel = stringResource(R.string.mods_import_zip),
-                                onAction = {
-                                    pickModZipLauncher.launch(
-                                        arrayOf(
-                                            "application/zip",
-                                            "application/octet-stream",
-                                            "*/*"
-                                        )
-                                    )
-                                }
+                                body = stringResource(R.string.mods_empty_body)
                             )
                         }
                     } else {

@@ -568,17 +568,7 @@ class SavesViews {
                         item {
                             ManageEmptyStateCard(
                                 title = stringResource(R.string.saves_empty_title),
-                                body = stringResource(R.string.saves_empty_body_game),
-                                actionLabel = stringResource(R.string.saves_import_zip),
-                                onAction = {
-                                    importZipLauncher.launch(
-                                        arrayOf(
-                                            "application/zip",
-                                            "application/octet-stream",
-                                            "*/*"
-                                        )
-                                    )
-                                }
+                                body = stringResource(R.string.saves_empty_body_game)
                             )
                         }
                     } else {
