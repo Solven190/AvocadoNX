@@ -47,9 +47,6 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.anggrayudi.storage.extension.launchOnUiThread
 import java.io.File
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 import kotlin.concurrent.thread
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -76,34 +73,6 @@ private fun modDir(activity: Activity, titleId: String, modName: String): File =
         File(activity.getExternalFilesDir(null), "sdcard/atmosphere/contents/${titleId.trim().uppercase()}"),
         modName
     )
-
-// Folder size
-private fun folderSize(dir: File): Long =
-    dir.walkTopDown().filter { it.isFile }.sumOf { it.length() }
-
-// Newest file time
-private fun folderLastModified(dir: File): Long {
-    var newest = dir.lastModified()
-    dir.walkTopDown().forEach { f ->
-        if (f.isFile && f.lastModified() > newest) newest = f.lastModified()
-    }
-    return newest
-}
-
-// Size text
-private fun formatBytes(bytes: Long): String {
-    val kb = 1024.0
-    return when {
-        bytes < 1024 -> "$bytes B"
-        bytes < 1024 * 1024 -> String.format(Locale.US, "%.1f KB", bytes / kb)
-        bytes < 1024 * 1024 * 1024 -> String.format(Locale.US, "%.1f MB", bytes / (kb * kb))
-        else -> String.format(Locale.US, "%.1f GB", bytes / (kb * kb * kb))
-    }
-}
-
-// Date text
-private fun formatDate(millis: Long): String =
-    SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).format(Date(millis))
 
 class ModsViews {
     companion object {
@@ -145,7 +114,7 @@ class ModsViews {
                 val loaded = withContext(Dispatchers.IO) {
                     listMods(activity, titleId).map { name ->
                         val dir = modDir(activity, titleId, name)
-                        ModEntryUi(name, folderSize(dir), folderLastModified(dir))
+                        ModEntryUi(name, SavesViews.folderSize(dir), SavesViews.folderLastModified(dir))
                     }
                 }
                 entries.value = loaded
@@ -410,8 +379,8 @@ class ModsViews {
                                     Text(
                                         text = stringResource(
                                             R.string.saves_entry_size_date,
-                                            formatBytes(entry.sizeBytes),
-                                            formatDate(entry.lastModified)
+                                            SavesViews.formatBytes(entry.sizeBytes),
+                                            SavesViews.formatDate(entry.lastModified)
                                         ),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant

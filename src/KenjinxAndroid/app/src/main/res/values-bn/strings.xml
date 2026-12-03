@@ -45,9 +45,7 @@
     <string name="cheats_group_buildid">Build ID %1$s</string>
     <string name="cheats_empty_title">কোনো চিট পাওয়া যায়নি</string>
     <string name="cheats_empty_body">এই গেমে চিট যোগ করতে একটি .txt চিট ফাইল আমদানি করুন।</string>
-    <string name="cheats_save_success">চিট সংরক্ষণ করা হয়েছে</string>
     <string name="cheats_save_failed">চিট সংরক্ষণ করা যায়নি</string>
-    <string name="cheats_unsaved_changes">অসংরক্ষিত পরিবর্তন</string>
     <string name="common_cancel">বাতিল করুন</string>
     <string name="common_close">বন্ধ করুন</string>
     <string name="common_delete">মুছুন</string>

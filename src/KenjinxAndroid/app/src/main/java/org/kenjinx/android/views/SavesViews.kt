@@ -84,36 +84,36 @@ private data class SaveEntryUi(
     val lastModified: Long
 )
 
-// Folder size
-private fun folderSize(dir: File): Long =
-    dir.walkTopDown().filter { it.isFile }.sumOf { it.length() }
-
-// Newest file time
-private fun folderLastModified(dir: File): Long {
-    var newest = dir.lastModified()
-    dir.walkTopDown().forEach { f ->
-        if (f.isFile && f.lastModified() > newest) newest = f.lastModified()
-    }
-    return newest
-}
-
-// Size text
-private fun formatBytes(bytes: Long): String {
-    val kb = 1024.0
-    return when {
-        bytes < 1024 -> "$bytes B"
-        bytes < 1024 * 1024 -> String.format(Locale.US, "%.1f KB", bytes / kb)
-        bytes < 1024 * 1024 * 1024 -> String.format(Locale.US, "%.1f MB", bytes / (kb * kb))
-        else -> String.format(Locale.US, "%.1f GB", bytes / (kb * kb * kb))
-    }
-}
-
-// Date text
-private fun formatDate(millis: Long): String =
-    SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).format(Date(millis))
-
 class SavesViews {
     companion object {
+
+        // Folder size
+        fun folderSize(dir: File): Long =
+            dir.walkTopDown().filter { it.isFile }.sumOf { it.length() }
+
+        // Newest file time
+        fun folderLastModified(dir: File): Long {
+            var newest = dir.lastModified()
+            dir.walkTopDown().forEach { f ->
+                if (f.isFile && f.lastModified() > newest) newest = f.lastModified()
+            }
+            return newest
+        }
+
+        // Size text
+        fun formatBytes(bytes: Long): String {
+            val kb = 1024.0
+            return when {
+                bytes < 1024 -> "$bytes B"
+                bytes < 1024 * 1024 -> String.format(Locale.US, "%.1f KB", bytes / kb)
+                bytes < 1024 * 1024 * 1024 -> String.format(Locale.US, "%.1f MB", bytes / (kb * kb))
+                else -> String.format(Locale.US, "%.1f GB", bytes / (kb * kb * kb))
+            }
+        }
+
+        // Date text
+        fun formatDate(millis: Long): String =
+            SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).format(Date(millis))
 
         // Search field
         @Composable

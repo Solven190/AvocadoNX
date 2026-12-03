@@ -45,9 +45,7 @@
     <string name="cheats_group_buildid">Build ID %1$s</string>
     <string name="cheats_empty_title">کوئی چیٹ نہیں ملی</string>
     <string name="cheats_empty_body">اس گیم میں چیٹس شامل کرنے کے لیے .txt چیٹ فائل درآمد کریں۔</string>
-    <string name="cheats_save_success">چیٹس محفوظ کر دی گئیں</string>
     <string name="cheats_save_failed">چیٹس محفوظ نہیں ہو سکیں</string>
-    <string name="cheats_unsaved_changes">غیر محفوظ شدہ تبدیلیاں</string>
     <string name="common_cancel">منسوخ کریں</string>
     <string name="common_close">بند کریں</string>
     <string name="common_delete">حذف کریں</string>

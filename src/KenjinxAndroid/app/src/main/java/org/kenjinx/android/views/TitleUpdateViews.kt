@@ -43,9 +43,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import java.io.File
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -54,21 +51,6 @@ import org.kenjinx.android.ui.theme.glassPanel
 import org.kenjinx.android.viewmodels.MainViewModel
 import org.kenjinx.android.viewmodels.TitleUpdateViewModel
 import org.kenjinx.android.widgets.SimpleAlertDialog
-
-// File size text
-private fun formatBytes(bytes: Long): String {
-    val kb = 1024.0
-    return when {
-        bytes < 1024 -> "$bytes B"
-        bytes < 1024 * 1024 -> String.format(Locale.US, "%.1f KB", bytes / kb)
-        bytes < 1024 * 1024 * 1024 -> String.format(Locale.US, "%.1f MB", bytes / (kb * kb))
-        else -> String.format(Locale.US, "%.1f GB", bytes / (kb * kb * kb))
-    }
-}
-
-// Date text
-private fun formatDate(millis: Long): String =
-    SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).format(Date(millis))
 
 class TitleUpdateViews {
     companion object {
@@ -276,8 +258,8 @@ class TitleUpdateViews {
                                     Text(
                                         text = stringResource(
                                             R.string.saves_entry_size_date,
-                                            formatBytes(file.length()),
-                                            formatDate(file.lastModified())
+                                            SavesViews.formatBytes(file.length()),
+                                            SavesViews.formatDate(file.lastModified())
                                         ),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant

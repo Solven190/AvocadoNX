@@ -45,9 +45,7 @@
     <string name="cheats_group_buildid">Build ID %1$s</string>
     <string name="cheats_empty_title">Nu s-au găsit cheat-uri</string>
     <string name="cheats_empty_body">Importă un fișier cheat .txt pentru a adăuga cheat-uri pentru acest joc.</string>
-    <string name="cheats_save_success">Cheat-urile au fost salvate</string>
     <string name="cheats_save_failed">Cheat-urile nu au putut fi salvate</string>
-    <string name="cheats_unsaved_changes">Modificări nesalvate</string>
     <string name="common_cancel">Anulare</string>
     <string name="common_close">Închidere</string>
     <string name="common_delete">Ștergere</string>

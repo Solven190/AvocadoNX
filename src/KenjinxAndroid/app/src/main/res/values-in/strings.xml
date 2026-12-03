@@ -45,9 +45,7 @@
     <string name="cheats_group_buildid">Build ID %1$s</string>
     <string name="cheats_empty_title">Tidak ada cheat ditemukan</string>
     <string name="cheats_empty_body">Impor file cheat .txt untuk menambahkan cheat ke game ini.</string>
-    <string name="cheats_save_success">Cheat disimpan</string>
     <string name="cheats_save_failed">Cheat tidak dapat disimpan</string>
-    <string name="cheats_unsaved_changes">Perubahan belum disimpan</string>
     <string name="common_cancel">Batal</string>
     <string name="common_close">Tutup</string>
     <string name="common_delete">Hapus</string>

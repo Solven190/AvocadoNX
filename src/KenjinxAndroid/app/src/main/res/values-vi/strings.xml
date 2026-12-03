@@ -45,9 +45,7 @@
     <string name="cheats_group_buildid">Build ID %1$s</string>
     <string name="cheats_empty_title">Không tìm thấy cheat nào</string>
     <string name="cheats_empty_body">Nhập tệp cheat .txt để thêm cheat cho trò chơi này.</string>
-    <string name="cheats_save_success">Đã lưu cheat</string>
     <string name="cheats_save_failed">Không thể lưu cheat</string>
-    <string name="cheats_unsaved_changes">Thay đổi chưa lưu</string>
     <string name="common_cancel">Hủy</string>
     <string name="common_close">Đóng</string>
     <string name="common_delete">Xóa</string>
