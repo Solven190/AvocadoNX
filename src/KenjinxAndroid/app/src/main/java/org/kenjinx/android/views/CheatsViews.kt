@@ -29,7 +29,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -39,7 +38,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.documentfile.provider.DocumentFile
@@ -82,18 +80,14 @@ class CheatsViews {
             val query = remember { mutableStateOf("") }
             val cheats = remember { mutableStateOf<List<CheatItem>>(emptyList()) }
             val enabledCheatKeys = remember { mutableStateOf(mutableSetOf<String>()) }
-            val savedKeys = remember { mutableStateOf(setOf<String>()) }
             val loading = remember { mutableStateOf(true) }
             val refreshTick = remember { mutableStateOf(0) }
-            val saving = remember { mutableStateOf(false) }
-
-            val dirty = enabledCheatKeys.value != savedKeys.value
+            val saveInFlight = remember { mutableStateOf(false) }
 
             LaunchedEffect(titleId, refreshTick.value) {
                 if (titleId.isEmpty()) {
                     cheats.value = emptyList()
                     enabledCheatKeys.value = mutableSetOf()
-                    savedKeys.value = emptySet()
                     loading.value = false
                     return@LaunchedEffect
                 }
@@ -104,7 +98,6 @@ class CheatsViews {
                 val enabled = CheatPrefs(activity).getEnabled(titleId)
                 cheats.value = loaded
                 enabledCheatKeys.value = enabled
-                savedKeys.value = enabled.toSet()
                 loading.value = false
             }
 
@@ -118,32 +111,28 @@ class CheatsViews {
 
             val grouped = filtered.groupBy { it.buildId }.toSortedMap()
 
-            // Save selection
-            val saveCheats = {
-                if (titleId.isNotEmpty() && !saving.value) {
-                    saving.value = true
-                    val keys = enabledCheatKeys.value.toSet()
-                    thread {
-                        val ok = applyCheatSelectionOnDisk(activity, titleId, keys)
+            // Persist selection now; a toggle during a save re-saves when it finishes.
+            fun persistCheats(keys: Set<String>) {
+                if (titleId.isEmpty() || saveInFlight.value) return
+                saveInFlight.value = true
+                thread {
+                    val ok = applyCheatSelectionOnDisk(activity, titleId, keys)
+                    if (ok) {
+                        CheatPrefs(activity).setEnabled(titleId, keys)
+                    }
+                    launchOnUiThread {
+                        saveInFlight.value = false
                         if (ok) {
-                            CheatPrefs(activity).setEnabled(titleId, keys)
-                        }
-                        launchOnUiThread {
-                            saving.value = false
-                            if (ok) {
-                                refreshTick.value++
-                                Toast.makeText(
-                                    activity,
-                                    activity.getString(R.string.cheats_save_success),
-                                    Toast.LENGTH_SHORT
-                                ).show()
-                            } else {
-                                Toast.makeText(
-                                    activity,
-                                    activity.getString(R.string.cheats_save_failed),
-                                    Toast.LENGTH_LONG
-                                ).show()
-                            }
+                            val current = enabledCheatKeys.value.toSet()
+                            if (current != keys) persistCheats(current)
+                        } else {
+                            Toast.makeText(
+                                activity,
+                                activity.getString(R.string.cheats_save_failed),
+                                Toast.LENGTH_LONG
+                            ).show()
+                            enabledCheatKeys.value =
+                                CheatPrefs(activity).getEnabled(titleId).toMutableSet()
                         }
                     }
                 }
@@ -213,20 +202,6 @@ class CheatsViews {
                             }
                         },
                         actions = {
-                            if (dirty) {
-                                TextButton(
-                                    onClick = { enabledCheatKeys.value = savedKeys.value.toMutableSet() },
-                                    enabled = !saving.value
-                                ) {
-                                    Text(text = stringResource(R.string.common_cancel))
-                                }
-                                TextButton(
-                                    onClick = { saveCheats() },
-                                    enabled = !saving.value
-                                ) {
-                                    Text(text = stringResource(R.string.common_save))
-                                }
-                            }
                             IconButton(onClick = { searchOpen.value = !searchOpen.value }) {
                                 Icon(
                                     imageVector = Icons.Filled.Search,
@@ -257,18 +232,6 @@ class CheatsViews {
                                 query = query.value,
                                 onQueryChange = { query.value = it },
                                 hint = stringResource(R.string.manage_search_hint)
-                            )
-                        }
-                    }
-
-                    if (dirty) {
-                        item {
-                            Text(
-                                text = stringResource(R.string.cheats_unsaved_changes),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                textAlign = TextAlign.Center,
-                                modifier = Modifier.fillMaxWidth()
                             )
                         }
                     }
@@ -387,10 +350,12 @@ class CheatsViews {
                                                 Switch(
                                                     checked = checked,
                                                     onCheckedChange = { isOn ->
-                                                        enabledCheatKeys.value =
+                                                        val next =
                                                             enabledCheatKeys.value.toMutableSet().apply {
                                                                 if (isOn) add(cheat.key) else remove(cheat.key)
                                                             }
+                                                        enabledCheatKeys.value = next
+                                                        persistCheats(next.toSet())
                                                     }
                                                 )
                                             }
