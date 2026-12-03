@@ -334,12 +334,7 @@
     <string name="saves_import_zip">Import ZIP</string>
     <string name="saves_no_save">No save data found for this game.</string>
     <string name="saves_title">Save Manager</string>
-    <string name="saves_backup_all_title">All saves backup</string>
-    <string name="saves_backup_all_desc">Create one ZIP backup with every save folder, or restore save folders from a previous full backup.</string>
     <string name="saves_backup_all_action">Backup</string>
-    <string name="saves_restore_all_action">Restore all</string>
-    <string name="saves_backup_all_success">Backup created</string>
-    <string name="saves_backup_all_failed">Backup failed</string>
     <string name="saves_empty_title">No save data found</string>
     <string name="saves_empty_body">Launch a game to create save data, or import a save archive.</string>
     <string name="saves_empty_body_game">This game has no save data yet.</string>

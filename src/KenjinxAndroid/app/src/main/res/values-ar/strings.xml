@@ -334,12 +334,7 @@
     <string name="saves_import_zip">استيراد ZIP</string>
     <string name="saves_no_save">لا توجد بيانات حفظ لهذه اللعبة.</string>
     <string name="saves_title">مدير الحفظ</string>
-    <string name="saves_backup_all_title">نسخة احتياطية لكل الحفظ</string>
-    <string name="saves_backup_all_desc">أنشئ نسخة احتياطية ZIP واحدة تشمل كل مجلدات الحفظ، أو استعد مجلدات الحفظ من نسخة احتياطية كاملة سابقة.</string>
     <string name="saves_backup_all_action">نسخ احتياطي</string>
-    <string name="saves_restore_all_action">استعادة الكل</string>
-    <string name="saves_backup_all_success">تم إنشاء النسخة الاحتياطية</string>
-    <string name="saves_backup_all_failed">فشل النسخ الاحتياطي</string>
     <string name="saves_empty_title">لا توجد بيانات حفظ</string>
     <string name="saves_empty_body">شغّل لعبة لإنشاء بيانات حفظ، أو استورد أرشيف حفظ.</string>
     <string name="saves_empty_body_game">لا توجد بيانات حفظ لهذه اللعبة بعد.</string>

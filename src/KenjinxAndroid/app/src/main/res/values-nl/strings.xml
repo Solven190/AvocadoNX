@@ -334,12 +334,7 @@
     <string name="saves_import_zip">ZIP importeren</string>
     <string name="saves_no_save">Geen savegegevens gevonden voor dit spel.</string>
     <string name="saves_title">Savebeheer</string>
-    <string name="saves_backup_all_title">Back-up van alle saves</string>
-    <string name="saves_backup_all_desc">Maak één ZIP-back-up met alle savemappen, of herstel savemappen uit een eerdere volledige back-up.</string>
     <string name="saves_backup_all_action">Back-up</string>
-    <string name="saves_restore_all_action">Alles herstellen</string>
-    <string name="saves_backup_all_success">Back-up gemaakt</string>
-    <string name="saves_backup_all_failed">Back-up mislukt</string>
     <string name="saves_empty_title">Geen savegegevens gevonden</string>
     <string name="saves_empty_body">Start een spel om savegegevens te maken, of importeer een savearchief.</string>
     <string name="saves_empty_body_game">Dit spel heeft nog geen savegegevens.</string>

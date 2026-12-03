@@ -334,12 +334,7 @@
     <string name="saves_import_zip">وارد کردن ZIP</string>
     <string name="saves_no_save">برای این بازی داده ذخیره‌ای پیدا نشد.</string>
     <string name="saves_title">مدیر ذخیره</string>
-    <string name="saves_backup_all_title">پشتیبان همه ذخیره‌ها</string>
-    <string name="saves_backup_all_desc">یک پشتیبان ZIP از همه پوشه‌های ذخیره بسازید، یا پوشه‌های ذخیره را از یک پشتیبان کامل قبلی بازیابی کنید.</string>
     <string name="saves_backup_all_action">پشتیبان</string>
-    <string name="saves_restore_all_action">بازیابی همه</string>
-    <string name="saves_backup_all_success">پشتیبان ساخته شد</string>
-    <string name="saves_backup_all_failed">پشتیبان ناموفق بود</string>
     <string name="saves_empty_title">داده ذخیره‌ای پیدا نشد</string>
     <string name="saves_empty_body">برای ایجاد داده ذخیره، یک بازی را اجرا کنید یا یک بایگانی ذخیره وارد کنید.</string>
     <string name="saves_empty_body_game">این بازی هنوز داده ذخیره‌ای ندارد.</string>

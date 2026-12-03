@@ -334,12 +334,7 @@
     <string name="saves_import_zip">ZIP درآمد کریں</string>
     <string name="saves_no_save">اس گیم کے لیے کوئی سیو ڈیٹا نہیں ملا۔</string>
     <string name="saves_title">سیو مینیجر</string>
-    <string name="saves_backup_all_title">تمام سیوز کا بیک اپ</string>
-    <string name="saves_backup_all_desc">تمام سیو فولڈرز کا ایک ZIP بیک اپ بنائیں، یا پچھلے مکمل بیک اپ سے سیو فولڈرز بحال کریں۔</string>
     <string name="saves_backup_all_action">بیک اپ</string>
-    <string name="saves_restore_all_action">سب بحال کریں</string>
-    <string name="saves_backup_all_success">بیک اپ بن گیا</string>
-    <string name="saves_backup_all_failed">بیک اپ ناکام</string>
     <string name="saves_empty_title">کوئی سیو ڈیٹا نہیں ملا</string>
     <string name="saves_empty_body">سیو ڈیٹا بنانے کے لیے کوئی گیم چلائیں، یا سیو آرکائیو درآمد کریں۔</string>
     <string name="saves_empty_body_game">اس گیم کا ابھی کوئی سیو ڈیٹا نہیں ہے۔</string>

@@ -334,12 +334,7 @@
     <string name="saves_import_zip">ZIP আমদানি করুন</string>
     <string name="saves_no_save">এই গেমের জন্য কোনো সেভ ডেটা পাওয়া যায়নি।</string>
     <string name="saves_title">সেভ ম্যানেজার</string>
-    <string name="saves_backup_all_title">সব সেভের ব্যাকআপ</string>
-    <string name="saves_backup_all_desc">সব সেভ ফোল্ডার নিয়ে একটি ZIP ব্যাকআপ তৈরি করুন, অথবা আগের সম্পূর্ণ ব্যাকআপ থেকে সেভ ফোল্ডার পুনরুদ্ধার করুন।</string>
     <string name="saves_backup_all_action">ব্যাকআপ</string>
-    <string name="saves_restore_all_action">সব পুনরুদ্ধার করুন</string>
-    <string name="saves_backup_all_success">ব্যাকআপ তৈরি হয়েছে</string>
-    <string name="saves_backup_all_failed">ব্যাকআপ ব্যর্থ হয়েছে</string>
     <string name="saves_empty_title">কোনো সেভ ডেটা পাওয়া যায়নি</string>
     <string name="saves_empty_body">সেভ ডেটা তৈরি করতে একটি গেম চালু করুন, অথবা একটি সেভ আর্কাইভ আমদানি করুন।</string>
     <string name="saves_empty_body_game">এই গেমের এখনও কোনো সেভ ডেটা নেই।</string>

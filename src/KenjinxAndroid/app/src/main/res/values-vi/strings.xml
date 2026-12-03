@@ -334,12 +334,7 @@
     <string name="saves_import_zip">Nhập ZIP</string>
     <string name="saves_no_save">Không tìm thấy dữ liệu đã lưu cho trò chơi này.</string>
     <string name="saves_title">Quản lý bản lưu</string>
-    <string name="saves_backup_all_title">Sao lưu tất cả bản lưu</string>
-    <string name="saves_backup_all_desc">Tạo một bản sao lưu ZIP chứa mọi thư mục lưu, hoặc khôi phục thư mục lưu từ bản sao lưu đầy đủ trước đó.</string>
     <string name="saves_backup_all_action">Sao lưu</string>
-    <string name="saves_restore_all_action">Khôi phục tất cả</string>
-    <string name="saves_backup_all_success">Đã tạo bản sao lưu</string>
-    <string name="saves_backup_all_failed">Sao lưu thất bại</string>
     <string name="saves_empty_title">Không tìm thấy dữ liệu đã lưu</string>
     <string name="saves_empty_body">Chạy một trò chơi để tạo dữ liệu đã lưu, hoặc nhập một tệp lưu trữ.</string>
     <string name="saves_empty_body_game">Trò chơi này chưa có dữ liệu đã lưu.</string>

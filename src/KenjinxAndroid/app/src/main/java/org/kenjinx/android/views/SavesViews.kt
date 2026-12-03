@@ -515,7 +515,7 @@ class SavesViews {
                                         enabled = !busy.value && titleId.isNotEmpty(),
                                         modifier = Modifier.weight(1f)
                                     ) {
-                                        Text(text = stringResource(R.string.saves_restore_all_action))
+                                        Text(text = stringResource(R.string.saves_import_zip))
                                     }
                                 }
                                 if (busy.value) {

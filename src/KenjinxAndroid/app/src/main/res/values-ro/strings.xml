@@ -334,12 +334,7 @@
     <string name="saves_import_zip">Importare ZIP</string>
     <string name="saves_no_save">Nu au fost găsite date salvate pentru acest joc.</string>
     <string name="saves_title">Manager salvări</string>
-    <string name="saves_backup_all_title">Copie de rezervă a tuturor salvărilor</string>
-    <string name="saves_backup_all_desc">Creează o copie de rezervă ZIP cu toate dosarele de salvare sau restaurează dosarele de salvare dintr-o copie de rezervă completă anterioară.</string>
     <string name="saves_backup_all_action">Copie de rezervă</string>
-    <string name="saves_restore_all_action">Restaurează tot</string>
-    <string name="saves_backup_all_success">Copie de rezervă creată</string>
-    <string name="saves_backup_all_failed">Copierea de rezervă a eșuat</string>
     <string name="saves_empty_title">Nu au fost găsite date salvate</string>
     <string name="saves_empty_body">Pornește un joc pentru a crea date salvate sau importă o arhivă de salvare.</string>
     <string name="saves_empty_body_game">Acest joc nu are încă date salvate.</string>

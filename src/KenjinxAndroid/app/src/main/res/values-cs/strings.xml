@@ -334,12 +334,7 @@
     <string name="saves_import_zip">Importovat ZIP</string>
     <string name="saves_no_save">Pro tuto hru nebyla nalezena žádná uložená data.</string>
     <string name="saves_title">Správce uložení</string>
-    <string name="saves_backup_all_title">Záloha všech uložených her</string>
-    <string name="saves_backup_all_desc">Vytvořte jednu zálohu ZIP se všemi složkami uložených her, nebo obnovte složky uložených her z předchozí úplné zálohy.</string>
     <string name="saves_backup_all_action">Zálohovat</string>
-    <string name="saves_restore_all_action">Obnovit vše</string>
-    <string name="saves_backup_all_success">Záloha vytvořena</string>
-    <string name="saves_backup_all_failed">Záloha se nezdařila</string>
     <string name="saves_empty_title">Nebyla nalezena žádná uložená data</string>
     <string name="saves_empty_body">Spusťte hru a vytvořte uložená data, nebo importujte archiv uložených her.</string>
     <string name="saves_empty_body_game">Tato hra zatím nemá žádná uložená data.</string>
