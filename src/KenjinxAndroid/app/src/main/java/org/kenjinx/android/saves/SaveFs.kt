@@ -93,6 +93,10 @@ private fun listSaveGroupForTitle(activity: Activity, titleId: String): List<Sav
     }
 }
 
+/** All save folders of a title, for the Saves page. */
+fun listSaveFoldersForTitle(activity: Activity, titleId: String): List<SaveFolderMeta> =
+    listSaveGroupForTitle(activity, titleId)
+
 /** Prefers the folder containing TITLEID.txt; Fallback: The lexicographically smallest folder in the group. */
 private fun pickSaveDirWithMarker(activity: Activity, titleId: String): File? {
     val group = listSaveGroupForTitle(activity, titleId)
@@ -108,6 +112,43 @@ data class ExportResult(val ok: Boolean, val error: String? = null)
 
 private fun sanitizeFileName(s: String): String =
     s.replace(Regex("""[\\/:*?"<>|]"""), "_").trim().ifBlank { "save" }
+
+/** Writes the contents of a "0" folder under a TITLEID folder in the ZIP. Returns cumulative bytes written. */
+private fun writeFolder0ToZip(
+    zos: ZipOutputStream,
+    folder0: File,
+    tidUpper: String,
+    writtenSoFar: Long,
+    total: Long,
+    onProgress: (ExportProgress) -> Unit
+): Long {
+    var written = writtenSoFar
+    val buf = ByteArray(DEFAULT_BUFFER_SIZE)
+
+    fun putFile(f: File, rel: String) {
+        val entryPath = "$tidUpper/$rel"
+        val entry = ZipEntry(entryPath)
+        zos.putNextEntry(entry)
+        FileInputStream(f).use { inp ->
+            var n = inp.read(buf)
+            while (n > 0) {
+                zos.write(buf, 0, n)
+                written += n
+                onProgress(ExportProgress(written, total, entryPath))
+                n = inp.read(buf)
+            }
+        }
+        zos.closeEntry()
+    }
+
+    folder0.walkTopDown().forEach { f ->
+        if (f.isFile) {
+            val rel = f.relativeTo(folder0).invariantSeparatorsPath
+            putFile(f, rel)
+        }
+    }
+    return written
+}
 
 /**
  * Create a ZIP file in the following format: The ZIP file should contain a folder named "TITLEID_UPPER/…" and inside that folder,
@@ -134,36 +175,71 @@ fun exportSaveToZip(
     return try {
         activity.contentResolver.openOutputStream(destUri)?.use { os ->
             ZipOutputStream(os).use { zos ->
-                var written = 0L
-                val buf = ByteArray(DEFAULT_BUFFER_SIZE)
-
-                fun putFile(f: File, rel: String) {
-                    val entryPath = "$tidUpper/$rel"
-                    val entry = ZipEntry(entryPath)
-                    zos.putNextEntry(entry)
-                    FileInputStream(f).use { inp ->
-                        var n = inp.read(buf)
-                        while (n > 0) {
-                            zos.write(buf, 0, n)
-                            written += n
-                            onProgress(ExportProgress(written, total, entryPath))
-                            n = inp.read(buf)
-                        }
-                    }
-                    zos.closeEntry()
-                }
-
-                folder0.walkTopDown().forEach { f ->
-                    if (f.isFile) {
-                        val rel = f.relativeTo(folder0).invariantSeparatorsPath
-                        putFile(f, rel)
-                    }
-                }
+                writeFolder0ToZip(zos, folder0, tidUpper, 0L, total, onProgress)
             }
         } ?: return ExportResult(false, "Failed to open destination")
         ExportResult(true, null)
     } catch (t: Throwable) {
         Log.w("SaveFs", "exportSaveToZip failed: ${t.message}")
+        ExportResult(false, t.message ?: "Export failed")
+    }
+}
+
+/** Canonical group key for a title id (Base/Update tolerant). */
+private fun saveGroupKey(titleId: String): String {
+    val lc = titleId.trim().lowercase(Locale.ROOT)
+    if (!isHex16(lc)) return lc
+    return lc.substring(0, 13) + "000"
+}
+
+/** First line of TITLEID.txt, or null. */
+private fun readMarkerTitleId(dir: File): String? {
+    val marker = File(dir, "TITLEID.txt")
+    if (!marker.exists()) return null
+    val txt = runCatching { marker.readText(Charset.forName("UTF-8")) }.getOrElse { "" }
+    val lines = txt.split('\n', '\r').map { it.trim() }.filter { it.isNotEmpty() }
+    return lines.getOrNull(0)
+}
+
+/** Backs up every title into one ZIP file, one TITLEID folder per title. */
+fun exportAllSavesToZip(
+    activity: Activity,
+    destUri: Uri,
+    onProgress: (ExportProgress) -> Unit
+): ExportResult {
+    val metas = listSaveFolders(activity)
+    if (metas.isEmpty()) return ExportResult(false, "No save data found.")
+
+    val groupKeys = metas.mapNotNull { it.titleId }
+        .map { saveGroupKey(it) }
+        .distinct()
+
+    val groups = groupKeys.mapNotNull { key ->
+        val primary = pickSaveDirWithMarker(activity, key) ?: return@mapNotNull null
+        val folder0 = File(primary, "0")
+        if (!folder0.exists() || !folder0.isDirectory) return@mapNotNull null
+        val tidUpper = readMarkerTitleId(primary)?.uppercase(Locale.ROOT)
+            ?: key.uppercase(Locale.ROOT)
+        tidUpper to folder0
+    }
+    if (groups.isEmpty()) return ExportResult(false, "No save data found.")
+
+    val total = groups.sumOf { (_, folder0) ->
+        folder0.walkTopDown().filter { it.isFile }.sumOf { it.length() }
+    }
+
+    return try {
+        activity.contentResolver.openOutputStream(destUri)?.use { os ->
+            ZipOutputStream(os).use { zos ->
+                var written = 0L
+                for ((tidUpper, folder0) in groups) {
+                    written = writeFolder0ToZip(zos, folder0, tidUpper, written, total, onProgress)
+                }
+            }
+        } ?: return ExportResult(false, "Failed to open destination")
+        ExportResult(true, null)
+    } catch (t: Throwable) {
+        Log.w("SaveFs", "exportAllSavesToZip failed: ${t.message}")
         ExportResult(false, t.message ?: "Export failed")
     }
 }
@@ -181,6 +257,12 @@ fun buildSuggestedExportName(activity: Activity, titleId: String): String {
     }
     val date = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date())
     return sanitizeFileName("${displayName}_save_$date") + ".zip"
+}
+
+/** Suggested name for the all-saves backup: "KenjiNX_saves_YYYY-MM-DD.zip" */
+fun buildSuggestedAllSavesExportName(): String {
+    val date = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date())
+    return "KenjiNX_saves_$date.zip"
 }
 
 /* =========================== Delete ============================== */

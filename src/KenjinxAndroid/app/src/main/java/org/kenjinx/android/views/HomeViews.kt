@@ -172,8 +172,6 @@ import org.kenjinx.android.cheats.importModsZip
 import org.kenjinx.android.input.melo.MeloLayoutEditor
 import org.kenjinx.android.input.melo.MeloLayoutStore
 
-// Saves
-import org.kenjinx.android.saves.*
 import androidx.compose.ui.res.stringResource
 
 class HomeViews {
@@ -460,73 +458,7 @@ class HomeViews {
             val modsImportBusy = remember { mutableStateOf(false) }
             val modsImportStatusText = remember { mutableStateOf("") }
 
-            // Save Manager State
-            val openSavesDialog = remember { mutableStateOf(false) }
-            val saveImportBusy = remember { mutableStateOf(false) }
-            val saveExportBusy = remember { mutableStateOf(false) }
-            val saveDeleteBusy = remember { mutableStateOf(false) }
-            val showDeleteSaveDialog = remember { mutableStateOf(false) }
-            val saveImportProgress = remember { mutableFloatStateOf(0f) }
-            val saveExportProgress = remember { mutableFloatStateOf(0f) }
-            val saveImportStatus = remember { mutableStateOf("") }
-            val saveExportStatus = remember { mutableStateOf("") }
-
             val activity = LocalContext.current as? Activity
-
-            // Import: OpenDocument (ZIP)
-            val importZipLauncher = rememberLauncherForActivityResult(
-                contract = ActivityResultContracts.OpenDocument()
-            ) { uri: Uri? ->
-                val act = activity
-                // Guard on selected game – optional
-                val tIdNow = viewModel.mainViewModel?.selected?.titleId.orEmpty()
-                if (uri != null && act != null && tIdNow.isNotEmpty()) {
-                    saveImportBusy.value = true
-                    saveImportProgress.floatValue = 0f
-                    saveImportStatus.value = act.getString(R.string.common_starting)
-
-                    thread {
-                        val res = importSaveFromZip(act, uri) { prog ->
-                            val frac = if (prog.total > 0) prog.bytes.toFloat() / prog.total else 0f
-                            saveImportProgress.floatValue = frac.coerceIn(0f, 1f)
-                            saveImportStatus.value = act.getString(R.string.importing_entry, prog.currentEntry)
-                        }
-                        saveImportBusy.value = false
-                        launchOnUiThread {
-                            Toast.makeText(act, res.message, Toast.LENGTH_SHORT).show()
-                        }
-                    }
-                }
-            }
-
-            // Export: CreateDocument (ZIP)
-            val exportZipLauncher = rememberLauncherForActivityResult(
-                contract = ActivityResultContracts.CreateDocument("application/zip")
-            ) { uri: Uri? ->
-                val act = activity
-                val tIdNow = viewModel.mainViewModel?.selected?.titleId.orEmpty()
-                if (uri != null && act != null && tIdNow.isNotEmpty()) {
-                    saveExportBusy.value = true
-                    saveExportProgress.floatValue = 0f
-                    saveExportStatus.value = act.getString(R.string.common_starting)
-
-                    thread {
-                        val res = exportSaveToZip(act, tIdNow, uri) { prog ->
-                            val frac = if (prog.total > 0) prog.bytes.toFloat() / prog.total else 0f
-                            saveExportProgress.floatValue = frac.coerceIn(0f, 1f)
-                            saveExportStatus.value = act.getString(R.string.exporting_path, prog.currentPath)
-                        }
-                        saveExportBusy.value = false
-                        launchOnUiThread {
-                            Toast.makeText(
-                                act,
-                                if (res.ok) act.getString(R.string.save_export_success) else (res.error ?: act.getString(R.string.save_export_failed)),
-                                Toast.LENGTH_SHORT
-                            ).show()
-                        }
-                    }
-                }
-            }
 
             // Shortcut Dialog State
             val showShortcutDialog = remember { mutableStateOf(false) }
@@ -1036,7 +968,13 @@ class HomeViews {
                                         icon = SaveIcon,
                                         onClick = {
                                             dismissAppActions()
-                                            openSavesDialog.value = true
+                                            val gm = viewModel.mainViewModel?.selected
+                                            val act = viewModel.activity
+                                            if (gm != null && !gm.titleId.isNullOrEmpty() && act != null) {
+                                                navigateTo("saves")
+                                            } else {
+                                                showError.value = act?.getString(R.string.home_no_title_selected) ?: ""
+                                            }
                                         }
                                     ),
                                     GameMenuAction(
@@ -1355,142 +1293,6 @@ class HomeViews {
                         }
                     }
                 }
-
-                // --- Saves Bottom Sheet ---
-                if (openSavesDialog.value) {
-                    ModalBottomSheet(
-                        onDismissRequest = { openSavesDialog.value = false },
-                        containerColor = Color.Transparent
-                    ) {
-                        val act = activity
-
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .glassPanel(shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp), isPopup = true)
-                        ) {
-                            Column(Modifier.padding(16.dp)) {
-                                Text(stringResource(R.string.saves_title), style = MaterialTheme.typography.titleLarge)
-                                Text(
-                                    text = viewModel.mainViewModel?.selected?.titleName ?: "",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
-                                    modifier = Modifier.padding(bottom = 12.dp)
-                                )
-
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                ) {
-                                    // Import Button
-                                    androidx.compose.material3.Button(
-                                        enabled = !saveImportBusy.value && !saveExportBusy.value && !saveDeleteBusy.value &&
-                                            (viewModel.mainViewModel?.selected?.titleId?.isNotEmpty() == true),
-                                        onClick = {
-                                            saveImportProgress.value = 0f
-                                            saveImportStatus.value = ""
-                                            importZipLauncher.launch(arrayOf("application/zip", "application/octet-stream", "*/*"))
-                                        },
-                                        modifier = Modifier.weight(1f),
-                                    ) { Text(stringResource(R.string.saves_import_zip), maxLines = 1, softWrap = false) }
-
-                                    // Export Button
-                                    androidx.compose.material3.Button(
-                                        enabled = !saveImportBusy.value && !saveExportBusy.value && !saveDeleteBusy.value &&
-                                            (viewModel.mainViewModel?.selected?.titleId?.isNotEmpty() == true),
-                                        onClick = {
-                                            val actLocal = activity
-                                            val tIdNow = viewModel.mainViewModel?.selected?.titleId.orEmpty()
-                                            if (actLocal != null && tIdNow.isNotEmpty()) {
-                                                val fname = suggestedCreateDocNameForExport(actLocal, tIdNow)
-                                                saveExportProgress.value = 0f
-                                                saveExportStatus.value = ""
-                                                exportZipLauncher.launch(fname)
-                                            }
-                                        },
-                                        modifier = Modifier.weight(1f),
-                                    ) { Text(stringResource(R.string.saves_export_zip), maxLines = 1, softWrap = false) }
-
-                                    // Delete Button
-                                    androidx.compose.material3.OutlinedButton(
-                                        enabled = !saveImportBusy.value && !saveExportBusy.value && !saveDeleteBusy.value &&
-                                            (viewModel.mainViewModel?.selected?.titleId?.isNotEmpty() == true),
-                                        onClick = {
-                                            val actLocal = activity
-                                            val tIdNow = viewModel.mainViewModel?.selected?.titleId.orEmpty()
-                                            if (actLocal != null && tIdNow.isNotEmpty()) {
-                                                if (hasSaveForTitle(actLocal, tIdNow)) {
-                                                    showDeleteSaveDialog.value = true
-                                                } else {
-                                                    Toast.makeText(actLocal, actLocal.getString(R.string.saves_no_save), Toast.LENGTH_SHORT).show()
-                                                }
-                                            }
-                                        },
-                                        modifier = Modifier.weight(1f),
-                                        colors = androidx.compose.material3.ButtonDefaults.outlinedButtonColors(
-                                            contentColor = MaterialTheme.colorScheme.error
-                                        ),
-                                    ) { Text(stringResource(R.string.saves_delete), maxLines = 1, softWrap = false) }
-                                }
-
-                                if (saveImportBusy.value) {
-                                    Column(Modifier.padding(top = 12.dp)) {
-                                        androidx.compose.material3.LinearProgressIndicator(progress = { saveImportProgress.value })
-                                        Text(saveImportStatus.value, modifier = Modifier.padding(top = 6.dp))
-                                    }
-                                }
-                                if (saveExportBusy.value) {
-                                    Column(Modifier.padding(top = 12.dp)) {
-                                        androidx.compose.material3.LinearProgressIndicator(progress = { saveExportProgress.value })
-                                        Text(saveExportStatus.value, modifier = Modifier.padding(top = 6.dp))
-                                    }
-                                }
-
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(top = 12.dp),
-                                    horizontalArrangement = Arrangement.End
-                                ) {
-                                    TextButton(
-                                        onClick = { openSavesDialog.value = false }
-                                    ) { Text(stringResource(R.string.common_close)) }
-                                }
-                            }
-                        }
-                    }
-                }
-
-                // --- Delete Save Confirmation
-                SimpleAlertDialog.Confirmation(
-                    showDialog = showDeleteSaveDialog,
-                    title = stringResource(R.string.saves_delete_title),
-                    message = stringResource(
-                        R.string.saves_delete_message,
-                        viewModel.mainViewModel?.selected?.titleName ?: ""
-                    ),
-                    confirmText = stringResource(R.string.saves_delete),
-                    dismissText = stringResource(R.string.common_cancel),
-                    onConfirm = {
-                        val actNow = activity
-                        val tIdNow = viewModel.mainViewModel?.selected?.titleId.orEmpty()
-                        if (actNow != null && tIdNow.isNotEmpty()) {
-                            saveDeleteBusy.value = true
-                            thread {
-                                val res = deleteSaveForTitle(actNow, tIdNow)
-                                saveDeleteBusy.value = false
-                                launchOnUiThread {
-                                    Toast.makeText(
-                                        actNow,
-                                        if (res.ok) actNow.getString(R.string.saves_deleted)
-                                        else (res.error ?: actNow.getString(R.string.saves_delete_failed)),
-                                        Toast.LENGTH_SHORT
-                                    ).show()
-                                }
-                            }
-                        }
-                    }
-                )
 
                 // --- Shortcut Dialog
                 if (showShortcutDialog.value) {
