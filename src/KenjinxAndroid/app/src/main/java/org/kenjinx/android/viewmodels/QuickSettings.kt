@@ -177,7 +177,7 @@ class QuickSettings(val activity: Activity) {
         ignoreMissingServices = sharedPref.getBoolean("ignoreMissingServices", false)
         enableShaderCache = sharedPref.getBoolean("enableShaderCache", true)
         enableTextureRecompression = sharedPref.getBoolean("enableTextureRecompression", false)
-        enableMacroHLE = sharedPref.getBoolean("enableMacroHLE", false)
+        enableMacroHLE = sharedPref.getBoolean("enableMacroHLE", true)
         // Aspect ratio: new "aspectRatio" int key; fall back to the old
         // "stretchToFullscreen" boolean once (true -> Stretch, false -> 16:9).
         aspectRatio = if (sharedPref.contains("aspectRatio")) {

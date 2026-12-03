@@ -89,7 +89,7 @@ class SettingsViewModel(val activity: MainActivity) {
         ignoreMissingServices.value = sharedPref.getBoolean("ignoreMissingServices", false)
         enableShaderCache.value = sharedPref.getBoolean("enableShaderCache", true)
         enableTextureRecompression.value = sharedPref.getBoolean("enableTextureRecompression", false)
-        enableMacroHLE.value = sharedPref.getBoolean("enableMacroHLE", false)
+        enableMacroHLE.value = sharedPref.getBoolean("enableMacroHLE", true)
         // Aspect ratio: new "aspectRatio" int key; fall back to the old
         // "stretchToFullscreen" boolean once (true -> Stretch, false -> 16:9).
         aspectRatio.value = if (sharedPref.contains("aspectRatio")) {

@@ -181,7 +181,7 @@ class SettingViews {
             val ignoreMissingServices = remember { mutableStateOf(false) }
             val enableShaderCache = remember { mutableStateOf(false) }
             val enableTextureRecompression = remember { mutableStateOf(false) }
-            val enableMacroHLE = remember { mutableStateOf(false) }
+            val enableMacroHLE = remember { mutableStateOf(true) }
             val aspectRatio = remember { mutableStateOf(QuickSettings.AspectRatio.Ratio16x9) }
             val resScale = remember { mutableFloatStateOf(1f) }
             val maxAnisotropy = remember { mutableFloatStateOf(0f) }

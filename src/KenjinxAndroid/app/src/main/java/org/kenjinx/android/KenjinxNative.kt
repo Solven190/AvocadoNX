@@ -34,7 +34,7 @@ interface KenjinxNativeJna : Library {
         maxAnisotropy: Float = 0f,
         fastGpuTime: Boolean = true,
         fast2DCopy: Boolean = true,
-        enableMacroJit: Boolean = false,
+        enableMacroJit: Boolean = true,
         enableMacroHLE: Boolean = true,
         enableShaderCache: Boolean = true,
         enableTextureRecompression: Boolean = false,
