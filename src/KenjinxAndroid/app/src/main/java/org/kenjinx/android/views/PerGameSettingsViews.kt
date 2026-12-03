@@ -219,7 +219,13 @@ fun PerGameSettingsDialog(
                             },
                             colors = FilterChipDefaults.filterChipColors(
                                 containerColor = glass.fillTop,
-                                selectedContainerColor = glass.raisedTop
+                                selectedContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.28f)
+                            ),
+                            border = FilterChipDefaults.filterChipBorder(
+                                enabled = true,
+                                selected = selectedCategoryIndex == index,
+                                selectedBorderColor = MaterialTheme.colorScheme.primary,
+                                selectedBorderWidth = 1.5.dp
                             )
                         )
                     }

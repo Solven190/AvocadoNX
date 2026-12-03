@@ -81,6 +81,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -499,7 +500,11 @@ class SettingViews {
                                 IconButton(onClick = { isSearchActive = false; searchQuery = "" }) {
                                     Icon(Icons.Default.Close, contentDescription = stringResource(R.string.action_close_search))
                                 }
-                            }
+                            },
+                            colors = TopAppBarDefaults.topAppBarColors(
+                                containerColor = Color.Transparent,
+                                scrolledContainerColor = Color.Transparent
+                            )
                         )
                     } else {
                         TopAppBar(title = {
@@ -514,7 +519,11 @@ class SettingViews {
                                 IconButton(onClick = { isSearchActive = true }) {
                                     Icon(Icons.Default.Search, contentDescription = stringResource(R.string.home_search_desc))
                                 }
-                            })
+                            },
+                            colors = TopAppBarDefaults.topAppBarColors(
+                                containerColor = Color.Transparent,
+                                scrolledContainerColor = Color.Transparent
+                            ))
                     }
                 }) { contentPadding ->
                 Column(
@@ -544,7 +553,13 @@ class SettingViews {
                                     },
                                     colors = FilterChipDefaults.filterChipColors(
                                         containerColor = glass.fillTop,
-                                        selectedContainerColor = glass.raisedTop
+                                        selectedContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.28f)
+                                    ),
+                                    border = FilterChipDefaults.filterChipBorder(
+                                        enabled = true,
+                                        selected = selectedCategoryIndex == index,
+                                        selectedBorderColor = MaterialTheme.colorScheme.primary,
+                                        selectedBorderWidth = 1.5.dp
                                     )
                                 )
                             }

@@ -8,6 +8,7 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.dynamicDarkColorScheme
@@ -161,7 +162,10 @@ fun KenjinxAndroidTheme(
         }
     }
 
-    CompositionLocalProvider(LocalGlassColors provides glassColors) {
+    CompositionLocalProvider(
+        LocalGlassColors provides glassColors,
+        LocalContentColor provides colorScheme.onSurface
+    ) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
