@@ -2162,7 +2162,7 @@ class SettingViews {
                     getDisplayText = { region ->
                         when (region) {
                             RegionCode.Japan -> stringResource(R.string.region_japan)
-                            RegionCode.USA -> "USA"
+                            RegionCode.USA -> stringResource(R.string.region_usa)
                             RegionCode.Europe -> stringResource(R.string.region_europe)
                             RegionCode.Australia -> stringResource(R.string.region_australia)
                             RegionCode.China -> stringResource(R.string.region_china)
