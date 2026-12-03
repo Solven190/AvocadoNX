@@ -82,14 +82,12 @@ class VulkanDriverViewModel(val activity: MainActivity) {
         selectedDriverFile.writeText(selected)
     }
 
-    fun removeSelected() {
-        if (selected.isNotEmpty()) {
-            val sel = File(selected)
-            if (sel.exists()) {
-                sel.parentFile?.deleteRecursively()
-            }
+    // Remove one driver folder; clears the selection if it was selected.
+    fun remove(driver: DriverMetadata) {
+        val folder = File(driver.driverPath).parentFile
+        folder?.deleteRecursively()
+        if (selected == driver.driverPath) {
             selected = ""
-
             saveSelected()
         }
     }

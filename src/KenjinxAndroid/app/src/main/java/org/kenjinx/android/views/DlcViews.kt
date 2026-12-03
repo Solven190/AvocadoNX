@@ -1,102 +1,253 @@
 package org.kenjinx.android.views
 
+import org.kenjinx.android.R
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.outlined.VideogameAsset
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import org.kenjinx.android.R
+import androidx.navigation.NavHostController
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import org.kenjinx.android.ui.theme.glassPanel
 import org.kenjinx.android.viewmodels.DlcItem
 import org.kenjinx.android.viewmodels.DlcViewModel
+import org.kenjinx.android.viewmodels.MainViewModel
+import org.kenjinx.android.widgets.SimpleAlertDialog
 
 class DlcViews {
     companion object {
-        @Composable
-        fun Main(titleId: String, name: String, openDialog: MutableState<Boolean>, canClose: MutableState<Boolean>) {
-            val viewModel = DlcViewModel(titleId)
-            val dlcItems = remember { SnapshotStateList<DlcItem>() }
-            viewModel.setDlcItems(dlcItems, canClose)
 
-            Column(
-                modifier = Modifier.padding(20.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                // Title
-                Text(
-                    text = stringResource(R.string.dlc_for_title, name),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth()
-                )
-                // List
-                ManageListPanel(
-                    isEmpty = dlcItems.isEmpty(),
-                    emptyIcon = Icons.Outlined.VideogameAsset,
-                    emptyTitle = stringResource(R.string.dlc_empty),
-                    emptyHint = stringResource(R.string.dlc_empty_hint),
-                ) {
-                    items(dlcItems, key = { it.containerPath }) { dlcItem ->
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable { dlcItem.isEnabled.value = !dlcItem.isEnabled.value }
-                                .padding(vertical = 4.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Checkbox(
-                                checked = dlcItem.isEnabled.value,
-                                onCheckedChange = { dlcItem.isEnabled.value = it }
-                            )
-                            Text(
-                                text = dlcItem.name,
-                                style = MaterialTheme.typography.bodyLarge,
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .padding(start = 8.dp)
-                            )
-                            IconButton(
-                                onClick = { viewModel.remove(dlcItem) }
-                            ) {
-                                Icon(
-                                    Icons.Filled.Delete,
-                                    contentDescription = stringResource(R.string.action_remove),
-                                    tint = MaterialTheme.colorScheme.error
+        // DLC page
+        @OptIn(ExperimentalMaterial3Api::class)
+        @Composable
+        fun Main(navController: NavHostController, mainViewModel: MainViewModel) {
+            val selected = mainViewModel.selected
+            val titleId = selected?.titleId ?: ""
+            val gameName = selected?.titleName ?: ""
+            val viewModel = remember(titleId) { DlcViewModel(titleId) }
+            val isNavigating = remember { mutableStateOf(false) }
+            val searchOpen = remember { mutableStateOf(false) }
+            val query = remember { mutableStateOf("") }
+            val showDeleteDialog = remember { mutableStateOf(false) }
+            val pendingDeleteItem = remember { mutableStateOf<DlcItem?>(null) }
+
+            val dlcItems = remember { SnapshotStateList<DlcItem>() }
+            viewModel.setDlcItems(dlcItems)
+            val filtered = if (query.value.isBlank()) {
+                dlcItems
+            } else {
+                dlcItems.filter { item ->
+                    item.name.contains(query.value, ignoreCase = true)
+                }
+            }
+
+            // Toggle now (saves immediately); revert on failure.
+            fun toggleNow(item: DlcItem) {
+                item.isEnabled.value = !item.isEnabled.value
+                val ok = runCatching { viewModel.saveChanges() }.isSuccess
+                if (!ok) {
+                    item.isEnabled.value = !item.isEnabled.value
+                }
+            }
+
+            // Delete confirmation
+            SimpleAlertDialog.Confirmation(
+                showDialog = showDeleteDialog,
+                title = stringResource(R.string.common_delete),
+                message = stringResource(
+                    R.string.mods_delete_message,
+                    pendingDeleteItem.value?.name ?: ""
+                ),
+                confirmText = stringResource(R.string.common_delete),
+                dismissText = stringResource(R.string.common_cancel),
+                onConfirm = {
+                    val item = pendingDeleteItem.value
+                    if (item != null) {
+                        runCatching { viewModel.remove(item) }
+                    }
+                }
+            )
+
+            Scaffold(
+                modifier = Modifier.fillMaxSize(),
+                topBar = {
+                    TopAppBar(
+                        title = {
+                            Column {
+                                Text(
+                                    text = stringResource(R.string.menu_manage_dlc),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
+                                if (gameName.isNotEmpty()) {
+                                    Text(
+                                        text = gameName,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                            }
+                        },
+                        navigationIcon = {
+                            IconButton(onClick = {
+                                if (!isNavigating.value) {
+                                    isNavigating.value = true
+                                    navController.popBackStack()
+                                    CoroutineScope(Dispatchers.Main).launch {
+                                        delay(500)
+                                        isNavigating.value = false
+                                    }
+                                }
+                            }) {
+                                Icon(
+                                    Icons.AutoMirrored.Filled.ArrowBack,
+                                    contentDescription = stringResource(R.string.action_back)
+                                )
+                            }
+                        },
+                        actions = {
+                            IconButton(onClick = { searchOpen.value = !searchOpen.value }) {
+                                Icon(
+                                    imageVector = Icons.Filled.Search,
+                                    contentDescription = stringResource(R.string.manage_search_hint)
+                                )
+                            }
+                        }
+                    )
+                },
+                floatingActionButton = {
+                    FloatingActionButton(
+                        onClick = { if (titleId.isNotEmpty()) viewModel.add() }
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.Add,
+                            contentDescription = stringResource(R.string.action_add)
+                        )
+                    }
+                }
+            ) { contentPadding ->
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(contentPadding)
+                        .padding(horizontal = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    contentPadding = PaddingValues(top = 12.dp, bottom = 88.dp)
+                ) {
+                    if (searchOpen.value) {
+                        item {
+                            SavesViews.ManageSearchField(
+                                query = query.value,
+                                onQueryChange = { query.value = it },
+                                hint = stringResource(R.string.manage_search_hint)
+                            )
+                        }
+                    }
+
+                    if (filtered.isEmpty()) {
+                        item {
+                            SavesViews.ManageEmptyStateCard(
+                                title = stringResource(R.string.dlc_empty),
+                                body = stringResource(R.string.dlc_empty_hint),
+                                actionLabel = stringResource(R.string.action_add),
+                                onAction = { if (titleId.isNotEmpty()) viewModel.add() }
+                            )
+                        }
+                    } else {
+                        items(filtered, key = { it.fullPath }) { dlcItem ->
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .glassPanel(RoundedCornerShape(20.dp))
+                                    .clickable { toggleNow(dlcItem) }
+                            ) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(16.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Checkbox(
+                                        checked = dlcItem.isEnabled.value,
+                                        onCheckedChange = { toggleNow(dlcItem) }
+                                    )
+                                    Column(
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .padding(start = 8.dp),
+                                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                                    ) {
+                                        Text(
+                                            text = dlcItem.name,
+                                            style = MaterialTheme.typography.titleMedium,
+                                            fontWeight = FontWeight.Bold,
+                                            maxLines = 2,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                        if (dlcItem.titleId.isNotEmpty()) {
+                                            Text(
+                                                text = dlcItem.titleId,
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis
+                                            )
+                                        }
+                                    }
+                                    IconButton(
+                                        onClick = {
+                                            pendingDeleteItem.value = dlcItem
+                                            showDeleteDialog.value = true
+                                        }
+                                    ) {
+                                        Icon(
+                                            Icons.Filled.Delete,
+                                            contentDescription = stringResource(R.string.action_remove),
+                                            tint = MaterialTheme.colorScheme.error
+                                        )
+                                    }
+                                }
                             }
                         }
                     }
                 }
-                // Actions
-                ManageDialogActions(
-                    onAdd = { viewModel.add() },
-                    addLabel = stringResource(R.string.action_add),
-                    onSave = {
-                        canClose.value = true
-                        viewModel.save(openDialog)
-                    },
-                    saveLabel = stringResource(R.string.common_save),
-                )
             }
         }
     }

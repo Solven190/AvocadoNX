@@ -398,9 +398,6 @@ class HomeViews {
             viewModel.ensureReloadIfNecessary()
             val showAppActions = remember { mutableStateOf(false) }
             val showLoading = remember { mutableStateOf(false) }
-            val openTitleUpdateDialog = remember { mutableStateOf(false) }
-            val canClose = remember { mutableStateOf(true) }
-            val openDlcDialog = remember { mutableStateOf(false) }
             val showError = remember { mutableStateOf("") }
             val snackbarHostState = remember { SnackbarHostState() }
             LaunchedEffect(showError.value) {
@@ -675,24 +672,6 @@ class HomeViews {
                     }
 
                     SimpleAlertDialog.Loading(showDialog = showLoading)
-                    SimpleAlertDialog.Custom(
-                        showDialog = openTitleUpdateDialog,
-                        onDismissRequest = { openTitleUpdateDialog.value = false },
-                        properties = DialogProperties(usePlatformDefaultWidth = false)
-                    ) {
-                        val titleId = viewModel.mainViewModel?.selected?.titleId ?: ""
-                        val name = viewModel.mainViewModel?.selected?.titleName ?: ""
-                        TitleUpdateViews.Main(titleId, name, openTitleUpdateDialog, canClose)
-                    }
-                    SimpleAlertDialog.Custom(
-                        showDialog = openDlcDialog,
-                        onDismissRequest = { openDlcDialog.value = false },
-                        properties = DialogProperties(usePlatformDefaultWidth = false)
-                    ) {
-                        val titleId = viewModel.mainViewModel?.selected?.titleId ?: ""
-                        val name = viewModel.mainViewModel?.selected?.titleName ?: ""
-                        DlcViews.Main(titleId, name, openDlcDialog, canClose)
-                    }
 
                     // Amiibo slot chooser dialog (outside of game)
                     if (showAmiiboSlotDialog.value) {
@@ -822,7 +801,13 @@ class HomeViews {
                                         icon = Icons.Filled.Refresh,
                                         onClick = {
                                             dismissAppActions()
-                                            openTitleUpdateDialog.value = true
+                                            val gm = viewModel.mainViewModel?.selected
+                                            val act = viewModel.activity
+                                            if (gm != null && !gm.titleId.isNullOrEmpty() && act != null) {
+                                                navigateTo("updates")
+                                            } else {
+                                                showError.value = act?.getString(R.string.home_no_title_selected) ?: ""
+                                            }
                                         }
                                     ),
                                     GameMenuAction(
@@ -830,7 +815,13 @@ class HomeViews {
                                         icon = DlcIcon,
                                         onClick = {
                                             dismissAppActions()
-                                            openDlcDialog.value = true
+                                            val gm = viewModel.mainViewModel?.selected
+                                            val act = viewModel.activity
+                                            if (gm != null && !gm.titleId.isNullOrEmpty() && act != null) {
+                                                navigateTo("dlc")
+                                            } else {
+                                                showError.value = act?.getString(R.string.home_no_title_selected) ?: ""
+                                            }
                                         }
                                     ),
                                     // Manage Cheats

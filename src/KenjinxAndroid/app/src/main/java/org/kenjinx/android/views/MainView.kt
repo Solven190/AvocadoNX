@@ -24,6 +24,9 @@ class MainView {
                 composable("saves") { SavesViews.Main(navController, mainViewModel) }
                 composable("mods") { ModsViews.Main(navController, mainViewModel) }
                 composable("cheats") { CheatsViews.Main(navController, mainViewModel) }
+                composable("updates") { TitleUpdateViews.Main(navController, mainViewModel) }
+                composable("dlc") { DlcViews.Main(navController, mainViewModel) }
+                composable("driver") { VulkanDriverViews.Main(navController, mainViewModel) }
                 composable("user") { UserViews.Main(mainViewModel) }
                 composable("game") { GameViews.Main() }
                 composable("settings") { SettingViews.Main(SettingsViewModel(mainViewModel.activity), mainViewModel) }

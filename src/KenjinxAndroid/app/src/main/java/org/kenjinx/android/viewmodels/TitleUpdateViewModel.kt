@@ -3,7 +3,6 @@ package org.kenjinx.android.viewmodels
 import android.content.Intent
 import android.net.Uri
 import android.os.Environment
-import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.text.toLowerCase
@@ -15,7 +14,6 @@ import org.kenjinx.android.MainActivity
 import java.io.File
 
 class TitleUpdateViewModel(val titleId: String) {
-    private var canClose: MutableState<Boolean>? = null
     private var basePath: String = MainActivity.AppPath + "/games/" + titleId.toLowerCase(Locale.current)
     private var updateJsonName = "updates.json"
     private var storageHelper: SimpleStorageHelper
@@ -35,6 +33,11 @@ class TitleUpdateViewModel(val titleId: String) {
         if (updatesData != null && updatesData.paths.isNotEmpty() && index - 1 < updatesData.paths.size) {
             val str = updatesData.paths.removeAt(index - 1)
 
+            // Clear the selection if the removed update was selected.
+            if (updatesData.selected == str) {
+                updatesData.selected = ""
+            }
+
             currentPaths = ArrayList(updatesData.paths)
 
             pathsState?.clear()
@@ -51,11 +54,6 @@ class TitleUpdateViewModel(val titleId: String) {
             }
 
             saveChanges()
-
-            canClose?.let {
-                it.value = false
-                it.value = true
-            }
         }
     }
 
@@ -138,7 +136,8 @@ class TitleUpdateViewModel(val titleId: String) {
         storageHelper.openFilePicker(UpdateRequestCode)
     }
 
-    fun save(index: Int,openDialog: MutableState<Boolean>) {
+    // Select now (saves immediately).
+    fun select(index: Int) {
         data?.apply {
             this.selected = ""
             if (paths.isNotEmpty() && index > 0) {
@@ -147,13 +146,11 @@ class TitleUpdateViewModel(val titleId: String) {
             }
 
             saveChanges()
-            openDialog.value = false
         }
     }
 
-    fun setPaths(paths: SnapshotStateList<String>, canClose: MutableState<Boolean>) {
+    fun setPaths(paths: SnapshotStateList<String>) {
         pathsState = paths
-        this.canClose = canClose
         refreshPaths()
     }
 
@@ -170,9 +167,6 @@ class TitleUpdateViewModel(val titleId: String) {
             pathsState?.clear()
             pathsState?.addAll(existingPaths)
             paths = existingPaths
-            canClose?.apply {
-                value = true
-            }
         }
     }
 

@@ -17,7 +17,6 @@ import org.kenjinx.android.KenjinxNative
 import java.io.File
 
 class DlcViewModel(val titleId: String) {
-    private var canClose: MutableState<Boolean>? = null
     private var storageHelper: SimpleStorageHelper
     private var dlcItemsState: SnapshotStateList<DlcItem>? = null
 
@@ -30,11 +29,6 @@ class DlcViewModel(val titleId: String) {
             this.removeAll { it.path == item.containerPath }
             refreshDlcItems()
             saveChanges()
-
-            canClose?.let {
-                it.value = false
-                it.value = true
-            }
         }
     }
 
@@ -142,14 +136,8 @@ class DlcViewModel(val titleId: String) {
         storageHelper.openFilePicker(UpdateRequestCode)
     }
 
-    fun save(openDialog: MutableState<Boolean>) {
-        saveChanges()
-        openDialog.value = false
-    }
-
-    fun setDlcItems(items: SnapshotStateList<DlcItem>, canClose: MutableState<Boolean>) {
+    fun setDlcItems(items: SnapshotStateList<DlcItem>) {
         dlcItemsState = items
-        this.canClose = canClose
         refreshDlcItems()
     }
 
@@ -183,9 +171,6 @@ class DlcViewModel(val titleId: String) {
 
         dlcItemsState?.clear()
         dlcItemsState?.addAll(items)
-        canClose?.apply {
-            value = true
-        }
     }
 
     fun saveChanges() {

@@ -1369,25 +1369,28 @@ class SettingViews {
             }
 
             SettingsCard(title = stringResource(R.string.label_gpu_driver), searchQuery = searchQuery) {
-                val isDriverSelectorOpen = remember { mutableStateOf(false) }
                 SettingActionItem(
                     title = stringResource(R.string.action_install_custom_driver),
                     description = stringResource(R.string.desc_install_driver),
                     searchQuery = searchQuery
                 ) {
                     FilledTonalIconButton(
-                        onClick = { isDriverSelectorOpen.value = true }
+                        onClick = {
+                            if (!isNavigating.value) {
+                                isNavigating.value = true
+                                mainViewModel.navController?.navigate("driver") {
+                                    launchSingleTop = true
+                                    restoreState = true
+                                }
+                                CoroutineScope(Dispatchers.Main).launch {
+                                    delay(500)
+                                    isNavigating.value = false
+                                }
+                            }
+                        }
                     ) {
                         Icon(Icons.Default.ArrowDownward, contentDescription = stringResource(R.string.action_install))
                     }
-                }
-
-                SimpleAlertDialog.Custom(
-                    showDialog = isDriverSelectorOpen,
-                    onDismissRequest = { isDriverSelectorOpen.value = false },
-                    properties = DialogProperties(usePlatformDefaultWidth = false),
-                ) {
-                    VulkanDriverViews.Main(settingsViewModel.activity, isDriverSelectorOpen)
                 }
             }
 
