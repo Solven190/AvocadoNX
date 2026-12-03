@@ -93,9 +93,16 @@ private fun listSaveGroupForTitle(activity: Activity, titleId: String): List<Sav
     }
 }
 
-/** All save folders of a title, for the Saves page. */
+/** All save folders of a title, for the Saves page. Folders with no save files are hidden. */
 fun listSaveFoldersForTitle(activity: Activity, titleId: String): List<SaveFolderMeta> =
-    listSaveGroupForTitle(activity, titleId)
+    listSaveGroupForTitle(activity, titleId).filter { hasSaveFiles(it.dir) }
+
+// True when a save folder holds actual save data (a "0" folder with files).
+private fun hasSaveFiles(dir: File): Boolean {
+    val folder0 = File(dir, "0")
+    if (!folder0.isDirectory) return false
+    return folder0.walkTopDown().any { it.isFile }
+}
 
 /** Prefers the folder containing TITLEID.txt; Fallback: The lexicographically smallest folder in the group. */
 private fun pickSaveDirWithMarker(activity: Activity, titleId: String): File? {
@@ -204,13 +211,12 @@ fun buildSuggestedExportName(activity: Activity, titleId: String): String {
 
 data class DeleteResult(val ok: Boolean, val deleted: Int = 0, val error: String? = null)
 
-// True when this title has any save folder on disk.
+// True when this title has any save data on disk.
 fun hasSaveForTitle(activity: Activity, titleId: String): Boolean =
-    listSaveGroupForTitle(activity, titleId).isNotEmpty()
+    listSaveFoldersForTitle(activity, titleId).isNotEmpty()
 
-// Deletes every save folder of a title (base + update variants). A folder
-// is only removed when it sits inside the saves root, so a wrong title id
-// can never wipe anything else.
+// Clears the save data of a title (base + update variants) but keeps each
+// folder and its TITLEID.txt marker, so a later import can find the folder.
 fun deleteSaveForTitle(activity: Activity, titleId: String): DeleteResult {
     val root = savesRootExternal(activity)
     val group = listSaveGroupForTitle(activity, titleId)
@@ -219,7 +225,19 @@ fun deleteSaveForTitle(activity: Activity, titleId: String): DeleteResult {
     return try {
         for (meta in group) {
             if (!ensureInside(root, meta.dir)) continue
-            if (meta.dir.deleteRecursively()) deleted++
+            val zero = File(meta.dir, "0")
+            val one = File(meta.dir, "1")
+            if (zero.isDirectory || one.isDirectory) {
+                clearDirectory(zero)
+                clearDirectory(one)
+            } else {
+                // No 0/1 folders: clear everything except the marker.
+                meta.dir.listFiles()?.forEach { f ->
+                    if (f.name == "TITLEID.txt") return@forEach
+                    if (f.isDirectory) f.deleteRecursively() else runCatching { f.delete() }
+                }
+            }
+            deleted++
         }
         if (deleted == 0) DeleteResult(false, 0, "Could not delete the save data.")
         else DeleteResult(true, deleted)
