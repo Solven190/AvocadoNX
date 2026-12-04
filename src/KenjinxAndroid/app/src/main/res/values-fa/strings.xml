@@ -301,10 +301,13 @@
     <string name="notification_channel_emulation_description">شبیه‌سازی را فعال نگه می‌دارد.</string>
     <string name="notification_emulation_running">شبیه‌سازی در حال اجرا است…</string>
     <string name="open_app_folder">باز کردن پوشه برنامه</string>
+    <string name="open_app_folder_failed">باز کردن پوشه برنامه ممکن نشد.</string>
     <string name="orientation_sensor">حسگر</string>
     <string name="orientation_sensor_landscape">حسگر افقی</string>
     <string name="orientation_sensor_portrait">حسگر عمودی</string>
     <string name="per_game_reset">بازنشانی به سراسری</string>
+    <string name="per_game_reset_message">همه تنظیمات این بازی پاک می‌شوند و به‌جای آن‌ها از تنظیم سراسری استفاده می‌شود.</string>
+    <string name="per_game_save_failed">ذخیره تنظیمات هر بازی ممکن نشد</string>
     <string name="per_game_settings_desc">تنظیمات فقط برای این بازی. تنظیمات تغییرنیافته از تنظیم سراسری پیروی می‌کنند.</string>
     <string name="performance_mode">حالت عملکرد</string>
     <string name="region">منطقه</string>
@@ -370,6 +373,7 @@
     <string name="settings_tab_input">ورودی</string>
     <string name="settings_tab_interface">رابط کاربری</string>
     <string name="settings_tab_logging">گزارش‌ها</string>
+    <string name="settings_tab_cpu">CPU</string>
     <string name="settings_tab_system">سیستم</string>
     <string name="settings_tab_system_files">فایل‌های سیستم</string>
     <string name="settings_title">تنظیمات</string>

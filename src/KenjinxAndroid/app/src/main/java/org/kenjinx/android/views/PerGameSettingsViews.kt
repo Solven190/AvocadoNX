@@ -1,6 +1,7 @@
 package org.kenjinx.android.views
 
 import android.app.Activity
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -52,6 +53,7 @@ import org.kenjinx.android.viewmodels.PerGameSettings
 import org.kenjinx.android.viewmodels.PerGameSettingsStore
 import org.kenjinx.android.viewmodels.QuickSettings
 import org.kenjinx.android.viewmodels.VSyncMode
+import org.kenjinx.android.widgets.SimpleAlertDialog
 
 // Per-game settings screen, laid out like the general settings screen:
 // the important tabs across the top (System, Graphics, CPU), the same
@@ -95,17 +97,47 @@ fun PerGameSettingsDialog(
     var memoryManagerMode by remember { mutableStateOf(initial.memoryManagerMode) }
 
     var selectedCategoryIndex by remember { mutableIntStateOf(0) }
+    val showResetDialog = remember { mutableStateOf(false) }
 
     // The important tabs of the general settings screen, in the same
     // order. Input, Interface and Logging stay global.
     val categories = listOf(
         Triple(stringResource(R.string.settings_tab_system), Icons.Outlined.Settings, 0),
         Triple(stringResource(R.string.section_graphics), Icons.Outlined.ColorLens, 1),
-        Triple("CPU", Icons.Outlined.Speed, 2),
+        Triple(stringResource(R.string.settings_tab_cpu), Icons.Outlined.Speed, 2),
     )
 
     val glass = LocalGlassColors.current
     val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+
+    SimpleAlertDialog.Confirmation(
+        showDialog = showResetDialog,
+        title = stringResource(R.string.per_game_reset),
+        message = stringResource(R.string.per_game_reset_message),
+        confirmText = stringResource(R.string.action_reset),
+        dismissText = stringResource(R.string.common_cancel),
+        onConfirm = {
+            systemLanguage = null
+            regionCode = null
+            vSyncMode = null
+            memoryConfiguration = null
+            enableFsIntegrityChecks = null
+            ignoreMissingServices = null
+            enablePerformanceMode = null
+            resScale = null
+            maxAnisotropy = null
+            disableThreadedRendering = null
+            aspectRatio = null
+            enableShaderCache = null
+            enableTextureRecompression = null
+            enableMacroHLE = null
+            useNce = null
+            enablePptc = null
+            enableLowPowerPptc = null
+            enableJitCacheEviction = null
+            memoryManagerMode = null
+        }
+    )
 
     Dialog(
         onDismissRequest = onDismiss,
@@ -124,32 +156,12 @@ fun PerGameSettingsDialog(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     // Reset clears every override in this dialog; Save applies it.
-                    TextButton(onClick = {
-                        systemLanguage = null
-                        regionCode = null
-                        vSyncMode = null
-                        memoryConfiguration = null
-                        enableFsIntegrityChecks = null
-                        ignoreMissingServices = null
-                        enablePerformanceMode = null
-                        resScale = null
-                        maxAnisotropy = null
-                        disableThreadedRendering = null
-                        aspectRatio = null
-                        enableShaderCache = null
-                        enableTextureRecompression = null
-                        enableMacroHLE = null
-                        useNce = null
-                        enablePptc = null
-                        enableLowPowerPptc = null
-                        enableJitCacheEviction = null
-                        memoryManagerMode = null
-                    }) { Text(stringResource(R.string.per_game_reset)) }
+                    TextButton(onClick = { showResetDialog.value = true }) { Text(stringResource(R.string.per_game_reset)) }
 
                     Row {
                         TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) }
                         TextButton(onClick = {
-                            PerGameSettingsStore.save(
+                            val ok = PerGameSettingsStore.save(
                                 activity,
                                 titleId,
                                 PerGameSettings(
@@ -174,7 +186,15 @@ fun PerGameSettingsDialog(
                                     regionCode = regionCode,
                                 )
                             )
-                            onDismiss()
+                            if (ok) {
+                                onDismiss()
+                            } else {
+                                Toast.makeText(
+                                    activity,
+                                    activity.getString(R.string.per_game_save_failed),
+                                    Toast.LENGTH_LONG
+                                ).show()
+                            }
                         }) { Text(stringResource(R.string.common_save)) }
                     }
                 }

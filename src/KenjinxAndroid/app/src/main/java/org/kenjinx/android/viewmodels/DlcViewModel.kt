@@ -100,15 +100,19 @@ class DlcViewModel(val titleId: String) {
         refreshDlcItems()
     }
 
+    fun refresh() {
+        reloadFromDisk()
+        refreshDlcItems()
+    }
+
     private fun refreshDlcItems() {
         val items = mutableListOf<DlcItem>()
 
         data?.apply {
+            removeAll { !File(it.path).exists() }
+
             for (container in this) {
                 val containerPath = container.path
-
-                if (!File(containerPath).exists())
-                    continue
 
                 for (dlc in container.dlc_nca_list) {
                     val enabled = mutableStateOf(dlc.is_enabled)

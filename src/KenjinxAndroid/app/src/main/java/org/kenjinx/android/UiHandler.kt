@@ -178,8 +178,13 @@ class UiHandler {
                                     .padding(4.dp)
                                     .focusRequester(focusRequester),
                                 label = { Text(text = watermark) },
-                                keyboardOptions = KeyboardOptions(keyboardType = getInputType()),
-                                isError = isInputInvalid.value
+                                keyboardOptions = KeyboardOptions(
+                                    keyboardType = getInputType(),
+                                    imeAction = ImeAction.Done
+                                ),
+                                isError = isInputInvalid.value,
+                                lineLimits = TextFieldLineLimits.SingleLine,
+                                onKeyboardAction = { submit() }
                             )
                         } else {
                             TextField(

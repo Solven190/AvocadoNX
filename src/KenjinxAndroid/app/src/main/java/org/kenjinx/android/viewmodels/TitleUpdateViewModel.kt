@@ -110,6 +110,17 @@ class TitleUpdateViewModel(val titleId: String) {
         refreshPaths()
     }
 
+    fun refresh() {
+        data = TitleUpdateMetadata()
+        if (File(jsonPath).exists()) {
+            data = runCatching {
+                Gson().fromJson(File(jsonPath).readText(), TitleUpdateMetadata::class.java)
+            }.getOrNull() ?: TitleUpdateMetadata()
+        }
+        currentPaths = data?.paths ?: mutableListOf()
+        refreshPaths()
+    }
+
     private fun refreshPaths() {
         data?.apply {
             val existingPaths = currentPaths.filter { File(it).exists() }.toMutableList()
@@ -138,16 +149,8 @@ class TitleUpdateViewModel(val titleId: String) {
     private var jsonPath: String = "${basePath}/${updateJsonName}"
 
     init {
-
-        data = TitleUpdateMetadata()
-        if (File(jsonPath).exists()) {
-            data = runCatching {
-                Gson().fromJson(File(jsonPath).readText(), TitleUpdateMetadata::class.java)
-            }.getOrNull() ?: TitleUpdateMetadata()
-        }
-        currentPaths = data?.paths ?: mutableListOf()
         storageHelper = MainActivity.StorageHelper!!
-        refreshPaths()
+        refresh()
     }
 }
 

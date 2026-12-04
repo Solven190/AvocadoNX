@@ -76,6 +76,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -465,13 +466,16 @@ class HomeViews {
                     if (gameUri != null) {
                         ShortcutUtils.persistReadWrite(activity, gameUri)
 
-                        ShortcutUtils.pinShortcutForGame(
+                        val ok = ShortcutUtils.pinShortcutForGame(
                             activity = activity,
                             gameUri = gameUri,
                             label = label,
                             iconBitmap = bmp
                         ) {
 
+                        }
+                        if (!ok) {
+                            showError.value = activity.getString(R.string.shortcut_failed)
                         }
                     } else {
                         showError.value = activity.getString(R.string.shortcut_failed_no_uri)
@@ -949,12 +953,15 @@ class HomeViews {
                                                 val bmp = decodeGameIcon(gm)
                                                 val label = shortcutName.value.ifBlank { gm.titleName ?: activity.getString(R.string.shortcut_default_label) }
 
-                                                ShortcutUtils.pinShortcutForGame(
+                                                val ok = ShortcutUtils.pinShortcutForGame(
                                                     activity = activity,
                                                     gameUri = gameUri,
                                                     label = label,
                                                     iconBitmap = bmp
                                                 ) { }
+                                                if (!ok) {
+                                                    showError.value = activity.getString(R.string.shortcut_failed)
+                                                }
                                                 showShortcutDialog.value = false
                                             } else {
                                                 showShortcutDialog.value = false
@@ -1326,6 +1333,16 @@ private fun LibrarySearchField(
                 cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
                 modifier = Modifier.fillMaxWidth()
             )
+        }
+        if (query.isNotEmpty()) {
+            IconButton(onClick = { onQueryChange("") }) {
+                Icon(
+                    Icons.Filled.Clear,
+                    contentDescription = stringResource(R.string.library_clear_search_desc),
+                    modifier = Modifier.size(22.dp),
+                    tint = contentColor.copy(alpha = 0.6f)
+                )
+            }
         }
     }
 }

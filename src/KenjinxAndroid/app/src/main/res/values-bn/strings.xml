@@ -301,10 +301,13 @@
     <string name="notification_channel_emulation_description">এমুলেশন সক্রিয় রাখে।</string>
     <string name="notification_emulation_running">এমুলেশন চলছে…</string>
     <string name="open_app_folder">অ্যাপ ফোল্ডার খুলুন</string>
+    <string name="open_app_folder_failed">অ্যাপ ফোল্ডার খোলা যায়নি।</string>
     <string name="orientation_sensor">সেন্সর</string>
     <string name="orientation_sensor_landscape">সেন্সর ল্যান্ডস্কেপ</string>
     <string name="orientation_sensor_portrait">সেন্সর পোর্ট্রেট</string>
     <string name="per_game_reset">গ্লোবালে ফিরিয়ে নিন</string>
+    <string name="per_game_reset_message">এই গেমের সব সেটিংস মুছে ফেলা হবে এবং এর পরিবর্তে গ্লোবাল সেটিংস ব্যবহার করা হবে।</string>
+    <string name="per_game_save_failed">প্রতি গেমের সেটিংস সংরক্ষণ করা যায়নি</string>
     <string name="per_game_settings_desc">শুধুমাত্র এই গেমের জন্য সেটিংস। অপরিবর্তিত সেটিংস গ্লোবাল সেটিং অনুসরণ করে।</string>
     <string name="performance_mode">পারফরম্যান্স মোড</string>
     <string name="region">অঞ্চল</string>
@@ -370,6 +373,7 @@
     <string name="settings_tab_input">ইনপুট</string>
     <string name="settings_tab_interface">ইন্টারফেস</string>
     <string name="settings_tab_logging">লগিং</string>
+    <string name="settings_tab_cpu">CPU</string>
     <string name="settings_tab_system">সিস্টেম</string>
     <string name="settings_tab_system_files">সিস্টেম ফাইল</string>
     <string name="settings_title">সেটিংস</string>

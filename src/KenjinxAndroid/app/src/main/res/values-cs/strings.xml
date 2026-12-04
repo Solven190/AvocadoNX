@@ -301,10 +301,13 @@
     <string name="notification_channel_emulation_description">Udržuje emulaci aktivní.</string>
     <string name="notification_emulation_running">Emulace běží…</string>
     <string name="open_app_folder">Otevřít složku aplikace</string>
+    <string name="open_app_folder_failed">Složku aplikace se nepodařilo otevřít.</string>
     <string name="orientation_sensor">Senzor</string>
     <string name="orientation_sensor_landscape">Senzor na šířku</string>
     <string name="orientation_sensor_portrait">Senzor na výšku</string>
     <string name="per_game_reset">Obnovit globální</string>
+    <string name="per_game_reset_message">Všechna nastavení pro tuto hru budou smazána a místo nich se použije globální nastavení.</string>
+    <string name="per_game_save_failed">Nastavení pro hru se nepodařilo uložit</string>
     <string name="per_game_settings_desc">Nastavení pouze pro tuto hru. Nezměněná nastavení se řídí globálním nastavením.</string>
     <string name="performance_mode">Režim výkonu</string>
     <string name="region">Region</string>
@@ -370,6 +373,7 @@
     <string name="settings_tab_input">Vstup</string>
     <string name="settings_tab_interface">Rozhraní</string>
     <string name="settings_tab_logging">Protokoly</string>
+    <string name="settings_tab_cpu">CPU</string>
     <string name="settings_tab_system">Systém</string>
     <string name="settings_tab_system_files">Systémové soubory</string>
     <string name="settings_title">Nastavení</string>

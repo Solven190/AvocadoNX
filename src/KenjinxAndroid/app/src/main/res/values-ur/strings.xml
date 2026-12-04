@@ -301,10 +301,13 @@
     <string name="notification_channel_emulation_description">ایمولیشن کو فعال رکھتا ہے۔</string>
     <string name="notification_emulation_running">ایمولیشن چل رہا ہے…</string>
     <string name="open_app_folder">ایپ فولڈر کھولیں</string>
+    <string name="open_app_folder_failed">ایپ فولڈر نہیں کھولا جا سکا۔</string>
     <string name="orientation_sensor">سینسر</string>
     <string name="orientation_sensor_landscape">سینسر لینڈ اسکیپ</string>
     <string name="orientation_sensor_portrait">سینسر پورٹریٹ</string>
     <string name="per_game_reset">عالمی پر ری سیٹ کریں</string>
+    <string name="per_game_reset_message">اس گیم کی تمام فی گیم سیٹنگز صاف کر دی جائیں گی اور ان کی جگہ عالمی سیٹنگز استعمال کی جائیں گی۔</string>
+    <string name="per_game_save_failed">فی گیم سیٹنگز محفوظ نہیں ہو سکیں</string>
     <string name="per_game_settings_desc">صرف اس گیم کے لیے سیٹنگز۔ غیر تبدیل شدہ سیٹنگز عالمی سیٹنگ کی پیروی کرتی ہیں۔</string>
     <string name="performance_mode">پرفارمنس موڈ</string>
     <string name="region">علاقہ</string>
@@ -370,6 +373,7 @@
     <string name="settings_tab_input">ان پٹ</string>
     <string name="settings_tab_interface">انٹرفیس</string>
     <string name="settings_tab_logging">لاگنگ</string>
+    <string name="settings_tab_cpu">CPU</string>
     <string name="settings_tab_system">سسٹم</string>
     <string name="settings_tab_system_files">سسٹم فائلز</string>
     <string name="settings_title">ترتیبات</string>

@@ -18,6 +18,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -29,6 +30,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshots.SnapshotStateList
@@ -64,6 +66,10 @@ class DlcViews {
 
             val dlcItems = remember { SnapshotStateList<DlcItem>() }
             viewModel.setDlcItems(dlcItems)
+            val refreshTick = remember { mutableStateOf(0) }
+            LaunchedEffect(titleId, refreshTick.value) {
+                viewModel.refresh()
+            }
             val filtered = if (query.value.isBlank()) {
                 dlcItems
             } else {
@@ -134,6 +140,12 @@ class DlcViews {
                                 Icon(
                                     imageVector = Icons.Filled.Search,
                                     contentDescription = stringResource(R.string.manage_search_hint)
+                                )
+                            }
+                            IconButton(onClick = { refreshTick.value++ }) {
+                                Icon(
+                                    imageVector = Icons.Filled.Refresh,
+                                    contentDescription = stringResource(R.string.manage_refresh)
                                 )
                             }
                         }

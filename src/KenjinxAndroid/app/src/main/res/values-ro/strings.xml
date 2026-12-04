@@ -301,10 +301,13 @@
     <string name="notification_channel_emulation_description">Menține emularea activă.</string>
     <string name="notification_emulation_running">Emularea rulează…</string>
     <string name="open_app_folder">Deschidere folder aplicație</string>
+    <string name="open_app_folder_failed">Folderul aplicației nu a putut fi deschis.</string>
     <string name="orientation_sensor">Senzor</string>
     <string name="orientation_sensor_landscape">Senzor peisaj</string>
     <string name="orientation_sensor_portrait">Senzor portret</string>
     <string name="per_game_reset">Resetează la global</string>
+    <string name="per_game_reset_message">Toate setările per joc pentru acest joc vor fi șterse și în schimb vor fi folosite setările globale.</string>
+    <string name="per_game_save_failed">Setările per joc nu au putut fi salvate</string>
     <string name="per_game_settings_desc">Setări doar pentru acest joc. Setările nemodificate urmează setarea globală.</string>
     <string name="performance_mode">Mod performanță</string>
     <string name="region">Regiune</string>
@@ -370,6 +373,7 @@
     <string name="settings_tab_input">Intrare</string>
     <string name="settings_tab_interface">Interfață</string>
     <string name="settings_tab_logging">Jurnale</string>
+    <string name="settings_tab_cpu">CPU</string>
     <string name="settings_tab_system">Sistem</string>
     <string name="settings_tab_system_files">Fișiere de sistem</string>
     <string name="settings_title">Setări</string>

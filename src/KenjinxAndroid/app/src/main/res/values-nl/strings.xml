@@ -301,10 +301,13 @@
     <string name="notification_channel_emulation_description">Houdt de emulatie actief.</string>
     <string name="notification_emulation_running">Emulatie is actief…</string>
     <string name="open_app_folder">Appmap openen</string>
+    <string name="open_app_folder_failed">De appmap kon niet worden geopend.</string>
     <string name="orientation_sensor">Sensor</string>
     <string name="orientation_sensor_landscape">Sensor liggend</string>
     <string name="orientation_sensor_portrait">Sensor staand</string>
     <string name="per_game_reset">Terugzetten naar globaal</string>
+    <string name="per_game_reset_message">Alle instellingen per spel voor dit spel worden gewist en in plaats daarvan worden de globale instellingen gebruikt.</string>
+    <string name="per_game_save_failed">Instellingen per spel konden niet worden opgeslagen</string>
     <string name="per_game_settings_desc">Instellingen alleen voor dit spel. Ongewijzigde instellingen volgen de globale instelling.</string>
     <string name="performance_mode">Prestatiemodus</string>
     <string name="region">Regio</string>
@@ -370,6 +373,7 @@
     <string name="settings_tab_input">Invoer</string>
     <string name="settings_tab_interface">Interface</string>
     <string name="settings_tab_logging">Logboeken</string>
+    <string name="settings_tab_cpu">CPU</string>
     <string name="settings_tab_system">Systeem</string>
     <string name="settings_tab_system_files">Systeembestanden</string>
     <string name="settings_title">Instellingen</string>

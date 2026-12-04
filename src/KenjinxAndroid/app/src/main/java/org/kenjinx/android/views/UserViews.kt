@@ -19,6 +19,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyHorizontalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Refresh
@@ -39,6 +40,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
+import org.kenjinx.android.ui.theme.glassPanel
 import org.kenjinx.android.viewmodels.MainViewModel
 import androidx.compose.ui.res.stringResource
 
@@ -81,13 +83,20 @@ class UserViews {
                             .padding(8.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Text(text = stringResource(R.string.selected_user))
-                        Row(
+                        Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(4.dp),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                .glassPanel(RoundedCornerShape(20.dp))
+                                .padding(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
+                            Text(text = stringResource(R.string.selected_user))
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(4.dp),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
                             if (viewModel.userViewModel.openedUser.id.isNotEmpty()) {
                                 val openUser = viewModel.userViewModel.openedUser
                                 val userBitmap = openUser.userPicture?.let {
@@ -112,7 +121,15 @@ class UserViews {
                                     Text(text = openUser.id)
                                 }
                             }
+                            }
                         }
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .glassPanel(RoundedCornerShape(20.dp))
+                                .padding(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically,
@@ -170,6 +187,7 @@ class UserViews {
                                     }
                                 }
                             }
+                        }
                         }
                     }
                 }

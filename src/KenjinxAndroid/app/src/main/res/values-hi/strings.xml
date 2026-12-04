@@ -301,10 +301,13 @@
     <string name="notification_channel_emulation_description">एम्युलेशन सक्रिय रखता है।</string>
     <string name="notification_emulation_running">एम्युलेशन चल रहा है…</string>
     <string name="open_app_folder">ऐप फ़ोल्डर खोलें</string>
+    <string name="open_app_folder_failed">ऐप फ़ोल्डर खोला नहीं जा सका।</string>
     <string name="orientation_sensor">सेंसर</string>
     <string name="orientation_sensor_landscape">सेंसर लैंडस्केप</string>
     <string name="orientation_sensor_portrait">सेंसर पोर्ट्रेट</string>
     <string name="per_game_reset">वैश्विक पर रीसेट करें</string>
+    <string name="per_game_reset_message">इस गेम की सभी सेटिंग्स हटा दी जाएँगी और इसके बजाय वैश्विक सेटिंग्स का उपयोग किया जाएगा।</string>
+    <string name="per_game_save_failed">प्रति-गेम सेटिंग्स सहेजी नहीं जा सकीं</string>
     <string name="per_game_settings_desc">केवल इस गेम के लिए सेटिंग्स। अपरिवर्तित सेटिंग्स वैश्विक सेटिंग का पालन करती हैं।</string>
     <string name="performance_mode">परफ़ॉर्मेंस मोड</string>
     <string name="region">क्षेत्र</string>
@@ -370,6 +373,7 @@
     <string name="settings_tab_input">इनपुट</string>
     <string name="settings_tab_interface">इंटरफ़ेस</string>
     <string name="settings_tab_logging">लॉगिंग</string>
+    <string name="settings_tab_cpu">CPU</string>
     <string name="settings_tab_system">सिस्टम</string>
     <string name="settings_tab_system_files">सिस्टम फ़ाइलें</string>
     <string name="settings_title">सेटिंग्स</string>

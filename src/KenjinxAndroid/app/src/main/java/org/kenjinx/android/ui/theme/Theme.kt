@@ -2,7 +2,6 @@ package org.kenjinx.android.ui.theme
 
 import android.app.Activity
 import android.content.Context
-import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
@@ -11,8 +10,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
@@ -100,7 +97,6 @@ fun getSavedPreset(context: Context): ThemePreset {
 @Suppress("DEPRECATION")
 @Composable
 fun KenjinxAndroidTheme(
-    dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val context = LocalContext.current
@@ -116,11 +112,8 @@ fun KenjinxAndroidTheme(
         ThemeMode.SYSTEM -> isSystemInDarkTheme()
     }
 
-    val colorScheme = remember(isDark, preset, dynamicColor) {
+    val colorScheme = remember(isDark, preset) {
         when {
-            dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-                if (isDark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-            }
             isDark -> preset.toDarkColorScheme()
             else -> preset.toLightColorScheme()
         }

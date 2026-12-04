@@ -301,10 +301,13 @@
     <string name="notification_channel_emulation_description">Giữ trình giả lập luôn hoạt động.</string>
     <string name="notification_emulation_running">Trình giả lập đang chạy…</string>
     <string name="open_app_folder">Mở thư mục ứng dụng</string>
+    <string name="open_app_folder_failed">Không thể mở thư mục ứng dụng.</string>
     <string name="orientation_sensor">Cảm biến</string>
     <string name="orientation_sensor_landscape">Cảm biến ngang</string>
     <string name="orientation_sensor_portrait">Cảm biến dọc</string>
     <string name="per_game_reset">Đặt lại về chung</string>
+    <string name="per_game_reset_message">Tất cả cài đặt cho từng game của game này sẽ bị xóa và cài đặt chung sẽ được dùng thay thế.</string>
+    <string name="per_game_save_failed">Không thể lưu cài đặt cho từng game</string>
     <string name="per_game_settings_desc">Cài đặt chỉ cho game này. Các cài đặt không thay đổi sẽ theo cài đặt chung.</string>
     <string name="performance_mode">Chế độ hiệu năng</string>
     <string name="region">Khu vực</string>
@@ -370,6 +373,7 @@
     <string name="settings_tab_input">Đầu vào</string>
     <string name="settings_tab_interface">Giao diện</string>
     <string name="settings_tab_logging">Nhật ký</string>
+    <string name="settings_tab_cpu">CPU</string>
     <string name="settings_tab_system">Hệ thống</string>
     <string name="settings_tab_system_files">Tệp hệ thống</string>
     <string name="settings_title">Cài đặt</string>

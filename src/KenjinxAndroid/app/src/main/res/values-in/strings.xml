@@ -301,10 +301,13 @@
     <string name="notification_channel_emulation_description">Menjaga Emulasi tetap aktif.</string>
     <string name="notification_emulation_running">Emulasi sedang berjalan…</string>
     <string name="open_app_folder">Buka Folder Aplikasi</string>
+    <string name="open_app_folder_failed">Tidak dapat membuka folder aplikasi.</string>
     <string name="orientation_sensor">Sensor</string>
     <string name="orientation_sensor_landscape">Sensor Lanskap</string>
     <string name="orientation_sensor_portrait">Sensor Potret</string>
     <string name="per_game_reset">Atur ulang ke global</string>
+    <string name="per_game_reset_message">Semua pengaturan per game untuk game ini akan dihapus dan pengaturan global akan digunakan sebagai gantinya.</string>
+    <string name="per_game_save_failed">Pengaturan per game tidak dapat disimpan</string>
     <string name="per_game_settings_desc">Pengaturan hanya untuk game ini. Pengaturan yang tidak diubah mengikuti pengaturan global.</string>
     <string name="performance_mode">Mode Performa</string>
     <string name="region">Wilayah</string>
@@ -370,6 +373,7 @@
     <string name="settings_tab_input">Input</string>
     <string name="settings_tab_interface">Antarmuka</string>
     <string name="settings_tab_logging">Log</string>
+    <string name="settings_tab_cpu">CPU</string>
     <string name="settings_tab_system">Sistem</string>
     <string name="settings_tab_system_files">File Sistem</string>
     <string name="settings_title">Pengaturan</string>

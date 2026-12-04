@@ -102,7 +102,12 @@ class VulkanDriverViewModel(val activity: MainActivity) {
                     onFileSelected = callBack
                     if (requestCode == DriverRequestCode) {
                         val file = files.firstOrNull()
+                        var imported = false
                         file?.apply {
+                            if (file.extension?.lowercase() != "zip") {
+                                this@VulkanDriverViewModel.showImportFailed()
+                                return@apply
+                            }
                             val stream = file.openInputStream(storage.context)
                             if (stream == null) {
                                 this@VulkanDriverViewModel.showImportFailed()
@@ -117,9 +122,11 @@ class VulkanDriverViewModel(val activity: MainActivity) {
                                         try {
                                             extractionFolder.deleteRecursively()
                                             extractionFolder.mkdirs()
+                                            var entries = 0
                                             ZipInputStream(stream).use { zip ->
                                                 var entry = zip.nextEntry
                                                 while (entry != null) {
+                                                    entries++
                                                     val dest = File(extractionFolder, entry.name)
                                                     if (!this@VulkanDriverViewModel.ensureInside(extractionFolder, dest)) {
                                                         zip.closeEntry()
@@ -147,6 +154,12 @@ class VulkanDriverViewModel(val activity: MainActivity) {
                                                     entry = zip.nextEntry
                                                 }
                                             }
+                                            if (entries == 0 || !File(extractionFolder, "meta.json").exists()) {
+                                                runCatching { extractionFolder.deleteRecursively() }
+                                                this@VulkanDriverViewModel.showImportFailed()
+                                            } else {
+                                                imported = true
+                                            }
                                         } catch (_: Throwable) {
                                             runCatching { extractionFolder.deleteRecursively() }
                                             this@VulkanDriverViewModel.showImportFailed()
@@ -156,7 +169,7 @@ class VulkanDriverViewModel(val activity: MainActivity) {
                             }
                         }
 
-                        refresh.value = true
+                        if (imported) refresh.value = true
                     }
                 }
             }

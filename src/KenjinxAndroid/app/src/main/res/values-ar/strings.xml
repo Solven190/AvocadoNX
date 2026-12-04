@@ -301,10 +301,13 @@
     <string name="notification_channel_emulation_description">يُبقي المحاكاة نشطة.</string>
     <string name="notification_emulation_running">المحاكاة قيد التشغيل…</string>
     <string name="open_app_folder">فتح مجلد التطبيق</string>
+    <string name="open_app_folder_failed">تعذّر فتح مجلد التطبيق.</string>
     <string name="orientation_sensor">المستشعر</string>
     <string name="orientation_sensor_landscape">مستشعر أفقي</string>
     <string name="orientation_sensor_portrait">مستشعر عمودي</string>
     <string name="per_game_reset">إعادة إلى العام</string>
+    <string name="per_game_reset_message">سيتم مسح جميع إعدادات هذه اللعبة، وسيُستخدم الإعداد العام بدلًا منها.</string>
+    <string name="per_game_save_failed">تعذّر حفظ إعدادات اللعبة</string>
     <string name="per_game_settings_desc">إعدادات خاصة بهذه اللعبة فقط. الإعدادات التي لم تتغير تتبع الإعداد العام.</string>
     <string name="performance_mode">وضع الأداء</string>
     <string name="region">المنطقة</string>
@@ -370,6 +373,7 @@
     <string name="settings_tab_input">الإدخال</string>
     <string name="settings_tab_interface">الواجهة</string>
     <string name="settings_tab_logging">السجلات</string>
+    <string name="settings_tab_cpu">CPU</string>
     <string name="settings_tab_system">النظام</string>
     <string name="settings_tab_system_files">ملفات النظام</string>
     <string name="settings_title">الإعدادات</string>

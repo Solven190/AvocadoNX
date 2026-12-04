@@ -147,7 +147,10 @@ object SimpleAlertDialog {
         val dismiss = dismissText ?: stringResource(R.string.dialog_no)
         if (showDialog.value) {
             Dialog(
-                onDismissRequest = { showDialog.value = false },
+                onDismissRequest = {
+                    showDialog.value = false
+                    onDismiss()
+                },
                 properties = DialogProperties(usePlatformDefaultWidth = false)
             ) {
                 GlassDialogPanel(widthFraction) {

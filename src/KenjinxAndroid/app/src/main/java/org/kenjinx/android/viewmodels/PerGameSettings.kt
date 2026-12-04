@@ -69,20 +69,20 @@ object PerGameSettingsStore {
         return parse(data) ?: PerGameSettings()
     }
 
-    fun save(context: Context, titleId: String, settings: PerGameSettings) {
-        if (titleId.isEmpty()) return
+    fun save(context: Context, titleId: String, settings: PerGameSettings): Boolean {
+        if (titleId.isEmpty()) return false
         if (!settings.hasAny) {
-            reset(context, titleId)
-            return
+            return reset(context, titleId)
         }
         val d = dir(context)
-        if (!d.exists()) d.mkdirs()
-        runCatching { file(context, titleId).writeText(toJson(settings)) }
+        if (!d.exists() && !d.mkdirs()) return false
+        return runCatching { file(context, titleId).writeText(toJson(settings)) }.isSuccess
     }
 
-    fun reset(context: Context, titleId: String) {
-        if (titleId.isEmpty()) return
-        runCatching { file(context, titleId).delete() }
+    fun reset(context: Context, titleId: String): Boolean {
+        if (titleId.isEmpty()) return false
+        val target = file(context, titleId)
+        return runCatching { target.delete() || !target.exists() }.getOrDefault(false)
     }
 
     // Load a game's overrides and make them the active ones for the run.

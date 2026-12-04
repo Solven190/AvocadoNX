@@ -97,7 +97,8 @@ class CheatsViews {
                 cheats.value
             } else {
                 cheats.value.filter { cheat ->
-                    cheat.name.contains(query.value, ignoreCase = true)
+                    cheat.name.contains(query.value, ignoreCase = true) ||
+                        cheat.buildId.contains(query.value, ignoreCase = true)
                 }
             }
 

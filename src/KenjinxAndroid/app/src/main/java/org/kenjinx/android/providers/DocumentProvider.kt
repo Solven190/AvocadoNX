@@ -146,7 +146,8 @@ class DocumentProvider : DocumentsProvider() {
 
     override fun deleteDocument(documentId: String?) {
         val file = getFile(documentId!!)
-        if (!file.delete())
+        val deleted = if (file.isDirectory) file.deleteRecursively() else file.delete()
+        if (!deleted)
             throw FileNotFoundException("Couldn't delete document with ID '$documentId'")
     }
 
@@ -155,7 +156,8 @@ class DocumentProvider : DocumentsProvider() {
         val file = getFile(documentId)
 
         if (parent == file || file.parentFile == null || file.parentFile!! == parent) {
-            if (!file.delete())
+            val deleted = if (file.isDirectory) file.deleteRecursively() else file.delete()
+            if (!deleted)
                 throw FileNotFoundException("Couldn't delete document with ID '$documentId'")
         } else {
             throw FileNotFoundException("Couldn't delete document with ID '$documentId'")
@@ -197,19 +199,34 @@ class DocumentProvider : DocumentsProvider() {
         val newFile = parent.resolveWithoutConflict(oldFile.name)
 
         try {
-            if (!(newFile.createNewFile() && newFile.setWritable(true) && newFile.setReadable(true)))
-                throw IOException("Couldn't create new file")
-
-            FileInputStream(oldFile).use { inStream ->
-                FileOutputStream(newFile).use { outStream ->
-                    inStream.copyTo(outStream)
-                }
-            }
+            copyFileOrDir(oldFile, newFile)
         } catch (e: IOException) {
+            newFile.deleteRecursively()
             throw FileNotFoundException("Couldn't copy document '$sourceDocumentId': ${e.message}")
         }
 
         return getDocumentId(newFile)
+    }
+
+    private fun copyFileOrDir(source: File, target: File) {
+        if (source.isDirectory) {
+            if (!target.mkdir())
+                throw IOException("Couldn't create directory")
+            val children = source.listFiles()
+                ?: throw IOException("Couldn't list directory")
+            for (child in children) {
+                copyFileOrDir(child, File(target, child.name))
+            }
+        } else {
+            if (!(target.createNewFile() && target.setWritable(true) && target.setReadable(true)))
+                throw IOException("Couldn't create new file")
+
+            FileInputStream(source).use { inStream ->
+                FileOutputStream(target).use { outStream ->
+                    inStream.copyTo(outStream)
+                }
+            }
+        }
     }
 
     override fun moveDocument(
@@ -235,6 +252,11 @@ class DocumentProvider : DocumentsProvider() {
         var flags = 0
         if (localFile.isDirectory && localFile.canWrite()) {
             flags = DocumentsContract.Document.FLAG_DIR_SUPPORTS_CREATE
+            flags = flags or DocumentsContract.Document.FLAG_SUPPORTS_DELETE
+            flags = flags or DocumentsContract.Document.FLAG_SUPPORTS_REMOVE
+            flags = flags or DocumentsContract.Document.FLAG_SUPPORTS_MOVE
+            flags = flags or DocumentsContract.Document.FLAG_SUPPORTS_COPY
+            flags = flags or DocumentsContract.Document.FLAG_SUPPORTS_RENAME
         } else if (localFile.canWrite()) {
             flags = DocumentsContract.Document.FLAG_SUPPORTS_WRITE
             flags = flags or DocumentsContract.Document.FLAG_SUPPORTS_DELETE

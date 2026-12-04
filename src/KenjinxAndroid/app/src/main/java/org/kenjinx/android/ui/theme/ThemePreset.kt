@@ -418,6 +418,8 @@ object ThemePresets {
         surface = Color(0xFF1E1E1E),
         surfaceVariant = Color(0xFF2A2A2A),
         primary = Color(0xFF0055FF),
+        line = Color(0xFF313131),
+        line2 = Color(0xFF414141),
     )
 }
 

@@ -3,7 +3,6 @@ package org.kenjinx.android
 import org.kenjinx.android.R
 
 import android.annotation.SuppressLint
-import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
 import android.graphics.Bitmap
@@ -18,7 +17,7 @@ import androidx.documentfile.provider.DocumentFile
 import org.kenjinx.android.viewmodels.GameInfo
 
 @SuppressLint("SourceLockedOrientationActivity")
-class ShortcutWizardActivity : Activity() {
+class ShortcutWizardActivity : BaseActivity() {
 
     private val REQ_PICK_GAME = 1
     private val REQ_PICK_ICON = 2
@@ -28,6 +27,8 @@ class ShortcutWizardActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Thread.setDefaultUncaughtExceptionHandler(crashHandler)
+
         // Portrait for the entire wizard, until shortcut pinning is finished
         requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
 

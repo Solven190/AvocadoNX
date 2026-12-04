@@ -301,10 +301,13 @@
     <string name="notification_channel_emulation_description">Håller emuleringen aktiv.</string>
     <string name="notification_emulation_running">Emulering körs…</string>
     <string name="open_app_folder">Öppna appmapp</string>
+    <string name="open_app_folder_failed">Kunde inte öppna appmappen.</string>
     <string name="orientation_sensor">Sensor</string>
     <string name="orientation_sensor_landscape">Sensor liggande</string>
     <string name="orientation_sensor_portrait">Sensor stående</string>
     <string name="per_game_reset">Återställ till global</string>
+    <string name="per_game_reset_message">Alla inställningar per spel för det här spelet rensas och i stället används de globala inställningarna.</string>
+    <string name="per_game_save_failed">Kunde inte spara inställningarna per spel</string>
     <string name="per_game_settings_desc">Inställningar endast för det här spelet. Oändrade inställningar följer den globala inställningen.</string>
     <string name="performance_mode">Prestaläge</string>
     <string name="region">Region</string>
@@ -370,6 +373,7 @@
     <string name="settings_tab_input">Inmatning</string>
     <string name="settings_tab_interface">Gränssnitt</string>
     <string name="settings_tab_logging">Loggar</string>
+    <string name="settings_tab_cpu">CPU</string>
     <string name="settings_tab_system">System</string>
     <string name="settings_tab_system_files">Systemfiler</string>
     <string name="settings_title">Inställningar</string>

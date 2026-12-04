@@ -500,7 +500,7 @@ class SettingViews {
             val categories = listOf(
                 Triple(stringResource(R.string.settings_tab_system), Icons.Outlined.Settings, 0),
                 Triple(stringResource(R.string.section_graphics), Icons.Outlined.ColorLens, 1),
-                Triple("CPU", Icons.Outlined.Speed, 2),
+                Triple(stringResource(R.string.settings_tab_cpu), Icons.Outlined.Speed, 2),
                 Triple(stringResource(R.string.settings_tab_input), Icons.Outlined.VideogameAsset, 3),
                 Triple(stringResource(R.string.perf_overlay_tab), KenjinxIcons.barChart(), 4),
                 Triple(stringResource(R.string.settings_tab_interface), Icons.Outlined.Dashboard, 5),
@@ -2365,6 +2365,11 @@ class SettingViews {
                             mainViewModel.activity.startActivity(createIntent("com.android.documentsui"))
                             return@FilledTonalIconButton
                         } catch (_: ActivityNotFoundException) {}
+                        Toast.makeText(
+                            mainViewModel.activity,
+                            mainViewModel.activity.getString(R.string.open_app_folder_failed),
+                            Toast.LENGTH_LONG
+                        ).show()
                     }) {
                         Icon(Icons.Default.Folder, contentDescription = stringResource(R.string.action_open))
                     }

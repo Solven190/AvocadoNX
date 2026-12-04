@@ -105,8 +105,14 @@ fun loadCheatsFromDisk(activity: Activity, titleId: String): List<CheatItem> {
             val buildId = file.nameWithoutExtension
             if (isBuildIdStem(buildId)) {
                 val text = runCatching { file.readText(Charset.forName("UTF-8")) }.getOrElse { "" }
-                parseCheatNames(text).forEach { nm ->
-                    out += CheatItem(buildId, nm)
+                val names = parseCheatNames(text)
+                if (names.isEmpty()) {
+                    Log.w("CheatFs", "Cheat file ${file.name} for $titleId has no sections.")
+                    out += CheatItem(buildId, buildId)
+                } else {
+                    names.forEach { nm ->
+                        out += CheatItem(buildId, nm)
+                    }
                 }
             }
         }
