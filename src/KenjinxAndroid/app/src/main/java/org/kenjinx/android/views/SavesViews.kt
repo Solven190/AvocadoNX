@@ -114,8 +114,17 @@ class SavesViews {
         }
 
         // Date text
-        fun formatDate(millis: Long): String =
-            SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).format(Date(millis))
+        private var dateLocale = Locale.getDefault()
+        private var dateFormat = SimpleDateFormat("yyyy-MM-dd HH:mm", dateLocale)
+
+        fun formatDate(millis: Long): String {
+            val locale = Locale.getDefault()
+            if (locale != dateLocale) {
+                dateLocale = locale
+                dateFormat = SimpleDateFormat("yyyy-MM-dd HH:mm", locale)
+            }
+            return dateFormat.format(Date(millis))
+        }
 
         @Composable
         fun rememberBackGuard(): BackGuard {

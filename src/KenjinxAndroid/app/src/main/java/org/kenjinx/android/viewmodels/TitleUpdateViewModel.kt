@@ -106,6 +106,7 @@ class TitleUpdateViewModel(val titleId: String) {
     }
 
     fun setPaths(paths: SnapshotStateList<String>) {
+        if (pathsState === paths) return
         pathsState = paths
         refreshPaths()
     }

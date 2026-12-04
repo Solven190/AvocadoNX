@@ -96,6 +96,7 @@ class DlcViewModel(val titleId: String) {
     }
 
     fun setDlcItems(items: SnapshotStateList<DlcItem>) {
+        if (dlcItemsState === items) return
         dlcItemsState = items
         refreshDlcItems()
     }

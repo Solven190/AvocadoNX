@@ -533,6 +533,9 @@ class MainViewModel(val activity: MainActivity) {
         gameTime: Double,
         slowTick: Boolean
     ) {
+        if (!perfOverlayActive) {
+            return
+        }
         fifoState?.apply {
             this.value = fifo
         }
@@ -541,9 +544,6 @@ class MainViewModel(val activity: MainActivity) {
         }
         gameTimeState?.apply {
             this.value = gameTime
-        }
-        if (!perfOverlayActive) {
-            return
         }
         if (statShowSystemMemory) {
             usedMemState?.let { usedMem ->

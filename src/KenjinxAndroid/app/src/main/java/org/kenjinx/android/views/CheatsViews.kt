@@ -145,12 +145,16 @@ class CheatsViews {
                         return@rememberLauncherForActivityResult
                     }
 
-                    val res = importCheatTxt(activity, titleId, uri)
-                    if (res.isSuccess) {
-                        Toast.makeText(activity, activity.getString(R.string.imported_name, res.getOrNull()?.name), Toast.LENGTH_SHORT).show()
-                        refreshTick.value++
-                    } else {
-                        Toast.makeText(activity, activity.getString(R.string.import_failed_with_error, res.exceptionOrNull()?.message), Toast.LENGTH_LONG).show()
+                    thread {
+                        val res = importCheatTxt(activity, titleId, uri)
+                        launchOnUiThread {
+                            if (res.isSuccess) {
+                                Toast.makeText(activity, activity.getString(R.string.imported_name, res.getOrNull()?.name), Toast.LENGTH_SHORT).show()
+                                refreshTick.value++
+                            } else {
+                                Toast.makeText(activity, activity.getString(R.string.import_failed_with_error, res.exceptionOrNull()?.message), Toast.LENGTH_LONG).show()
+                            }
+                        }
                     }
                 }
             }
