@@ -346,7 +346,6 @@
     <string name="saves_entry_folder">المجلد %1$s</string>
     <string name="manage_search_hint">بحث</string>
     <string name="manage_refresh">تحديث</string>
-    <string name="manage_all_games">كل الألعاب</string>
     <string name="screen_orientation">اتجاه الشاشة</string>
     <string name="section_graphics">الرسوميات</string>
     <string name="select_updates_dlc_folder">اختيار مجلد التحديثات و DLC</string>

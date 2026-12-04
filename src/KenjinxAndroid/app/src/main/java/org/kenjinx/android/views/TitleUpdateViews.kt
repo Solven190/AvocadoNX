@@ -56,10 +56,8 @@ class TitleUpdateViews {
         // Updates page
         @OptIn(ExperimentalMaterial3Api::class)
         @Composable
-        fun Main(navController: NavHostController, mainViewModel: MainViewModel) {
-            val selected = mainViewModel.selected
-            val titleId = selected?.titleId ?: ""
-            val gameName = selected?.titleName ?: ""
+        fun Main(navController: NavHostController, mainViewModel: MainViewModel, titleId: String) {
+            val gameName = SavesViews.gameNameFor(mainViewModel.homeViewModel.gameList, null, titleId)
             val viewModel = remember(titleId) { TitleUpdateViewModel(titleId) }
             val backGuard = SavesViews.rememberBackGuard()
             val searchOpen = remember { mutableStateOf(false) }

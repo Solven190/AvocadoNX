@@ -6,7 +6,6 @@ import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,7 +13,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -52,7 +50,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
 import androidx.documentfile.provider.DocumentFile
 import androidx.navigation.NavHostController
 import com.anggrayudi.storage.extension.launchOnUiThread
@@ -192,67 +189,6 @@ class SavesViews {
             )
         }
 
-        // Game picker
-        @Composable
-        fun GamePickerDropdown(
-            games: List<GameModel>,
-            selectedTitleId: String?,
-            onSelect: (GameModel?) -> Unit
-        ) {
-            val open = remember { mutableStateOf(false) }
-            val selectedName = games.firstOrNull { it.titleId == selectedTitleId }?.titleName
-                ?: stringResource(R.string.manage_all_games)
-            OutlinedButton(
-                onClick = { open.value = true },
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(
-                    text = selectedName,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-            if (open.value) {
-                Dialog(onDismissRequest = { open.value = false }) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(max = 420.dp)
-                            .glassPanel(RoundedCornerShape(22.dp), isPopup = true)
-                    ) {
-                        LazyColumn(modifier = Modifier.padding(8.dp)) {
-                            item {
-                                Text(
-                                    text = stringResource(R.string.manage_all_games),
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .clickable {
-                                            onSelect(null)
-                                            open.value = false
-                                        }
-                                        .padding(12.dp)
-                                )
-                            }
-                            items(games) { game ->
-                                Text(
-                                    text = game.titleName ?: "",
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .clickable {
-                                            onSelect(game)
-                                            open.value = false
-                                        }
-                                        .padding(12.dp)
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
         // Empty state card
         @Composable
         fun ManageEmptyStateCard(
@@ -297,11 +233,9 @@ class SavesViews {
         // Saves page
         @OptIn(ExperimentalMaterial3Api::class)
         @Composable
-        fun Main(navController: NavHostController, mainViewModel: MainViewModel) {
+        fun Main(navController: NavHostController, mainViewModel: MainViewModel, titleId: String) {
             val activity = mainViewModel.activity
-            val selected = mainViewModel.selected
-            val titleId = selected?.titleId ?: ""
-            val gameName = selected?.titleName ?: ""
+            val gameName = gameNameFor(mainViewModel.homeViewModel.gameList, null, titleId)
             val backGuard = SavesViews.rememberBackGuard()
             val searchOpen = remember { mutableStateOf(false) }
             val query = remember { mutableStateOf("") }

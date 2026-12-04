@@ -346,7 +346,6 @@
     <string name="saves_entry_folder">Folder %1$s</string>
     <string name="manage_search_hint">Search</string>
     <string name="manage_refresh">Refresh</string>
-    <string name="manage_all_games">All games</string>
     <string name="screen_orientation">Screen Orientation</string>
     <string name="section_graphics">Graphics</string>
     <string name="select_updates_dlc_folder">Select Updates/DLC Folder</string>

@@ -346,7 +346,6 @@
     <string name="saves_entry_folder">Složka %1$s</string>
     <string name="manage_search_hint">Hledat</string>
     <string name="manage_refresh">Obnovit</string>
-    <string name="manage_all_games">Všechny hry</string>
     <string name="screen_orientation">Orientace obrazovky</string>
     <string name="section_graphics">Grafika</string>
     <string name="select_updates_dlc_folder">Vybrat složku aktualizací/DLC</string>

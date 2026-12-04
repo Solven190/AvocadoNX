@@ -729,8 +729,9 @@ class HomeViews {
                                             val gm = viewModel.mainViewModel?.selected
                                             dismissAppActions()
                                             val act = viewModel.activity
-                                            if (gm != null && !gm.titleId.isNullOrEmpty() && act != null) {
-                                                navigateTo("updates")
+                                            val titleId = gm?.titleId
+                                            if (gm != null && !titleId.isNullOrEmpty() && act != null) {
+                                                navigateTo("updates/$titleId")
                                             } else {
                                                 showError.value = act?.getString(R.string.home_no_title_selected) ?: ""
                                             }
@@ -743,8 +744,9 @@ class HomeViews {
                                             val gm = viewModel.mainViewModel?.selected
                                             dismissAppActions()
                                             val act = viewModel.activity
-                                            if (gm != null && !gm.titleId.isNullOrEmpty() && act != null) {
-                                                navigateTo("dlc")
+                                            val titleId = gm?.titleId
+                                            if (gm != null && !titleId.isNullOrEmpty() && act != null) {
+                                                navigateTo("dlc/$titleId")
                                             } else {
                                                 showError.value = act?.getString(R.string.home_no_title_selected) ?: ""
                                             }
@@ -758,8 +760,9 @@ class HomeViews {
                                             val gm = viewModel.mainViewModel?.selected
                                             dismissAppActions()
                                             val act = viewModel.activity
-                                            if (gm != null && !gm.titleId.isNullOrEmpty() && act != null) {
-                                                navigateTo("cheats")
+                                            val titleId = gm?.titleId
+                                            if (gm != null && !titleId.isNullOrEmpty() && act != null) {
+                                                navigateTo("cheats/$titleId")
                                             } else {
                                                 showError.value = act?.getString(R.string.home_no_title_selected) ?: ""
                                             }
@@ -773,8 +776,9 @@ class HomeViews {
                                             val gm = viewModel.mainViewModel?.selected
                                             dismissAppActions()
                                             val act = viewModel.activity
-                                            if (gm != null && !gm.titleId.isNullOrEmpty() && act != null) {
-                                                navigateTo("mods")
+                                            val titleId = gm?.titleId
+                                            if (gm != null && !titleId.isNullOrEmpty() && act != null) {
+                                                navigateTo("mods/$titleId")
                                             } else {
                                                 showError.value = act?.getString(R.string.home_no_title_selected) ?: ""
                                             }
@@ -787,8 +791,9 @@ class HomeViews {
                                             val gm = viewModel.mainViewModel?.selected
                                             dismissAppActions()
                                             val act = viewModel.activity
-                                            if (gm != null && !gm.titleId.isNullOrEmpty() && act != null) {
-                                                navigateTo("saves")
+                                            val titleId = gm?.titleId
+                                            if (gm != null && !titleId.isNullOrEmpty() && act != null) {
+                                                navigateTo("saves/$titleId")
                                             } else {
                                                 showError.value = act?.getString(R.string.home_no_title_selected) ?: ""
                                             }

@@ -77,13 +77,10 @@ class ModsViews {
         // Mods page
         @OptIn(ExperimentalMaterial3Api::class)
         @Composable
-        fun Main(navController: NavHostController, mainViewModel: MainViewModel) {
+        fun Main(navController: NavHostController, mainViewModel: MainViewModel, titleId: String) {
             val activity = mainViewModel.activity
             val games = mainViewModel.homeViewModel.gameList
-            val selected = mainViewModel.selected
-            val pickedTitleId = remember { mutableStateOf(selected?.titleId ?: "") }
-            val titleId = pickedTitleId.value
-            val gameName = SavesViews.gameNameFor(games, selected, titleId)
+            val gameName = SavesViews.gameNameFor(games, null, titleId)
             val backGuard = SavesViews.rememberBackGuard()
             val searchOpen = remember { mutableStateOf(false) }
             val query = remember { mutableStateOf("") }
@@ -245,14 +242,6 @@ class ModsViews {
                                 hint = stringResource(R.string.manage_search_hint)
                             )
                         }
-                    }
-
-                    item {
-                        SavesViews.GamePickerDropdown(
-                            games = games,
-                            selectedTitleId = titleId.ifEmpty { null },
-                            onSelect = { pickedTitleId.value = it?.titleId ?: "" }
-                        )
                     }
 
                     // Import card
