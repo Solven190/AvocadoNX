@@ -33,6 +33,7 @@
     <string name="amiibo_slot_5_empty">स्लॉट 5 खाली है।</string>
     <string name="anisotropic_filtering">एनिसोट्रोपिक फ़िल्टरिंग</string>
     <string name="app_name">Kenji-NX</string>
+    <string name="app_name_optimized">Kenji-NX Optimized</string>
     <string name="aspect_ratio">पहलू अनुपात</string>
     <string name="aspect_ratio_stretch">विंडो तक खींचें</string>
     <string name="available_users">उपलब्ध उपयोगकर्ता</string>

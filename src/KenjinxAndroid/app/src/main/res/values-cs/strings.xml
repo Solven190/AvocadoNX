@@ -33,6 +33,7 @@
     <string name="amiibo_slot_5_empty">Slot 5 je prázdný.</string>
     <string name="anisotropic_filtering">Anizotropní filtrování</string>
     <string name="app_name">Kenji-NX</string>
+    <string name="app_name_optimized">Kenji-NX Optimized</string>
     <string name="aspect_ratio">Poměr stran</string>
     <string name="aspect_ratio_stretch">Roztáhnout na okno</string>
     <string name="available_users">Dostupní uživatelé</string>

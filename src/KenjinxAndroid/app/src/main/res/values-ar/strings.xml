@@ -33,6 +33,7 @@
     <string name="amiibo_slot_5_empty">الخانة 5 فارغة.</string>
     <string name="anisotropic_filtering">الترشيح متباين الخواص</string>
     <string name="app_name">Kenji-NX</string>
+    <string name="app_name_optimized">Kenji-NX Optimized</string>
     <string name="aspect_ratio">نسبة العرض إلى الارتفاع</string>
     <string name="aspect_ratio_stretch">تمديد لملء النافذة</string>
     <string name="available_users">المستخدمون المتاحون</string>

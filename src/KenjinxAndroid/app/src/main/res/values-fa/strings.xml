@@ -33,6 +33,7 @@
     <string name="amiibo_slot_5_empty">شکاف 5 خالی است.</string>
     <string name="anisotropic_filtering">فیلتر ناهمسانگرد</string>
     <string name="app_name">Kenji-NX</string>
+    <string name="app_name_optimized">Kenji-NX Optimized</string>
     <string name="aspect_ratio">نسبت ابعاد</string>
     <string name="aspect_ratio_stretch">کشیدن تا پنجره</string>
     <string name="available_users">کاربران موجود</string>
