@@ -1762,7 +1762,7 @@ class SettingViews {
                     isChecked = showPerfOverlay.value,
                     onCheckedChange = {
                         showPerfOverlay.value = it
-                        saveOverlay { showPerfOverlay = it }
+                        saveOverlay { this.showPerfOverlay = it }
                     },
                     searchQuery = searchQuery
                 )
@@ -1773,7 +1773,7 @@ class SettingViews {
                     isChecked = perfOverlayBackground.value,
                     onCheckedChange = {
                         perfOverlayBackground.value = it
-                        saveOverlay { perfOverlayBackground = it }
+                        saveOverlay { this.perfOverlayBackground = it }
                     },
                     searchQuery = searchQuery
                 )
@@ -1795,7 +1795,7 @@ class SettingViews {
                     },
                     onOptionSelected = { pos ->
                         perfOverlayPosition.value = pos
-                        saveOverlay { perfOverlayPosition = pos }
+                        saveOverlay { this.perfOverlayPosition = pos }
                     },
                     searchQuery = searchQuery
                 )
@@ -1813,7 +1813,7 @@ class SettingViews {
                     },
                     onOptionSelected = { layout ->
                         perfOverlayLayout.value = layout
-                        saveOverlay { perfOverlayLayout = layout }
+                        saveOverlay { this.perfOverlayLayout = layout }
                     },
                     searchQuery = searchQuery
                 )
@@ -1826,7 +1826,7 @@ class SettingViews {
                     isChecked = perfOverlayShowFps.value,
                     onCheckedChange = {
                         perfOverlayShowFps.value = it
-                        saveOverlay { perfOverlayShowFps = it }
+                        saveOverlay { this.perfOverlayShowFps = it }
                     },
                     searchQuery = searchQuery
                 )
@@ -1837,7 +1837,7 @@ class SettingViews {
                     isChecked = perfOverlayShowFrametime.value,
                     onCheckedChange = {
                         perfOverlayShowFrametime.value = it
-                        saveOverlay { perfOverlayShowFrametime = it }
+                        saveOverlay { this.perfOverlayShowFrametime = it }
                     },
                     searchQuery = searchQuery
                 )
@@ -1848,7 +1848,7 @@ class SettingViews {
                     isChecked = perfOverlayShowSystemMemory.value,
                     onCheckedChange = {
                         perfOverlayShowSystemMemory.value = it
-                        saveOverlay { perfOverlayShowSystemMemory = it }
+                        saveOverlay { this.perfOverlayShowSystemMemory = it }
                     },
                     searchQuery = searchQuery
                 )
@@ -1859,7 +1859,7 @@ class SettingViews {
                     isChecked = perfOverlayShowBatteryTemp.value,
                     onCheckedChange = {
                         perfOverlayShowBatteryTemp.value = it
-                        saveOverlay { perfOverlayShowBatteryTemp = it }
+                        saveOverlay { this.perfOverlayShowBatteryTemp = it }
                     },
                     searchQuery = searchQuery
                 )
@@ -1877,7 +1877,7 @@ class SettingViews {
                     },
                     onOptionSelected = { unit ->
                         perfOverlayBatteryTempUnit.value = unit
-                        saveOverlay { perfOverlayBatteryTempUnit = unit }
+                        saveOverlay { this.perfOverlayBatteryTempUnit = unit }
                     },
                     searchQuery = searchQuery
                 )
@@ -1888,7 +1888,7 @@ class SettingViews {
                     isChecked = perfOverlayShowBatteryInfo.value,
                     onCheckedChange = {
                         perfOverlayShowBatteryInfo.value = it
-                        saveOverlay { perfOverlayShowBatteryInfo = it }
+                        saveOverlay { this.perfOverlayShowBatteryInfo = it }
                     },
                     searchQuery = searchQuery
                 )
