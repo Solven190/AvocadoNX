@@ -33,7 +33,6 @@
     <string name="amiibo_slot_5_empty">Sleuf 5 is leeg.</string>
     <string name="anisotropic_filtering">Anisotrope filtering</string>
     <string name="app_name">Kenji-NX</string>
-    <string name="app_name_optimized">Kenji-NX Optimized</string>
     <string name="aspect_ratio">Beeldverhouding</string>
     <string name="aspect_ratio_stretch">Uitrekken tot venster</string>
     <string name="available_users">Beschikbare gebruikers</string>
@@ -183,7 +182,6 @@
     <string name="disable_threaded_rendering">Threaded rendering uitschakelen</string>
     <string name="dlc_empty">Geen DLC geïnstalleerd</string>
     <string name="dlc_empty_hint">Installeer een DLC-bestand om het hier te zien.</string>
-    <string name="dlc_for_title">DLC voor %1$s</string>
     <string name="docked_mode">Gedockte modus</string>
     <string name="dram_size">DRAM-grootte</string>
     <string name="dram_size_10gib">10GiB</string>
@@ -332,7 +330,6 @@
     <string name="saves_deleted">Savegegevens verwijderd</string>
     <string name="saves_export_zip">ZIP exporteren</string>
     <string name="saves_import_zip">ZIP importeren</string>
-    <string name="saves_no_save">Geen savegegevens gevonden voor dit spel.</string>
     <string name="saves_title">Savebeheer</string>
     <string name="saves_backup_all_action">Back-up</string>
     <string name="saves_empty_title">Geen savegegevens gevonden</string>
@@ -424,7 +421,6 @@
     <string name="theme_tokyo_night">Tokyo Nacht</string>
     <string name="trace_logs">Trace-logboeken</string>
     <string name="update_none">Geen</string>
-    <string name="updates_for_title">Updates voor %1$s</string>
     <string name="use_grid">Raster gebruiken</string>
     <string name="use_switch_controller_layout">Switch-controllerindeling gebruiken</string>
     <string name="use_virtual_controller">Virtuele controller gebruiken</string>

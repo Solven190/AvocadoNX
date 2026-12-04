@@ -642,19 +642,3 @@ private fun regionCodeLabel(region: RegionCode): String {
         RegionCode.Taiwan -> stringResource(R.string.region_taiwan)
     }
 }
-
-@Composable
-// A scale factor without trailing zeros ("1x", "0.8x", "1.25x").
-private fun scaleLabel(value: Float): String {
-    return "%.2f".format(value).trimEnd('0').trimEnd('.') + "x"
-}
-
-// A decimal with two places ("0.50", "1.00"), like the sensitivity slider.
-private fun decimalLabel(value: Float): String {
-    return "%.2f".format(value)
-}
-
-// An opacity as a percentage ("25%", "100%").
-private fun percentLabel(value: Float): String {
-    return "%.0f%%".format(value * 100)
-}

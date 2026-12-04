@@ -39,7 +39,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -202,7 +201,7 @@ class SettingViews {
             val maxAnisotropy = remember { mutableFloatStateOf(0f) }
             val useVirtualController = remember { mutableStateOf(true) }
             val showKeyDialog = remember { mutableStateOf(false) }
-            val showFirwmareDialog = remember { mutableStateOf(false) }
+            val showFirmwareDialog = remember { mutableStateOf(false) }
             val firmwareVersion = remember { mutableStateOf(mainViewModel.firmwareVersion) }
             val showDataResetDialog = remember { mutableStateOf(false) }
             val showDataImportDialog = remember { mutableStateOf(false) }
@@ -483,7 +482,7 @@ class SettingViews {
                     regionCode
                 )
 
-                // Controller Scale wird separat direkt in QuickSettings gespeichert.
+                // Controller scale is saved separately directly in QuickSettings.
                 if (!isNavigating.value) {
                     isNavigating.value = true
                     mainViewModel.navController?.popBackStack()
@@ -647,7 +646,7 @@ class SettingViews {
                                 isGrid, mainViewModel, searchQuery
                             )
                             6 -> SystemFilesTab(
-                                showKeyDialog, showFirwmareDialog, firmwareVersion,
+                                showKeyDialog, showFirmwareDialog, firmwareVersion,
                                 showDataResetDialog, showDataImportDialog, settingsViewModel, mainViewModel,
                                 searchQuery
                             )
@@ -697,7 +696,7 @@ class SettingViews {
                 // --- Dialogs ---
 
                 KeyInstallDialog(settingsViewModel, showKeyDialog)
-                FirmwareInstallDialog(settingsViewModel, showFirwmareDialog) { firmwareVersion.value = mainViewModel.firmwareVersion }
+                FirmwareInstallDialog(settingsViewModel, showFirmwareDialog) { firmwareVersion.value = mainViewModel.firmwareVersion }
                 SimpleAlertDialog.Custom(
                     showDialog = showDataResetDialog,
                     onDismissRequest = {
@@ -1990,7 +1989,7 @@ class SettingViews {
                             vcPreset.value = preset
                             val qs = QuickSettings(mainViewModel.activity)
                             qs.virtualControllerPreset = preset
-                            qs.save() // sofort persistieren
+                            qs.save() // persist immediately
                         },
                         searchQuery = searchQuery
                     )
@@ -2304,7 +2303,7 @@ class SettingViews {
         @Composable
         fun SystemFilesTab(
             showKeyDialog: MutableState<Boolean>,
-            showFirwmareDialog: MutableState<Boolean>,
+            showFirmwareDialog: MutableState<Boolean>,
             firmwareVersion: MutableState<String>,
             showDataResetDialog: MutableState<Boolean>,
             showDataImportDialog: MutableState<Boolean>,
@@ -2364,7 +2363,7 @@ class SettingViews {
                     description = stringResource(R.string.desc_install_firmware),
                     searchQuery = searchQuery
                 ) {
-                    FilledTonalIconButton(onClick = { showFirwmareDialog.value = true }) {
+                    FilledTonalIconButton(onClick = { showFirmwareDialog.value = true }) {
                         Icon(Icons.Default.ArrowDownward, contentDescription = stringResource(R.string.action_install))
                     }
                 }

@@ -51,7 +51,6 @@ private fun cheatsDirExternal(activity: Activity, titleId: String): File {
 
 private fun allCheatDirs(activity: Activity, titleId: String): List<File> {
     return listOf(cheatsDirExternal(activity, titleId))
-        .distinct()
         .filter { it.exists() && it.isDirectory }
 }
 
@@ -96,7 +95,7 @@ private fun parseCheatNames(text: String): List<String> {
 fun loadCheatsFromDisk(activity: Activity, titleId: String): List<CheatItem> {
     val dirs = allCheatDirs(activity, titleId)
     if (dirs.isEmpty()) {
-        Log.d("CheatFs", "No cheat dirs for $titleId (checked internal+external).")
+        Log.d("CheatFs", "No cheat dirs for $titleId (checked external).")
         return emptyList()
     }
 
@@ -228,12 +227,6 @@ private fun commentOut(raw: String): String {
     return "; $raw"
 }
 
-/**
- * Rewrites the file:
- * - Does not insert any markers
- * - Comments out/uncomments the body of each section according to its enabled/disabled status (enabledSections)
- * - Pure comment/empty lines (containing only ';') are preserved
- */
 // Utility functions: trim trailing blank lines / normalize headers
 private fun trimTrailingBlankLines(lines: MutableList<String>) {
     while (lines.isNotEmpty() && lines.last().trim().isEmpty()) {

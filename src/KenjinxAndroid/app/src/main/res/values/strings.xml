@@ -33,7 +33,6 @@
     <string name="amiibo_slot_5_empty">Slot 5 is empty.</string>
     <string name="anisotropic_filtering">Anisotropic Filtering</string>
     <string name="app_name">Kenji-NX</string>
-    <string name="app_name_optimized">Kenji-NX Optimized</string>
     <string name="aspect_ratio">Aspect ratio</string>
     <string name="aspect_ratio_stretch">Stretch to window</string>
     <string name="available_users">Available Users</string>
@@ -183,7 +182,6 @@
     <string name="disable_threaded_rendering">Disable Threaded Rendering</string>
     <string name="dlc_empty">No DLC installed</string>
     <string name="dlc_empty_hint">Install a DLC file to see it here.</string>
-    <string name="dlc_for_title">DLC for %1$s</string>
     <string name="docked_mode">Docked Mode</string>
     <string name="dram_size">DRAM Size</string>
     <string name="dram_size_10gib">10GiB</string>
@@ -332,7 +330,6 @@
     <string name="saves_deleted">Save data deleted</string>
     <string name="saves_export_zip">Export ZIP</string>
     <string name="saves_import_zip">Import ZIP</string>
-    <string name="saves_no_save">No save data found for this game.</string>
     <string name="saves_title">Save Manager</string>
     <string name="saves_backup_all_action">Backup</string>
     <string name="saves_empty_title">No save data found</string>
@@ -424,7 +421,6 @@
     <string name="theme_tokyo_night">Tokyo Night</string>
     <string name="trace_logs">Trace Logs</string>
     <string name="update_none">None</string>
-    <string name="updates_for_title">Updates for %1$s</string>
     <string name="use_grid">Use Grid</string>
     <string name="use_switch_controller_layout">Use Switch Controller Layout</string>
     <string name="use_virtual_controller">Use Virtual Controller</string>

@@ -55,7 +55,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.input.TextFieldLineLimits
-import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -104,7 +103,6 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.TransformOrigin
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.PathBuilder
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.graphics.vector.path
@@ -409,7 +407,6 @@ class HomeViews {
             }
             val selectedModel = remember { mutableStateOf(viewModel.mainViewModel?.selected) }
             val query = remember { mutableStateOf("") }
-            var refreshUser by remember { mutableStateOf(true) }
             var areBarsVisible by remember { mutableStateOf(true) }
             val isNavigating = remember { mutableStateOf(false) }
             val menuAnchor = remember { mutableStateOf<IntRect?>(null) }
@@ -441,8 +438,6 @@ class HomeViews {
             // Shortcut Dialog State
             val showShortcutDialog = remember { mutableStateOf(false) }
             val shortcutName = remember { mutableStateOf("") }
-
-            val context = LocalContext.current
 
             // Amiibo Launcher (OpenDocument)
             val pickAmiiboLauncher = rememberLauncherForActivityResult(
@@ -476,7 +471,7 @@ class HomeViews {
                 val gm = dialogGame.value
                 if (uri != null && gm != null && activity != null) {
                     val bmp = runCatching {
-                        context.contentResolver.openInputStream(uri).use { BitmapFactory.decodeStream(it) }
+                        activity.contentResolver.openInputStream(uri).use { BitmapFactory.decodeStream(it) }
                     }.getOrNull()
 
                     val label = shortcutName.value.ifBlank { gm.titleName ?: activity.getString(R.string.shortcut_default_label) }
@@ -531,11 +526,7 @@ class HomeViews {
                 viewModel.mainViewModel?.selected = null
             }
 
-            val userPicture = if (refreshUser) {
-                viewModel.mainViewModel?.userViewModel?.openedUser?.userPicture?.takeIf { it.isNotEmpty() }
-            } else {
-                null
-            }
+            val userPicture = viewModel.mainViewModel?.userViewModel?.openedUser?.userPicture?.takeIf { it.isNotEmpty() }
 
             // --- Box around scaffold
             Box(Modifier.fillMaxSize()) {
@@ -734,7 +725,6 @@ class HomeViews {
                                 showLoading.value = true
 
                                 // Push cheats before starting (Auto-start path)
-                                val tId = gm.titleId ?: ""
                                 val act = viewModel.activity
 
                                 val success = viewModel.mainViewModel.loadGame(
@@ -776,7 +766,6 @@ class HomeViews {
                                             if (gmSel != null) {
 
                                                 // Press the cheat buttons before starting (Run button).
-                                                val tId = gmSel.titleId ?: ""
                                                 val act = viewModel.activity
 
                                                 thread {
@@ -1079,7 +1068,6 @@ class HomeViews {
             showError: MutableState<String>,
             menuAnchor: MutableState<IntRect?>
         ) {
-            remember { selectedModel }
             val selectionColor =
                 if (selectedModel.value == gameModel) MaterialTheme.colorScheme.primary.copy(alpha = 0.3f) else Color.Transparent
 
@@ -1104,7 +1092,6 @@ class HomeViews {
                                     showLoading.value = true
 
                                     // Push the cheats before starting
-                                    val tId = gameModel.titleId ?: ""
                                     val act = viewModel.activity
 
                                     val success = viewModel.mainViewModel?.loadGame(gameModel) ?: false
@@ -1218,7 +1205,6 @@ class HomeViews {
             showError: MutableState<String>,
             menuAnchor: MutableState<IntRect?>
         ) {
-            remember { selectedModel }
             val selectionColor =
                 if (selectedModel.value == gameModel) MaterialTheme.colorScheme.primary.copy(alpha = 0.3f) else Color.Transparent
 
@@ -1243,7 +1229,6 @@ class HomeViews {
                                     showLoading.value = true
 
                                     // Push the cheats before starting
-                                    val tId = gameModel.titleId ?: ""
                                     val act = viewModel.activity
 
                                     val success = viewModel.mainViewModel?.loadGame(gameModel) ?: false
@@ -1507,10 +1492,6 @@ private val LibraryGridIcon: ImageVector by lazy {
         roundedSquare(13f, 13f, 8f, 2.5f)
     }.build()
 }
-
-@Composable
-private fun elevatedSurfaceColor(): Color =
-    lerp(MaterialTheme.colorScheme.surface, MaterialTheme.colorScheme.onSurface, 0.08f)
 
 private fun LayoutCoordinates.toWindowIntRect(): IntRect {
     val bounds = boundsInWindow()

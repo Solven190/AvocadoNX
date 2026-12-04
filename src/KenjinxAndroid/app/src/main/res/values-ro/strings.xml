@@ -33,7 +33,6 @@
     <string name="amiibo_slot_5_empty">Slotul 5 este gol.</string>
     <string name="anisotropic_filtering">Filtrare anizotropă</string>
     <string name="app_name">Kenji-NX</string>
-    <string name="app_name_optimized">Kenji-NX Optimized</string>
     <string name="aspect_ratio">Raport de aspect</string>
     <string name="aspect_ratio_stretch">Întindere pe fereastră</string>
     <string name="available_users">Utilizatori disponibili</string>
@@ -183,7 +182,6 @@
     <string name="disable_threaded_rendering">Dezactivare randare multi-fir</string>
     <string name="dlc_empty">Niciun DLC instalat</string>
     <string name="dlc_empty_hint">Instalează un fișier DLC pentru a-l vedea aici.</string>
-    <string name="dlc_for_title">DLC pentru %1$s</string>
     <string name="docked_mode">Mod andocat</string>
     <string name="dram_size">Dimensiune DRAM</string>
     <string name="dram_size_10gib">10GiB</string>
@@ -332,7 +330,6 @@
     <string name="saves_deleted">Datele salvate au fost șterse</string>
     <string name="saves_export_zip">Exportare ZIP</string>
     <string name="saves_import_zip">Importare ZIP</string>
-    <string name="saves_no_save">Nu au fost găsite date salvate pentru acest joc.</string>
     <string name="saves_title">Manager salvări</string>
     <string name="saves_backup_all_action">Copie de rezervă</string>
     <string name="saves_empty_title">Nu au fost găsite date salvate</string>
@@ -424,7 +421,6 @@
     <string name="theme_tokyo_night">Noapte Tokyo</string>
     <string name="trace_logs">Jurnale trace</string>
     <string name="update_none">Niciuna</string>
-    <string name="updates_for_title">Actualizări pentru %1$s</string>
     <string name="use_grid">Utilizare grilă</string>
     <string name="use_switch_controller_layout">Utilizare aspect controler Switch</string>
     <string name="use_virtual_controller">Utilizare controler virtual</string>

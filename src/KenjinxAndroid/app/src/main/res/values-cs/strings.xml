@@ -33,7 +33,6 @@
     <string name="amiibo_slot_5_empty">Slot 5 je prázdný.</string>
     <string name="anisotropic_filtering">Anizotropní filtrování</string>
     <string name="app_name">Kenji-NX</string>
-    <string name="app_name_optimized">Kenji-NX Optimized</string>
     <string name="aspect_ratio">Poměr stran</string>
     <string name="aspect_ratio_stretch">Roztáhnout na okno</string>
     <string name="available_users">Dostupní uživatelé</string>
@@ -183,7 +182,6 @@
     <string name="disable_threaded_rendering">Zakázat vláknové vykreslování</string>
     <string name="dlc_empty">Není nainstalováno žádné DLC</string>
     <string name="dlc_empty_hint">Nainstalujte soubor DLC, aby se zde zobrazil.</string>
-    <string name="dlc_for_title">DLC pro %1$s</string>
     <string name="docked_mode">Dokovaný režim</string>
     <string name="dram_size">Velikost DRAM</string>
     <string name="dram_size_10gib">10GiB</string>
@@ -332,7 +330,6 @@
     <string name="saves_deleted">Uložená data byla smazána</string>
     <string name="saves_export_zip">Exportovat ZIP</string>
     <string name="saves_import_zip">Importovat ZIP</string>
-    <string name="saves_no_save">Pro tuto hru nebyla nalezena žádná uložená data.</string>
     <string name="saves_title">Správce uložení</string>
     <string name="saves_backup_all_action">Zálohovat</string>
     <string name="saves_empty_title">Nebyla nalezena žádná uložená data</string>
@@ -424,7 +421,6 @@
     <string name="theme_tokyo_night">Tokijská noc</string>
     <string name="trace_logs">Protokoly trace</string>
     <string name="update_none">Žádné</string>
-    <string name="updates_for_title">Aktualizace pro %1$s</string>
     <string name="use_grid">Použít mřížku</string>
     <string name="use_switch_controller_layout">Použít rozložení ovladače Switch</string>
     <string name="use_virtual_controller">Použít virtuální ovladač</string>

@@ -21,11 +21,7 @@ class VulkanDriverViewModel(val activity: MainActivity) {
     }
 
     private fun getAppPath(): String {
-        var appPath =
-            MainActivity.AppPath
-        appPath += "/"
-
-        return appPath
+        return MainActivity.AppPath + "/"
     }
 
     fun ensureDriverPath(): File {

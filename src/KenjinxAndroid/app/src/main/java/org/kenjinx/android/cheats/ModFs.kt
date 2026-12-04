@@ -46,7 +46,7 @@ private fun File.safeDeleteRecursively(): Boolean {
     if (!exists()) return true
     return try {
         walkBottomUp().forEach {
-            runCatching { if (it.isDirectory) it.delete() else it.delete() }
+            runCatching { it.delete() }
         }
         !exists()
     } catch (_: Throwable) {

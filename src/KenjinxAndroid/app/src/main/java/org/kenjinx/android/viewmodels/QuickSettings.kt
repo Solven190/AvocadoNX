@@ -39,7 +39,6 @@ class QuickSettings(val activity: Activity) {
         Ratio4x3(4f / 3f),
         Ratio21x9(21f / 9f),
         Ratio16x10(16f / 10f),
-        // Unused; the game fills the screen instead of keeping a ratio.
         Stretch(0f)
     }
 

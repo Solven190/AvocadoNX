@@ -33,7 +33,6 @@
     <string name="amiibo_slot_5_empty">Plats 5 är tom.</string>
     <string name="anisotropic_filtering">Anisotropisk filtrering</string>
     <string name="app_name">Kenji-NX</string>
-    <string name="app_name_optimized">Kenji-NX Optimized</string>
     <string name="aspect_ratio">Bildförhållande</string>
     <string name="aspect_ratio_stretch">Sträck till fönster</string>
     <string name="available_users">Tillgängliga användare</string>
@@ -183,7 +182,6 @@
     <string name="disable_threaded_rendering">Inaktivera trådad rendering</string>
     <string name="dlc_empty">Ingen DLC installerad</string>
     <string name="dlc_empty_hint">Installera en DLC-fil för att se den här.</string>
-    <string name="dlc_for_title">DLC för %1$s</string>
     <string name="docked_mode">Dockat läge</string>
     <string name="dram_size">DRAM-storlek</string>
     <string name="dram_size_10gib">10GiB</string>
@@ -332,7 +330,6 @@
     <string name="saves_deleted">Sparade data har tagits bort</string>
     <string name="saves_export_zip">Exportera ZIP</string>
     <string name="saves_import_zip">Importera ZIP</string>
-    <string name="saves_no_save">Inga sparade data hittades för detta spel.</string>
     <string name="saves_title">Save-hanterare</string>
     <string name="saves_backup_all_action">Säkerhetskopiera</string>
     <string name="saves_empty_title">Inga sparade data hittades</string>
@@ -424,7 +421,6 @@
     <string name="theme_tokyo_night">Tokyonatt</string>
     <string name="trace_logs">Spårningsloggar</string>
     <string name="update_none">Ingen</string>
-    <string name="updates_for_title">Uppdateringar för %1$s</string>
     <string name="use_grid">Använd rutnät</string>
     <string name="use_switch_controller_layout">Använd Switch-handkontrollslayout</string>
     <string name="use_virtual_controller">Använd virtuell handkontroll</string>

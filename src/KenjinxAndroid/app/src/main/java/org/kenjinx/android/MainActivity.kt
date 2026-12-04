@@ -210,7 +210,7 @@ class MainActivity : BaseActivity() {
                 return
             }
 
-            try { mainViewModel?.gameHost?.rebindNativeWindow(force = true) } catch (_: Throwable) {}
+            try { mainViewModel?.gameHost?.rebindNativeWindow() } catch (_: Throwable) {}
 
             if (!KenjinxNative.reattachWindowIfReady()) {
                 handler.postDelayed(this, REATTACH_DELAY_MS)
@@ -480,7 +480,7 @@ class MainActivity : BaseActivity() {
         handler.removeCallbacks(reattachWindowWhenReady)
         handler.removeCallbacks(enablePresentWhenReady)
 
-        try { mainViewModel?.gameHost?.rebindNativeWindow(force = true) } catch (_: Throwable) {}
+        try { mainViewModel?.gameHost?.rebindNativeWindow() } catch (_: Throwable) {}
 
         handler.postDelayed(delayedHandleIntent, 10)
 
@@ -515,7 +515,7 @@ class MainActivity : BaseActivity() {
             if (wantPresentEnabled) return
 
             setPresentEnabled(false, "focus gained → pre-rebind")
-            try { mainViewModel?.gameHost?.rebindNativeWindow(force = true) } catch (_: Throwable) {}
+            try { mainViewModel?.gameHost?.rebindNativeWindow() } catch (_: Throwable) {}
             handler.postDelayed(reattachWindowWhenReady, 150L)
             val rot = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) display?.rotation else null
             handler.postDelayed({ try { mainViewModel?.gameHost?.postReattachKicks(rot) } catch (_: Throwable) {} }, 200L)

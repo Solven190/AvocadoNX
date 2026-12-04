@@ -69,14 +69,6 @@ fun saveThemeMode(context: Context, mode: ThemeMode) {
     triggerThemeRecompose()
 }
 
-fun saveCustomAccent(context: Context, accent: Color) {
-    themePrefs(context).edit()
-        .putInt(KEY_CUSTOM_ACCENT, accent.toArgb())
-        .putString(KEY_THEME, AppThemeEnum.CUSTOM.name)
-        .apply()
-    triggerThemeRecompose()
-}
-
 fun getSavedTheme(context: Context): AppThemeEnum {
     val name = themePrefs(context).getString(KEY_THEME, null) ?: return DEFAULT_THEME
     return legacyThemeNames[name]

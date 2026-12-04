@@ -365,7 +365,7 @@ class SettingsViewModel(val activity: MainActivity) {
             return
         }
         selectedKeyFile?.apply {
-            val outputFolder = File(MainActivity.AppPath + "/system")
+            File(MainActivity.AppPath + "/system").mkdirs()
             val outputFile = File(MainActivity.AppPath + "/system/" + name)
             outputFile.delete()
             installState.value = KeyInstallState.Install

@@ -33,7 +33,6 @@
     <string name="amiibo_slot_5_empty">स्लॉट 5 खाली है।</string>
     <string name="anisotropic_filtering">एनिसोट्रोपिक फ़िल्टरिंग</string>
     <string name="app_name">Kenji-NX</string>
-    <string name="app_name_optimized">Kenji-NX Optimized</string>
     <string name="aspect_ratio">पहलू अनुपात</string>
     <string name="aspect_ratio_stretch">विंडो तक खींचें</string>
     <string name="available_users">उपलब्ध उपयोगकर्ता</string>
@@ -183,7 +182,6 @@
     <string name="disable_threaded_rendering">थ्रेडेड रेंडरिंग अक्षम करें</string>
     <string name="dlc_empty">कोई DLC इंस्टॉल नहीं है</string>
     <string name="dlc_empty_hint">DLC फ़ाइल इंस्टॉल करें, वह यहाँ दिखाई देगी।</string>
-    <string name="dlc_for_title">%1$s के लिए DLC</string>
     <string name="docked_mode">डॉक्ड मोड</string>
     <string name="dram_size">DRAM आकार</string>
     <string name="dram_size_10gib">10GiB</string>
@@ -332,7 +330,6 @@
     <string name="saves_deleted">सेव डेटा हटा दिया गया</string>
     <string name="saves_export_zip">ZIP निर्यात करें</string>
     <string name="saves_import_zip">ZIP आयात करें</string>
-    <string name="saves_no_save">इस गेम के लिए कोई सेव डेटा नहीं मिला।</string>
     <string name="saves_title">सेव मैनेजर</string>
     <string name="saves_backup_all_action">बैकअप</string>
     <string name="saves_empty_title">कोई सेव डेटा नहीं मिला</string>
@@ -424,7 +421,6 @@
     <string name="theme_tokyo_night">टोक्यो नाइट</string>
     <string name="trace_logs">ट्रेस लॉग्स</string>
     <string name="update_none">कोई नहीं</string>
-    <string name="updates_for_title">%1$s के लिए अपडेट्स</string>
     <string name="use_grid">ग्रिड उपयोग करें</string>
     <string name="use_switch_controller_layout">Switch कंट्रोलर लेआउट उपयोग करें</string>
     <string name="use_virtual_controller">वर्चुअल कंट्रोलर उपयोग करें</string>

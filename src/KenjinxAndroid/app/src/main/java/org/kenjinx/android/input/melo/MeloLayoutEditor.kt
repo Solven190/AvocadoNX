@@ -1,19 +1,16 @@
 package org.kenjinx.android.input.melo
 
-import android.content.Context
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
@@ -762,25 +759,4 @@ private fun MeloToggleRow(
         }
         Switch(checked = isOn, onCheckedChange = onCheckedChange)
     }
-}
-
-// Re-exported for the settings screen to reuse the same rows
-@Composable
-fun MeloSettingsSliderRow(
-    title: String,
-    value: Float,
-    valueRange: ClosedFloatingPointRange<Float>,
-    onValueChange: (Float) -> Unit
-) {
-    MeloSliderRow(title = title, value = value, valueRange = valueRange, onValueChange = onValueChange)
-}
-
-@Composable
-fun MeloSettingsToggleRow(
-    title: String,
-    subtitle: String? = null,
-    isOn: Boolean,
-    onCheckedChange: (Boolean) -> Unit
-) {
-    MeloToggleRow(title = title, subtitle = subtitle, isOn = isOn, onCheckedChange = onCheckedChange)
 }

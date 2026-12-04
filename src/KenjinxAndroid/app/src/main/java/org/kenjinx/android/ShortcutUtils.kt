@@ -78,10 +78,9 @@ object ShortcutUtils {
         val mainHandler = Handler(Looper.getMainLooper())
         val decorView = activity.window?.decorView
         var restored = false
-        var touchScheduled = false
         var pinResultReceiver: BroadcastReceiver? = null
 
-        fun restoreOrientation(@Suppress("UNUSED_PARAMETER") reason: String) {
+        fun restoreOrientation() {
             if (restored) return
             restored = true
             try { decorView?.setOnTouchListener(null) } catch (_: Exception) {}
@@ -114,7 +113,7 @@ object ShortcutUtils {
         val ACTION_PIN_RESULT = "${activity.packageName}.PIN_SHORTCUT_RESULT"
         pinResultReceiver = object : BroadcastReceiver() {
             override fun onReceive(context: Context?, intent: Intent?) {
-                restoreOrientation("intent-callback")
+                restoreOrientation()
             }
         }
         val filter = IntentFilter(ACTION_PIN_RESULT)
@@ -143,7 +142,7 @@ object ShortcutUtils {
         } else {
             // Fallback: No system dialog → add dynamically and dismiss immediately
             sm.addDynamicShortcuts(listOf(shortcut))
-            restoreOrientation("no-pin-support")
+            restoreOrientation()
             return true
         }
     }

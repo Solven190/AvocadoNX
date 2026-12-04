@@ -132,7 +132,6 @@ object KenjinxNative : KenjinxNativeJna by jnaInstance {
     // 0 = Auto, 1 = SingleThread (Disable Threaded), 2 = Threaded
     private const val THREADING_AUTO = 0
     private const val THREADING_SINGLE = 1
-    private const val THREADING_THREADED = 2
 
     override fun graphicsSetBackendThreading(mode: Int) {
         try {
@@ -152,14 +151,6 @@ object KenjinxNative : KenjinxNativeJna by jnaInstance {
 
     override fun graphicsSetPresentEnabled(enabled: Boolean) {
         try { jnaInstance.graphicsSetPresentEnabled(enabled) } catch (_: Throwable) { /* ignore */ }
-    }
-
-    // Secure deviceResize implementation (pure rendering)
-    override fun deviceResize(width: Int, height: Int) {
-        try {
-            graphicsRendererSetSize(width, height)
-            inputSetClientSize(width, height)
-        } catch (_: Throwable) { /* ignore */ }
     }
 
     // Robust graphicsInitialize with QCOM heuristics + fallback → SingleThread

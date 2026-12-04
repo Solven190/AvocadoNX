@@ -14,6 +14,7 @@ import com.anggrayudi.storage.extension.launchOnUiThread
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Semaphore
 import org.kenjinx.android.IGameController
+import org.kenjinx.android.BackendThreading
 import org.kenjinx.android.GameHost
 import org.kenjinx.android.Logging
 import org.kenjinx.android.MainActivity
@@ -199,7 +200,7 @@ class MainViewModel(val activity: MainActivity) {
         PerGameSettingsStore.applyTo(settings, activity, game.titleId)
 
         // 0=Auto, 1=SingleThread, 2=Threaded
-        val backendMode = if (settings.disableThreadedRendering) 1 else 2
+        val backendMode = if (settings.disableThreadedRendering) BackendThreading.Off.ordinal else BackendThreading.On.ordinal
 
         var success = KenjinxNative.graphicsInitialize(
             enableMacroHLE = settings.enableMacroHLE,
@@ -218,7 +219,6 @@ class MainViewModel(val activity: MainActivity) {
 
         nativeInterop.VkRequiredExtensions = arrayOf("VK_KHR_surface", "VK_KHR_android_surface")
         nativeInterop.VkCreateSurface = nativeHelpers.getCreateSurfacePtr()
-        nativeInterop.SurfaceHandle = 0
 
         val driverViewModel = VulkanDriverViewModel(activity)
         val drivers = driverViewModel.getAvailableDrivers()
@@ -321,7 +321,7 @@ class MainViewModel(val activity: MainActivity) {
         val settings = QuickSettings(activity)
 
         // 0=Auto, 1=SingleThread, 2=Threaded
-        val backendMode = if (settings.disableThreadedRendering) 1 else 2
+        val backendMode = if (settings.disableThreadedRendering) BackendThreading.Off.ordinal else BackendThreading.On.ordinal
 
         var success = KenjinxNative.graphicsInitialize(
             enableMacroHLE = settings.enableMacroHLE,
@@ -340,7 +340,6 @@ class MainViewModel(val activity: MainActivity) {
 
         nativeInterop.VkRequiredExtensions = arrayOf("VK_KHR_surface", "VK_KHR_android_surface")
         nativeInterop.VkCreateSurface = nativeHelpers.getCreateSurfacePtr()
-        nativeInterop.SurfaceHandle = 0
 
         val driverViewModel = VulkanDriverViewModel(activity)
         val drivers = driverViewModel.getAvailableDrivers()

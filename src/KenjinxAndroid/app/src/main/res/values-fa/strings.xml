@@ -33,7 +33,6 @@
     <string name="amiibo_slot_5_empty">شکاف 5 خالی است.</string>
     <string name="anisotropic_filtering">فیلتر ناهمسانگرد</string>
     <string name="app_name">Kenji-NX</string>
-    <string name="app_name_optimized">Kenji-NX Optimized</string>
     <string name="aspect_ratio">نسبت ابعاد</string>
     <string name="aspect_ratio_stretch">کشیدن تا پنجره</string>
     <string name="available_users">کاربران موجود</string>
@@ -183,7 +182,6 @@
     <string name="disable_threaded_rendering">غیرفعال کردن رندر چندنخی</string>
     <string name="dlc_empty">هیچ DLC نصب نشده است</string>
     <string name="dlc_empty_hint">یک فایل DLC نصب کنید تا اینجا نمایش داده شود.</string>
-    <string name="dlc_for_title">DLC برای %1$s</string>
     <string name="docked_mode">حالت داک</string>
     <string name="dram_size">اندازه DRAM</string>
     <string name="dram_size_10gib">10GiB</string>
@@ -332,7 +330,6 @@
     <string name="saves_deleted">داده‌های ذخیره حذف شد</string>
     <string name="saves_export_zip">صادر کردن ZIP</string>
     <string name="saves_import_zip">وارد کردن ZIP</string>
-    <string name="saves_no_save">برای این بازی داده ذخیره‌ای پیدا نشد.</string>
     <string name="saves_title">مدیر ذخیره</string>
     <string name="saves_backup_all_action">پشتیبان</string>
     <string name="saves_empty_title">داده ذخیره‌ای پیدا نشد</string>
@@ -424,7 +421,6 @@
     <string name="theme_tokyo_night">شب توکیو</string>
     <string name="trace_logs">گزارش‌های ردیابی</string>
     <string name="update_none">هیچ‌کدام</string>
-    <string name="updates_for_title">به‌روزرسانی‌ها برای %1$s</string>
     <string name="use_grid">استفاده از شبکه</string>
     <string name="use_switch_controller_layout">استفاده از چیدمان کنترلر Switch</string>
     <string name="use_virtual_controller">استفاده از کنترلر مجازی</string>

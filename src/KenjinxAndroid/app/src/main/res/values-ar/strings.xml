@@ -33,7 +33,6 @@
     <string name="amiibo_slot_5_empty">الخانة 5 فارغة.</string>
     <string name="anisotropic_filtering">الترشيح متباين الخواص</string>
     <string name="app_name">Kenji-NX</string>
-    <string name="app_name_optimized">Kenji-NX Optimized</string>
     <string name="aspect_ratio">نسبة العرض إلى الارتفاع</string>
     <string name="aspect_ratio_stretch">تمديد لملء النافذة</string>
     <string name="available_users">المستخدمون المتاحون</string>
@@ -183,7 +182,6 @@
     <string name="disable_threaded_rendering">تعطيل العرض متعدد الخيوط</string>
     <string name="dlc_empty">لا يوجد محتوى DLC مثبّت</string>
     <string name="dlc_empty_hint">ثبّت ملف DLC ليظهر هنا.</string>
-    <string name="dlc_for_title">محتوى DLC للعبة %1$s</string>
     <string name="docked_mode">وضع الإرساء</string>
     <string name="dram_size">حجم الذاكرة (DRAM)</string>
     <string name="dram_size_10gib">10GiB</string>
@@ -332,7 +330,6 @@
     <string name="saves_deleted">تم حذف بيانات الحفظ</string>
     <string name="saves_export_zip">تصدير ZIP</string>
     <string name="saves_import_zip">استيراد ZIP</string>
-    <string name="saves_no_save">لا توجد بيانات حفظ لهذه اللعبة.</string>
     <string name="saves_title">مدير الحفظ</string>
     <string name="saves_backup_all_action">نسخ احتياطي</string>
     <string name="saves_empty_title">لا توجد بيانات حفظ</string>
@@ -447,7 +444,6 @@
 
     <string name="trace_logs">سجلات التتبع</string>
     <string name="update_none">بلا</string>
-    <string name="updates_for_title">تحديثات اللعبة %1$s</string>
     <string name="use_grid">استخدام الشبكة</string>
     <string name="use_switch_controller_layout">استخدام تخطيط أزرار Switch</string>
     <string name="use_virtual_controller">استخدام الكنترولر الافتراضي</string>

@@ -33,7 +33,6 @@
     <string name="amiibo_slot_5_empty">Slot 5 kosong.</string>
     <string name="anisotropic_filtering">Pemfilteran Anisotropik</string>
     <string name="app_name">Kenji-NX</string>
-    <string name="app_name_optimized">Kenji-NX Optimized</string>
     <string name="aspect_ratio">Rasio aspek</string>
     <string name="aspect_ratio_stretch">Regangkan ke jendela</string>
     <string name="available_users">Pengguna Tersedia</string>
@@ -183,7 +182,6 @@
     <string name="disable_threaded_rendering">Nonaktifkan Rendering Berulir</string>
     <string name="dlc_empty">Tidak ada DLC terpasang</string>
     <string name="dlc_empty_hint">Pasang file DLC untuk melihatnya di sini.</string>
-    <string name="dlc_for_title">DLC untuk %1$s</string>
     <string name="docked_mode">Mode Dock</string>
     <string name="dram_size">Ukuran DRAM</string>
     <string name="dram_size_10gib">10GiB</string>
@@ -332,7 +330,6 @@
     <string name="saves_deleted">Data simpanan dihapus</string>
     <string name="saves_export_zip">Ekspor ZIP</string>
     <string name="saves_import_zip">Impor ZIP</string>
-    <string name="saves_no_save">Tidak ditemukan data simpanan untuk game ini.</string>
     <string name="saves_title">Manajer Save</string>
     <string name="saves_backup_all_action">Cadangkan</string>
     <string name="saves_empty_title">Tidak ditemukan data simpanan</string>
@@ -424,7 +421,6 @@
     <string name="theme_tokyo_night">Malam Tokyo</string>
     <string name="trace_logs">Log Trace</string>
     <string name="update_none">Tidak ada</string>
-    <string name="updates_for_title">Update untuk %1$s</string>
     <string name="use_grid">Gunakan Grid</string>
     <string name="use_switch_controller_layout">Gunakan Tata Letak Kontroler Switch</string>
     <string name="use_virtual_controller">Gunakan Kontroler Virtual</string>

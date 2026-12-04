@@ -30,12 +30,10 @@ class GameHost(context: Context?, private val mainViewModel: MainViewModel) : Su
     private var game: GameModel? = null
 
     private var _isClosed: Boolean = false
-    private var _renderingThreadWatcher: Thread? = null
     private var _height: Int = 0
     private var _width: Int = 0
     private var _updateThread: Thread? = null
     private var _guestThread: Thread? = null
-    private var _isInit: Boolean = false
     private var _isStarted: Boolean = false
     private val _nativeWindow: NativeWindow
 
@@ -98,7 +96,7 @@ class GameHost(context: Context?, private val mainViewModel: MainViewModel) : Su
      * (Re)bind the current ANativeWindow to the renderer.
      * Forces a fresh native pointer and passes it to C#.
      */
-    fun rebindNativeWindow(force: Boolean = false) {
+    fun rebindNativeWindow() {
         if (_isClosed) return
         try {
             currentSurface = _nativeWindow.requeryWindowHandle()
@@ -147,7 +145,7 @@ class GameHost(context: Context?, private val mainViewModel: MainViewModel) : Su
         ghLog("surfaceCreated")
         // Bind early so that the service is already in place before we start
         ensureServiceStartedAndBound()
-        rebindNativeWindow(force = true)
+        rebindNativeWindow()
     }
 
     override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) {
@@ -155,7 +153,7 @@ class GameHost(context: Context?, private val mainViewModel: MainViewModel) : Su
         if (_isClosed) return
 
         // Always rebind – even if the size remains the same
-        rebindNativeWindow(force = true)
+        rebindNativeWindow()
 
         val sizeChanged = (_width != width || _height != height)
         _width = width
@@ -223,7 +221,7 @@ class GameHost(context: Context?, private val mainViewModel: MainViewModel) : Su
         if (_isStarted) return
 
         // Do NOT set _isStarted = true immediately → first prepare everything
-        rebindNativeWindow(force = true)
+        rebindNativeWindow()
 
         game = if (mainViewModel.isMiiEditorLaunched) null else mainViewModel.gameModel
 
@@ -317,7 +315,6 @@ class GameHost(context: Context?, private val mainViewModel: MainViewModel) : Su
     fun close() {
         ghLog("close()")
         _isClosed = true
-        _isInit = false
         _isStarted = false
         _inputInitialized = false
 
@@ -334,7 +331,6 @@ class GameHost(context: Context?, private val mainViewModel: MainViewModel) : Su
 
         // Fallback: Terminate local thread
         try { _updateThread?.join(200) } catch (_: Throwable) {}
-        try { _renderingThreadWatcher?.join(200) } catch (_: Throwable) {}
         try { _guestThread?.join(1000) } catch (_: Throwable) {}
 
         if (!(emuBound && _startedViaService)) {
@@ -384,7 +380,7 @@ class GameHost(context: Context?, private val mainViewModel: MainViewModel) : Su
 
         if (isSideFlip) {
             try { KenjinxNative.setSurfaceRotationByAndroidRotation(rotation) } catch (_: Throwable) {}
-            rebindNativeWindow(force = true)
+            rebindNativeWindow()
             val now = android.os.SystemClock.uptimeMillis()
             if (now - lastKickAt >= 300L && _inputInitialized && MainActivity.mainViewModel?.rendererReady == true) {
                 lastKickAt = now

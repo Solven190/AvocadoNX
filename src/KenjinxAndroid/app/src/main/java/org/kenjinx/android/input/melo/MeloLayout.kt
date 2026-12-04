@@ -96,11 +96,6 @@ object MeloLayoutStore {
         runCatching { file(context, gameId).delete() }
     }
 
-    fun resetAll(context: Context) {
-        pendingSave?.cancel()
-        runCatching { dir(context).deleteRecursively() }
-    }
-
     fun hasCustomLayout(context: Context, gameId: String): Boolean =
         file(context, gameId).exists()
 

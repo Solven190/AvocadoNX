@@ -48,14 +48,6 @@ class Logging(private var viewModel: MainViewModel) {
             }
         }
     }
-
-    fun clearLogs() {
-        if (File(logPath).exists()) {
-            File(logPath).deleteRecursively()
-        }
-
-        File(logPath).mkdirs()
-    }
 }
 
 enum class LogLevel {

@@ -85,9 +85,6 @@ object PerGameSettingsStore {
         runCatching { file(context, titleId).delete() }
     }
 
-    fun hasCustom(context: Context, titleId: String): Boolean =
-        titleId.isNotEmpty() && file(context, titleId).exists()
-
     // Load a game's overrides and make them the active ones for the run.
     // Returns the loaded overrides (empty when the game has none).
     fun activate(context: Context, titleId: String?): PerGameSettings {

@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
@@ -49,7 +48,6 @@ class MeloTouchRouter {
         val id: String,
         var bounds: Rect,
         var isCircular: Boolean,
-        var acceptsSlide: Boolean,
         var slideable: Boolean,
         var onPress: () -> Unit,
         var onRelease: () -> Unit
@@ -64,7 +62,6 @@ class MeloTouchRouter {
         id: String,
         bounds: Rect,
         isCircular: Boolean,
-        acceptsSlide: Boolean,
         slideable: Boolean,
         onPress: () -> Unit,
         onRelease: () -> Unit
@@ -73,12 +70,11 @@ class MeloTouchRouter {
         if (existing != null) {
             existing.bounds = bounds
             existing.isCircular = isCircular
-            existing.acceptsSlide = acceptsSlide
             existing.slideable = slideable
             existing.onPress = onPress
             existing.onRelease = onRelease
         } else {
-            targets[id] = Target(id, bounds, isCircular, acceptsSlide, slideable, onPress, onRelease)
+            targets[id] = Target(id, bounds, isCircular, slideable, onPress, onRelease)
         }
     }
 
@@ -391,7 +387,6 @@ fun MeloButton(
             id = def.id,
             bounds = boundsInRoot,
             isCircular = isCircular,
-            acceptsSlide = acceptsSlide,
             slideable = enabled && !isHidden && acceptsSlide,
             onPress = { handlePress() },
             onRelease = { handleRelease() }
@@ -509,9 +504,6 @@ fun MeloButton(
                         drawPath(path, triggerDisc)
                         drawPath(path, outline, style = Stroke(width = strokePx))
                     }
-                }
-                def.kind == MeloButtonKind.StickPress -> {
-                    Box(Modifier.fillMaxSize().background(disc, CircleShape).border(2.dp, outline, CircleShape))
                 }
                 else -> {
                     Box(Modifier.fillMaxSize().background(disc, CircleShape).border(2.dp, outline, CircleShape))
