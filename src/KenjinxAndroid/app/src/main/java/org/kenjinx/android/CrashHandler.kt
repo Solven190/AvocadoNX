@@ -2,6 +2,7 @@ package org.kenjinx.android
 
 import android.os.Build
 import android.os.Process
+import android.util.Log
 import java.io.File
 import java.io.PrintWriter
 import java.io.StringWriter
@@ -17,7 +18,6 @@ import java.lang.Thread.UncaughtExceptionHandler
 class CrashHandler : UncaughtExceptionHandler {
     private val defaultHandler = Thread.getDefaultUncaughtExceptionHandler()
     private var crashLog: StringBuilder = StringBuilder()
-    private val dateFormat = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
     
     companion object {
         private const val LOG_FOLDER = "Logs"
@@ -38,6 +38,7 @@ class CrashHandler : UncaughtExceptionHandler {
     }
 
     private fun generateCrashLog(thread: Thread, throwable: Throwable) {
+        val dateFormat = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
         crashLog.apply {
             append("\n=== Crash Report ===\n")
             append("Date: ${dateFormat.format(Date())}\n")
@@ -80,20 +81,24 @@ class CrashHandler : UncaughtExceptionHandler {
     }
 
     private fun saveCrashLog() {
-        val logDir = File(MainActivity.AppPath, LOG_FOLDER).apply {
-            if (!exists()) mkdirs()
+        val logDir = File(MainActivity.AppPath, LOG_FOLDER)
+        if (!logDir.exists() && !logDir.mkdirs()) {
+            Log.w("CrashHandler", "Could not create log directory: ${logDir.absolutePath}")
         }
 
         val crashLogFile = File(logDir, CRASH_LOG_FILE)
-        
+
         // Rotate log if it's too large
         if (crashLogFile.exists() && crashLogFile.length() > MAX_LOG_SIZE) {
             val backupFile = File(logDir, "${CRASH_LOG_FILE}.old")
             if (backupFile.exists()) backupFile.delete()
-            crashLogFile.renameTo(backupFile)
+            if (!crashLogFile.renameTo(backupFile)) {
+                Log.w("CrashHandler", "Could not rotate crash log: ${crashLogFile.absolutePath}")
+            }
         }
 
         // Write the crash log
         crashLogFile.appendText(crashLog.toString())
+        crashLog.clear()
     }
 }

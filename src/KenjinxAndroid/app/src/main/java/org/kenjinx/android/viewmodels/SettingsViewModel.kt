@@ -372,14 +372,19 @@ class SettingsViewModel(val activity: MainActivity) {
             thread {
                 Thread.sleep(1000)
                 try {
-                    this.openInputStream(activity)?.use { input ->
-                        outputFile.outputStream().use { output ->
-                            input.copyTo(output)
+                    val input = this.openInputStream(activity)
+                    if (input == null) {
+                        installState.value = KeyInstallState.Cancelled
+                    } else {
+                        input.use { stream ->
+                            outputFile.outputStream().use { output ->
+                                stream.copyTo(output)
+                            }
                         }
-                    }
 
-                    KenjinxNative.deviceReloadFilesystem()
-                    installState.value = KeyInstallState.Done
+                        KenjinxNative.deviceReloadFilesystem()
+                        installState.value = KeyInstallState.Done
+                    }
                 } catch (e: Exception) {
                     installState.value = KeyInstallState.Cancelled
                 }
@@ -404,13 +409,17 @@ class SettingsViewModel(val activity: MainActivity) {
                     installState.value = FirmwareInstallState.Verifying
                     thread {
                         val descriptor = activity.contentResolver.openFileDescriptor(file.uri, "rw")
-                        descriptor?.use { d ->
-                            selectedFirmwareVersion = KenjinxNative.deviceVerifyFirmware(d.fd, ext == "xci")
-                            selectedFirmwareFile = file
-                            if (!selectedFirmwareVersion.isEmpty()) {
-                                installState.value = FirmwareInstallState.Query
-                            } else {
-                                installState.value = FirmwareInstallState.Cancelled
+                        if (descriptor == null) {
+                            installState.value = FirmwareInstallState.Cancelled
+                        } else {
+                            descriptor.use { d ->
+                                selectedFirmwareVersion = KenjinxNative.deviceVerifyFirmware(d.fd, ext == "xci")
+                                selectedFirmwareFile = file
+                                if (!selectedFirmwareVersion.isEmpty()) {
+                                    installState.value = FirmwareInstallState.Query
+                                } else {
+                                    installState.value = FirmwareInstallState.Cancelled
+                                }
                             }
                         }
                     }

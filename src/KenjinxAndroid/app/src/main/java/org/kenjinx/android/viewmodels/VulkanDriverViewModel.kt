@@ -48,9 +48,9 @@ class VulkanDriverViewModel(val activity: MainActivity) {
 
         val selectedDriverFile = File(driverFolder.absolutePath + "/selected")
         if (selectedDriverFile.exists()) {
-            selected = selectedDriverFile.readText()
+            selected = runCatching { selectedDriverFile.readText() }.getOrNull() ?: ""
 
-            if (!File(selected).exists()) {
+            if (selected.isNotEmpty() && !File(selected).exists()) {
                 selected = ""
                 saveSelected()
             }
@@ -60,15 +60,17 @@ class VulkanDriverViewModel(val activity: MainActivity) {
 
         for (folder in folders) {
             if (folder.isDirectory && folder.parent == driverFolder.absolutePath) {
-                val meta = File(folder.absolutePath + "/meta.json")
+                runCatching {
+                    val meta = File(folder.absolutePath + "/meta.json")
 
-                if (meta.exists()) {
-                    val metadata = gson.fromJson(meta.readText(), DriverMetadata::class.java)
-                    if (metadata.name.isNotEmpty()) {
-                        val driver = folder.absolutePath + "/${metadata.libraryName}"
-                        metadata.driverPath = driver
-                        if (File(driver).exists())
-                            drivers.add(metadata)
+                    if (meta.exists()) {
+                        val metadata = gson.fromJson(meta.readText(), DriverMetadata::class.java)
+                        if (metadata.name.isNotEmpty()) {
+                            val driver = folder.absolutePath + "/${metadata.libraryName}"
+                            metadata.driverPath = driver
+                            if (File(driver).exists())
+                                drivers.add(metadata)
+                        }
                     }
                 }
             }

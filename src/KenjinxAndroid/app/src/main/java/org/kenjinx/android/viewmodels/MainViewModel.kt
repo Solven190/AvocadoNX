@@ -239,10 +239,16 @@ class MainViewModel(val activity: MainActivity) {
                 val driver = File(driverViewModel.selected)
                 val parent = driver.parentFile
                 if (parent != null) {
-                    for (file in parent.walkTopDown()) {
-                        if (file.absolutePath == parent.absolutePath)
-                            continue
-                        file.copyTo(File(privateDriverPath + file.name), true)
+                    try {
+                        for (file in parent.walkTopDown()) {
+                            if (file.absolutePath == parent.absolutePath)
+                                continue
+                            if (file.isDirectory)
+                                continue
+                            file.copyTo(File(privateDriverPath + file.name), true)
+                        }
+                    } catch (e: Exception) {
+                        Log.w("MainViewModel", "Failed to copy driver files", e)
                     }
                 }
 
@@ -356,10 +362,16 @@ class MainViewModel(val activity: MainActivity) {
                 val driver = File(driverViewModel.selected)
                 val parent = driver.parentFile
                 if (parent != null) {
-                    for (file in parent.walkTopDown()) {
-                        if (file.absolutePath == parent.absolutePath)
-                            continue
-                        file.copyTo(File(privateDriverPath + file.name), true)
+                    try {
+                        for (file in parent.walkTopDown()) {
+                            if (file.absolutePath == parent.absolutePath)
+                                continue
+                            if (file.isDirectory)
+                                continue
+                            file.copyTo(File(privateDriverPath + file.name), true)
+                        }
+                    } catch (e: Exception) {
+                        Log.w("MainViewModel", "Failed to copy driver files", e)
                     }
                 }
 

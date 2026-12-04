@@ -186,9 +186,9 @@ class TitleUpdateViewModel(val titleId: String) {
 
         data = TitleUpdateMetadata()
         if (File(jsonPath).exists()) {
-            val gson = Gson()
-            data = gson.fromJson(File(jsonPath).readText(), TitleUpdateMetadata::class.java)
-
+            data = runCatching {
+                Gson().fromJson(File(jsonPath).readText(), TitleUpdateMetadata::class.java)
+            }.getOrNull() ?: TitleUpdateMetadata()
         }
         currentPaths = data?.paths ?: mutableListOf()
         storageHelper = MainActivity.StorageHelper!!

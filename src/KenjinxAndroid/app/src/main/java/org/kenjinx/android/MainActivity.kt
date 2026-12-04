@@ -325,7 +325,7 @@ class MainActivity : BaseActivity() {
         motionSensorManager = MotionSensorManager(this)
         Thread.setDefaultUncaughtExceptionHandler(crashHandler)
 
-        AppPath = this.getExternalFilesDir(null)!!.absolutePath
+        AppPath = this.getExternalFilesDir(null)?.absolutePath ?: filesDir.absolutePath
 
         deleteLegacyUpdateFolders()
 
@@ -359,7 +359,8 @@ class MainActivity : BaseActivity() {
         }
 
         storedIntent = intent
-        rotLog("onCreate: initial display.rotation=${display?.rotation} → ${deg(display?.rotation)}°")
+        val initialRot = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) display?.rotation else null
+        rotLog("onCreate: initial display.rotation=$initialRot → ${deg(initialRot)}°")
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -623,7 +624,7 @@ class MainActivity : BaseActivity() {
     @RequiresApi(Build.VERSION_CODES.R)
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
-        val rot = this.display?.rotation
+        val rot = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) this.display?.rotation else null
         val old = lastKnownRotation
         lastKnownRotation = rot
 

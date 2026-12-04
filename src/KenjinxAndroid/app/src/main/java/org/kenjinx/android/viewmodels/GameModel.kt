@@ -20,7 +20,7 @@ class GameModel(var file: DocumentFile, val context: Context) {
     }
     var descriptor: ParcelFileDescriptor? = null
     var fileName = file.name
-    var fileBaseName: String? = fileName?.substringBeforeLast(".", fileName!!)
+    var fileBaseName: String? = fileName?.substringBeforeLast(".", fileName ?: "")
     var fileSize = 0.0
     var titleName: String? = null
     var titleId: String? = null
@@ -51,7 +51,11 @@ class GameModel(var file: DocumentFile, val context: Context) {
     }
 
     fun open(): Int {
-        descriptor = context.contentResolver.openFileDescriptor(file.uri, "rw")
+        descriptor = try {
+            context.contentResolver.openFileDescriptor(file.uri, "rw")
+        } catch (_: Exception) {
+            null
+        }
 
         return descriptor?.fd ?: 0
     }

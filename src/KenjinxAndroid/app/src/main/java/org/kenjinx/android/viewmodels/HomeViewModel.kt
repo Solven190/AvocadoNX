@@ -1,6 +1,7 @@
 package org.kenjinx.android.viewmodels
 
 import android.content.SharedPreferences
+import android.util.Log
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.snapshots.SnapshotStateList
@@ -55,8 +56,9 @@ class HomeViewModel(
 
     fun filter(query: String) {
         val normalizedQuery = query.trim().lowercase(Locale.getDefault())
+        val snapshot = loadedCache.toList()
         gameList.clear()
-        gameList.addAll(loadedCache.filter {
+        gameList.addAll(snapshot.filter {
             it.titleName != null && it.titleName!!.isNotEmpty() && (normalizedQuery
                 .isEmpty() || it.titleName!!.lowercase(Locale.getDefault())
                 .contains(normalizedQuery))
@@ -123,6 +125,8 @@ class HomeViewModel(
                 try {
                     autoloadContent()
                 } catch (_: Throwable) { }
+            } catch (e: Throwable) {
+                Log.e("HomeViewModel", "Game library scan failed", e)
             } finally {
                 isLoading.value = false
                 GlobalScope.launch(Dispatchers.Main){

@@ -212,8 +212,9 @@ class DlcViewModel(val titleId: String) {
         if (File(jsonPath).exists()) {
             val gson = Gson()
             val typeToken = object : TypeToken<MutableList<DlcContainerList>>() {}.type
-            data =
+            data = runCatching {
                 gson.fromJson<MutableList<DlcContainerList>>(File(jsonPath).readText(), typeToken)
+            }.getOrNull() ?: mutableListOf()
         }
     }
 }

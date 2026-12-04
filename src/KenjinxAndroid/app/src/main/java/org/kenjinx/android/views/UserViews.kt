@@ -22,6 +22,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -103,19 +104,20 @@ class UserViews {
                         ) {
                             if (viewModel.userViewModel.openedUser.id.isNotEmpty()) {
                                 val openUser = viewModel.userViewModel.openedUser
-                                Image(
-                                    bitmap = BitmapFactory.decodeByteArray(
-                                        openUser.userPicture,
-                                        0,
-                                        openUser.userPicture?.size ?: 0
-                                    ).asImageBitmap(),
-                                    contentDescription = stringResource(R.string.selected_user_image),
-                                    contentScale = ContentScale.Crop,
-                                    modifier = Modifier
-                                        .padding(4.dp)
-                                        .size(48.dp)
-                                        .clip(CircleShape)
-                                )
+                                val userBitmap = openUser.userPicture?.let {
+                                    BitmapFactory.decodeByteArray(it, 0, it.size)?.asImageBitmap()
+                                }
+                                if (userBitmap != null) {
+                                    Image(
+                                        bitmap = userBitmap,
+                                        contentDescription = stringResource(R.string.selected_user_image),
+                                        contentScale = ContentScale.Crop,
+                                        modifier = Modifier
+                                            .padding(4.dp)
+                                            .size(48.dp)
+                                            .clip(CircleShape)
+                                    )
+                                }
                                 Column(
                                     modifier = Modifier.fillMaxWidth(),
                                     verticalArrangement = Arrangement.spacedBy(4.dp)
@@ -148,28 +150,37 @@ class UserViews {
                         ) {
                             if (viewModel.userViewModel.userList.isNotEmpty()) {
                                 items(viewModel.userViewModel.userList) { user ->
+                                    val userBitmap = user.userPicture?.let {
+                                        BitmapFactory.decodeByteArray(it, 0, it.size)?.asImageBitmap()
+                                    }
                                     Box(
-                                        contentAlignment = Alignment.Center
+                                        contentAlignment = Alignment.Center,
+                                        modifier = Modifier.combinedClickable(
+                                            onClick = {
+                                                viewModel.userViewModel.openUser(user)
+                                                reload.value = true
+                                            })
                                     ){
-                                        Image(
-                                            bitmap = BitmapFactory.decodeByteArray(
-                                                user.userPicture,
-                                                0,
-                                                user.userPicture?.size ?: 0
+                                        if (userBitmap != null) {
+                                            Image(
+                                                bitmap = userBitmap,
+                                                contentDescription = stringResource(R.string.selected_user_image),
+                                                contentScale = ContentScale.Crop,
+                                                modifier = Modifier
+                                                    .padding(4.dp)
+                                                    .clip(CircleShape)
+                                                    .size(96.dp)
                                             )
-                                                .asImageBitmap(),
-                                            contentDescription = stringResource(R.string.selected_user_image),
-                                            contentScale = ContentScale.Crop,
-                                            modifier = Modifier
-                                                .padding(4.dp)
-                                                .clip(CircleShape)
-                                                .size(96.dp)
-                                                .combinedClickable(
-                                                    onClick = {
-                                                        viewModel.userViewModel.openUser(user)
-                                                        reload.value = true
-                                                    })
-                                        )
+                                        } else {
+                                            Icon(
+                                                Icons.Outlined.Person,
+                                                contentDescription = stringResource(R.string.selected_user_image),
+                                                modifier = Modifier
+                                                    .padding(4.dp)
+                                                    .clip(CircleShape)
+                                                    .size(96.dp)
+                                            )
+                                        }
                                     }
                                 }
                             }

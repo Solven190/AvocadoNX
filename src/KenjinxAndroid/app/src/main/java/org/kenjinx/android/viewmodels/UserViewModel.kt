@@ -15,14 +15,16 @@ class UserViewModel {
         userList.clear()
         val decoder = Base64.getDecoder()
         openedUser = UserModel()
-        openedUser.id = KenjinxNative.userGetOpenedUser()
+        openedUser.id = KenjinxNative.userGetOpenedUser() ?: ""
         if (openedUser.id.isNotEmpty()) {
             openedUser.username = KenjinxNative.userGetUserName(openedUser.id)
-            openedUser.userPicture = decoder.decode(
-                KenjinxNative.userGetUserPicture(
-                    openedUser.id
+            openedUser.userPicture = runCatching {
+                decoder.decode(
+                    KenjinxNative.userGetUserPicture(
+                        openedUser.id
+                    )
                 )
-            )
+            }.getOrNull()
         }
 
         val users = KenjinxNative.userGetAllUsers()
@@ -31,9 +33,11 @@ class UserViewModel {
                 UserModel(
                     user,
                     KenjinxNative.userGetUserName(user),
-                    decoder.decode(
-                        KenjinxNative.userGetUserPicture(user)
-                    )
+                    runCatching {
+                        decoder.decode(
+                            KenjinxNative.userGetUserPicture(user)
+                        )
+                    }.getOrNull()
                 )
             )
         }
