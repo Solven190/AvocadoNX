@@ -1,10 +1,12 @@
 package org.kenjinx.android.viewmodels
 
+import android.widget.Toast
 import androidx.compose.runtime.MutableState
 import com.anggrayudi.storage.file.extension
 import com.anggrayudi.storage.file.openInputStream
 import com.google.gson.Gson
 import org.kenjinx.android.MainActivity
+import org.kenjinx.android.R
 import java.io.BufferedOutputStream
 import java.io.File
 import java.io.FileOutputStream
@@ -104,36 +106,53 @@ class VulkanDriverViewModel(val activity: MainActivity) {
                         val file = files.firstOrNull()
                         file?.apply {
                             val stream = file.openInputStream(storage.context)
-                            stream?.apply {
-                                val name = file.name?.removeSuffix("." + file.extension) ?: ""
-                                val driverFolder = ensureDriverPath()
-                                val extractionFolder = File(driverFolder.absolutePath + "/${name}")
-                                extractionFolder.deleteRecursively()
-                                extractionFolder.mkdirs()
-                                ZipInputStream(stream).use { zip ->
-                                    var entry = zip.nextEntry
-                                    while (entry != null) {
-                                        val filePath =
-                                            extractionFolder.absolutePath + File.separator + entry.name
+                            if (stream == null) {
+                                this@VulkanDriverViewModel.showImportFailed()
+                            } else {
+                                stream.use {
+                                    val name = file.name?.removeSuffix("." + file.extension) ?: ""
+                                    val driverFolder = ensureDriverPath()
+                                    val extractionFolder = File(driverFolder.absolutePath + "/${name}")
+                                    if (name.isBlank() || !this@VulkanDriverViewModel.ensureInside(driverFolder, extractionFolder)) {
+                                        this@VulkanDriverViewModel.showImportFailed()
+                                    } else {
+                                        try {
+                                            extractionFolder.deleteRecursively()
+                                            extractionFolder.mkdirs()
+                                            ZipInputStream(stream).use { zip ->
+                                                var entry = zip.nextEntry
+                                                while (entry != null) {
+                                                    val dest = File(extractionFolder, entry.name)
+                                                    if (!this@VulkanDriverViewModel.ensureInside(extractionFolder, dest)) {
+                                                        zip.closeEntry()
+                                                        entry = zip.nextEntry
+                                                        continue
+                                                    }
 
-                                        if (!entry.isDirectory) {
-                                            File(filePath).delete()
-                                            val bos =
-                                                BufferedOutputStream(FileOutputStream(filePath))
-                                            val bytesIn = ByteArray(4096)
-                                            var read: Int
-                                            while (zip.read(bytesIn)
-                                                    .also { read = it } != -1
-                                            ) {
-                                                bos.write(bytesIn, 0, read)
+                                                    if (!entry.isDirectory) {
+                                                        dest.parentFile?.mkdirs()
+                                                        File(dest.absolutePath).delete()
+                                                        val bos =
+                                                            BufferedOutputStream(FileOutputStream(dest))
+                                                        val bytesIn = ByteArray(4096)
+                                                        var read: Int
+                                                        while (zip.read(bytesIn)
+                                                                .also { read = it } != -1
+                                                        ) {
+                                                            bos.write(bytesIn, 0, read)
+                                                        }
+                                                        bos.close()
+                                                    } else {
+                                                        dest.mkdirs()
+                                                    }
+
+                                                    entry = zip.nextEntry
+                                                }
                                             }
-                                            bos.close()
-                                        } else {
-                                            val dir = File(filePath)
-                                            dir.mkdir()
+                                        } catch (_: Throwable) {
+                                            runCatching { extractionFolder.deleteRecursively() }
+                                            this@VulkanDriverViewModel.showImportFailed()
                                         }
-
-                                        entry = zip.nextEntry
                                     }
                                 }
                             }
@@ -149,6 +168,17 @@ class VulkanDriverViewModel(val activity: MainActivity) {
             )
         }
     }
+
+    private fun showImportFailed() {
+        Toast.makeText(activity, activity.getString(R.string.import_failed), Toast.LENGTH_LONG).show()
+    }
+
+    private fun ensureInside(base: File, child: File): Boolean =
+        try {
+            val basePath = base.canonicalPath
+            val childPath = child.canonicalPath
+            childPath.startsWith(basePath + File.separator)
+        } catch (_: Throwable) { false }
 }
 
 data class DriverMetadata(

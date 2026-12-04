@@ -124,7 +124,7 @@ private fun sanitizeFileName(s: String): String =
 private fun writeFolder0ToZip(
     zos: ZipOutputStream,
     folder0: File,
-    tidUpper: String,
+    entryPrefix: String,
     writtenSoFar: Long,
     total: Long,
     onProgress: (ExportProgress) -> Unit
@@ -133,7 +133,7 @@ private fun writeFolder0ToZip(
     val buf = ByteArray(DEFAULT_BUFFER_SIZE)
 
     fun putFile(f: File, rel: String) {
-        val entryPath = "$tidUpper/$rel"
+        val entryPath = "$entryPrefix/$rel"
         val entry = ZipEntry(entryPath)
         zos.putNextEntry(entry)
         FileInputStream(f).use { inp ->
@@ -159,7 +159,8 @@ private fun writeFolder0ToZip(
 
 /**
  * Create a ZIP file in the following format: The ZIP file should contain a folder named "TITLEID_UPPER/…" and inside that folder,
- * the contents of the "0" folder (not the "0" folder itself).
+ * the contents of the "0" folder (not the "0" folder itself). Every save folder of the title is
+ * included; with more than one folder each one is namespaced by its folder name.
  */
 fun exportSaveToZip(
     activity: Activity,
@@ -168,10 +169,52 @@ fun exportSaveToZip(
     onProgress: (ExportProgress) -> Unit
 ): ExportResult {
     val tidUpper = titleId.trim().uppercase(Locale.ROOT)
-    val primary = pickSaveDirWithMarker(activity, titleId)
-        ?: return ExportResult(false, "Save folder not found. Start game once.")
+    val group = listSaveGroupForTitle(activity, titleId)
+    if (group.isEmpty()) {
+        return ExportResult(false, "Save folder not found. Start game once.")
+    }
 
-    val folder0 = File(primary, "0")
+    val folders = group.mapNotNull { meta ->
+        val folder0 = File(meta.dir, "0")
+        if (folder0.isDirectory) meta to folder0 else null
+    }
+    if (folders.isEmpty()) {
+        return ExportResult(false, "Missing '0' save folder.")
+    }
+
+    val files = folders.flatMap { (_, folder0) ->
+        folder0.walkTopDown().filter { it.isFile }.toList()
+    }
+    val total = files.sumOf { it.length() }
+    val single = folders.size == 1
+
+    return try {
+        activity.contentResolver.openOutputStream(destUri)?.use { os ->
+            ZipOutputStream(os).use { zos ->
+                var written = 0L
+                for ((meta, folder0) in folders) {
+                    val prefix = if (single) tidUpper else "$tidUpper/${meta.indexHex}"
+                    written = writeFolder0ToZip(zos, folder0, prefix, written, total, onProgress)
+                }
+            }
+        } ?: return ExportResult(false, "Failed to open destination")
+        ExportResult(true, null)
+    } catch (t: Throwable) {
+        Log.w("SaveFs", "exportSaveToZip failed: ${t.message}")
+        ExportResult(false, t.message ?: "Export failed")
+    }
+}
+
+// Same ZIP format as exportSaveToZip, but only for one save folder.
+fun exportSaveFolderToZip(
+    activity: Activity,
+    titleId: String,
+    folder: File,
+    destUri: Uri,
+    onProgress: (ExportProgress) -> Unit
+): ExportResult {
+    val tidUpper = titleId.trim().uppercase(Locale.ROOT)
+    val folder0 = File(folder, "0")
     if (!folder0.exists() || !folder0.isDirectory) {
         return ExportResult(false, "Missing '0' save folder.")
     }
@@ -187,7 +230,7 @@ fun exportSaveToZip(
         } ?: return ExportResult(false, "Failed to open destination")
         ExportResult(true, null)
     } catch (t: Throwable) {
-        Log.w("SaveFs", "exportSaveToZip failed: ${t.message}")
+        Log.w("SaveFs", "exportSaveFolderToZip failed: ${t.message}")
         ExportResult(false, t.message ?: "Export failed")
     }
 }
@@ -215,35 +258,29 @@ data class DeleteResult(val ok: Boolean, val deleted: Int = 0, val error: String
 fun hasSaveForTitle(activity: Activity, titleId: String): Boolean =
     listSaveFoldersForTitle(activity, titleId).isNotEmpty()
 
-// Clears the save data of a title (base + update variants) but keeps each
-// folder and its TITLEID.txt marker, so a later import can find the folder.
-fun deleteSaveForTitle(activity: Activity, titleId: String): DeleteResult {
+// Clears the save data of one folder but keeps the folder and its
+// TITLEID.txt marker, so a later import can find the folder.
+fun deleteSaveFolder(activity: Activity, dir: File): DeleteResult {
     val root = savesRootExternal(activity)
-    val group = listSaveGroupForTitle(activity, titleId)
-    if (group.isEmpty()) return DeleteResult(false, 0, "No save data found.")
-    var deleted = 0
+    if (!ensureInside(root, dir)) return DeleteResult(false, 0, "Could not delete the save data.")
+    if (!dir.isDirectory) return DeleteResult(false, 0, "No save data found.")
     return try {
-        for (meta in group) {
-            if (!ensureInside(root, meta.dir)) continue
-            val zero = File(meta.dir, "0")
-            val one = File(meta.dir, "1")
-            if (zero.isDirectory || one.isDirectory) {
-                clearDirectory(zero)
-                clearDirectory(one)
-            } else {
-                // No 0/1 folders: clear everything except the marker.
-                meta.dir.listFiles()?.forEach { f ->
-                    if (f.name == "TITLEID.txt") return@forEach
-                    if (f.isDirectory) f.deleteRecursively() else runCatching { f.delete() }
-                }
+        val zero = File(dir, "0")
+        val one = File(dir, "1")
+        if (zero.isDirectory || one.isDirectory) {
+            clearDirectory(zero)
+            clearDirectory(one)
+        } else {
+            // No 0/1 folders: clear everything except the marker.
+            dir.listFiles()?.forEach { f ->
+                if (f.name == "TITLEID.txt") return@forEach
+                if (f.isDirectory) f.deleteRecursively() else runCatching { f.delete() }
             }
-            deleted++
         }
-        if (deleted == 0) DeleteResult(false, 0, "Could not delete the save data.")
-        else DeleteResult(true, deleted)
+        DeleteResult(true, 1)
     } catch (t: Throwable) {
-        Log.w("SaveFs", "deleteSaveForTitle failed: ${t.message}")
-        DeleteResult(false, deleted, t.message ?: "Delete failed")
+        Log.w("SaveFs", "deleteSaveFolder failed: ${t.message}")
+        DeleteResult(false, 0, t.message ?: "Delete failed")
     }
 }
 
@@ -333,6 +370,9 @@ fun importSaveFromZip(
         ?: pickSaveDirWithMarker(activity, tidZip.uppercase(Locale.ROOT))
         ?: return ImportResult(false, "error importing save. start game once.")
 
+    val inputStream = cr.openInputStream(zipUri)
+        ?: return ImportResult(false, "error importing save. invalid zip")
+
     // Prepare 0/1 (empty it)
     val zero = File(targetRoot, "0").apply { mkdirs() }
     val one  = File(targetRoot, "1").apply { mkdirs() }
@@ -344,7 +384,7 @@ fun importSaveFromZip(
     val buf = ByteArray(DEFAULT_BUFFER_SIZE)
 
     val ok = runCatching {
-        cr.openInputStream(zipUri)?.use { ins ->
+        inputStream.use { ins ->
             ZipInputStream(BufferedInputStream(ins)).use { zis ->
                 var ze = zis.nextEntry
                 while (ze != null) {

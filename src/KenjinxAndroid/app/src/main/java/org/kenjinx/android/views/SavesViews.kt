@@ -67,7 +67,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.kenjinx.android.saves.SaveFolderMeta
-import org.kenjinx.android.saves.deleteSaveForTitle
+import org.kenjinx.android.saves.deleteSaveFolder
+import org.kenjinx.android.saves.ExportProgress
+import org.kenjinx.android.saves.exportSaveFolderToZip
 import org.kenjinx.android.saves.exportSaveToZip
 import org.kenjinx.android.saves.importSaveFromZip
 import org.kenjinx.android.saves.listSaveFoldersForTitle
@@ -277,6 +279,8 @@ class SavesViews {
             val busy = remember { mutableStateOf(false) }
             val statusText = remember { mutableStateOf<String?>(null) }
             val showDeleteDialog = remember { mutableStateOf(false) }
+            val pendingDeleteEntry = remember { mutableStateOf<SaveEntryUi?>(null) }
+            val pendingExportEntry = remember { mutableStateOf<SaveEntryUi?>(null) }
 
             LaunchedEffect(titleId, refreshTick.value) {
                 if (titleId.isEmpty()) {
@@ -355,16 +359,23 @@ class SavesViews {
             val exportZipLauncher = rememberLauncherForActivityResult(
                 contract = ActivityResultContracts.CreateDocument("application/zip")
             ) { uri: Uri? ->
+                val folderEntry = pendingExportEntry.value
+                pendingExportEntry.value = null
                 if (uri != null && titleId.isNotEmpty()) {
                     busy.value = true
                     statusText.value = activity.getString(R.string.common_starting)
                     thread {
-                        val result = exportSaveToZip(activity, titleId, uri) { prog ->
+                        val onProgress: (ExportProgress) -> Unit = { prog ->
                             statusText.value = if (prog.currentPath.isNotEmpty()) {
                                 activity.getString(R.string.exporting_path, prog.currentPath)
                             } else {
                                 activity.getString(R.string.common_starting)
                             }
+                        }
+                        val result = if (folderEntry != null) {
+                            exportSaveFolderToZip(activity, titleId, folderEntry.meta.dir, uri, onProgress)
+                        } else {
+                            exportSaveToZip(activity, titleId, uri, onProgress)
                         }
                         busy.value = false
                         statusText.value = null
@@ -394,8 +405,10 @@ class SavesViews {
                 dismissText = stringResource(R.string.common_cancel),
                 onConfirm = {
                     if (titleId.isEmpty()) return@Confirmation
+                    val dir = pendingDeleteEntry.value?.meta?.dir ?: return@Confirmation
+                    pendingDeleteEntry.value = null
                     thread {
-                        val result = deleteSaveForTitle(activity, titleId)
+                        val result = deleteSaveFolder(activity, dir)
                         refreshTick.value++
                         launchOnUiThread {
                             Toast.makeText(
@@ -507,6 +520,7 @@ class SavesViews {
                                 ) {
                                     Button(
                                         onClick = {
+                                            pendingExportEntry.value = null
                                             exportZipLauncher.launch(
                                                 suggestedCreateDocNameForExport(activity, titleId)
                                             )
@@ -611,6 +625,7 @@ class SavesViews {
                                     ) {
                                         Button(
                                             onClick = {
+                                                pendingExportEntry.value = entry
                                                 exportZipLauncher.launch(
                                                     suggestedCreateDocNameForExport(
                                                         activity,
@@ -624,7 +639,10 @@ class SavesViews {
                                             Text(text = stringResource(R.string.saves_export_zip))
                                         }
                                         OutlinedButton(
-                                            onClick = { showDeleteDialog.value = true },
+                                            onClick = {
+                                                pendingDeleteEntry.value = entry
+                                                showDeleteDialog.value = true
+                                            },
                                             enabled = !busy.value,
                                             colors = ButtonDefaults.outlinedButtonColors(
                                                 contentColor = MaterialTheme.colorScheme.error

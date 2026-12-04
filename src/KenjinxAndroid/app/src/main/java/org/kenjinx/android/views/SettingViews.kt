@@ -964,6 +964,36 @@ class SettingViews {
                                     }
                                 }
                             }
+
+                            DataImportState.Failed -> {
+                                Text(
+                                    text = stringResource(R.string.import_failed),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(start = 8.dp, bottom = 8.dp),
+                                    textAlign = TextAlign.Start
+                                )
+
+                                Row(
+                                    horizontalArrangement = Arrangement.SpaceEvenly,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(top = 16.dp)
+                                ) {
+                                    Button(
+                                        onClick = {
+                                            showDataImportDialog.value = false
+                                            dataFile.value = null
+                                            dataImportState.value = DataImportState.File
+                                        },
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .padding(horizontal = 8.dp)
+                                    ) {
+                                        Text(text = stringResource(R.string.common_close))
+                                    }
+                                }
+                            }
                         }
                     }
                 }

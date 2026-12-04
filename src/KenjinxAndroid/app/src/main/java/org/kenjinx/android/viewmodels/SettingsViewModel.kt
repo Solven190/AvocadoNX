@@ -491,52 +491,93 @@ class SettingsViewModel(val activity: MainActivity) {
         thread {
             Thread.sleep(1000)
 
+            val appPath = MainActivity.AppPath
+            val folders = listOf("bis", "games", "profiles", "system")
+            val tempDir = File(appPath, "import_tmp")
+            runCatching { if (tempDir.exists()) tempDir.deleteRecursively() }
+            tempDir.mkdirs()
+            var ok = false
             try {
                 MainActivity.StorageHelper?.apply {
                     val stream = file.openInputStream(storage.context)
-                    stream?.apply {
-                        val folders = listOf("bis", "games", "profiles", "system")
-                        for (f in folders) {
-                            val dir = File(MainActivity.AppPath + "${File.separator}${f}")
-                            if (dir.exists()) {
-                                dir.deleteRecursively()
-                            }
-
-                            dir.mkdirs()
-                        }
+                        ?: throw IllegalStateException("Could not open backup file")
+                    stream.use {
                         ZipInputStream(stream).use { zip ->
+                            var extracted = 0
                             while (true) {
                                 val header = zip.nextEntry ?: break
-                                if (!folders.any { header.fileName.startsWith(it) }) {
+                                val entryName = header.fileName.replace('\\', '/').trimStart('/')
+                                val top = entryName.substringBefore('/')
+                                if (top !in folders) {
                                     continue
                                 }
-                                val filePath =
-                                    MainActivity.AppPath + File.separator + header.fileName
-
+                                if (!header.isDirectory && !entryName.contains('/')) {
+                                    continue
+                                }
+                                val dest = File(tempDir, entryName)
+                                if (!this@SettingsViewModel.ensureInside(tempDir, dest)) {
+                                    continue
+                                }
                                 if (!header.isDirectory) {
-                                    val bos = BufferedOutputStream(FileOutputStream(filePath))
+                                    dest.parentFile?.mkdirs()
+                                    val bos = BufferedOutputStream(FileOutputStream(dest))
                                     val bytesIn = ByteArray(4096)
                                     var read = 0
                                     while (zip.read(bytesIn).also { read = it } > 0) {
                                         bos.write(bytesIn, 0, read)
                                     }
                                     bos.close()
+                                    extracted++
                                 } else {
-                                    val dir = File(filePath)
-                                    dir.mkdir()
+                                    dest.mkdirs()
                                 }
                             }
+                            if (extracted == 0) {
+                                throw IllegalStateException("Backup contains no app data")
+                            }
                         }
-                        stream.close()
+                    }
+                } ?: throw IllegalStateException("Storage helper unavailable")
+
+                for (f in folders) {
+                    val dest = File(appPath + "${File.separator}${f}")
+                    if (dest.exists()) {
+                        dest.deleteRecursively()
+                    }
+                    val src = File(tempDir, f)
+                    if (src.exists()) {
+                        if (!src.renameTo(dest)) {
+                            dest.mkdirs()
+                            src.copyRecursively(dest, overwrite = true)
+                            src.deleteRecursively()
+                        }
+                    } else {
+                        dest.mkdirs()
                     }
                 }
+                ok = true
+            } catch (_: Throwable) {
+                ok = false
             } finally {
+                runCatching { tempDir.deleteRecursively() }
+            }
+
+            if (ok) {
                 dataImportState.value = DataImportState.Done
                 KenjinxNative.deviceReloadFilesystem()
                 MainActivity.mainViewModel?.refreshFirmwareVersion()
+            } else {
+                dataImportState.value = DataImportState.Failed
             }
         }
     }
+
+    private fun ensureInside(base: File, child: File): Boolean =
+        try {
+            val basePath = base.canonicalPath
+            val childPath = child.canonicalPath
+            childPath.startsWith(basePath + File.separator)
+        } catch (_: Throwable) { false }
 }
 
 enum class KeyInstallState {
@@ -566,5 +607,6 @@ enum class DataImportState {
     File,
     Query,
     Import,
-    Done
+    Done,
+    Failed
 }

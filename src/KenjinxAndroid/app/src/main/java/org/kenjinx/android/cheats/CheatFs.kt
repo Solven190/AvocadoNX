@@ -391,8 +391,17 @@ fun importCheatTxt(activity: Activity, titleId: String, source: Uri): Result<Fil
                 ?: throw IllegalArgumentException("Cheat file name must be a 16-digit build ID, e.g. 96109F9C83B26235.txt")
         }
 
+        // Only a file with at least one cheat section may replace the existing one.
+        val hasSection = content.lines().any { isSectionHeader(it) }
+        if (!hasSection && parseCheatNames(content).isEmpty()) {
+            throw IllegalArgumentException("Cheat file contains no cheat sections.")
+        }
+
         // Re-importing the same build ID replaces the file.
         val target = File(targetDir, "$stem.txt")
+        if (target.exists()) {
+            target.copyTo(File(targetDir, "$stem.txt.bak"), overwrite = true)
+        }
         target.outputStream().use { outs ->
             outs.write(bytes)
         }

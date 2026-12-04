@@ -80,6 +80,11 @@ fun importModsZip(
     val titleIdUpper = titleId.trim().uppercase()
     val baseDir = modsTitleDir(activity, titleIdUpper).apply { mkdirs() }
 
+    // Staging area for the import
+    val tempRoot = File(modsRootExternal(activity), ".import_tmp")
+    runCatching { if (tempRoot.exists()) tempRoot.deleteRecursively() }
+    tempRoot.mkdirs()
+
     val (_, totalBytes) = resolveDisplayNameAndSize(activity.contentResolver, zipUri)
     var bytes = 0L
     fun bump(read: Int, entryName: String = "") {
@@ -89,7 +94,7 @@ fun importModsZip(
         }
     }
 
-    // Prepare this once for each top-level folder (mod name) (delete the old folder if necessary).
+    // Prepare this once for each top-level folder (mod name).
     val preparedMods = mutableSetOf<String>()
     val importedMods = linkedSetOf<String>() // Reihenfolge stabil
 
@@ -129,20 +134,18 @@ fun importModsZip(
                         continue
                     }
 
-                    // Prepare the mod folder (one-time process: remove the old folder if necessary)
+                    // Prepare the mod folder in the staging area (one-time process)
                     if (preparedMods.add(topLevel)) {
-                        val modFolder = modDir(activity, titleIdUpper, topLevel)
-                        if (modFolder.exists()) modFolder.safeDeleteRecursively()
-                        modFolder.mkdirs()
+                        File(tempRoot, topLevel).mkdirs()
                         importedMods += topLevel
                     }
 
-                    // Target path: .../TITLEID/<topLevel>/<relPath>
+                    // Target path: <staging>/<topLevel>/<relPath>
                     val dest = if (relPath.isBlank()) {
                         // only one folder entry (NAME/ or NAME/exefs/)
-                        File(modDir(activity, titleIdUpper, topLevel), "")
+                        File(File(tempRoot, topLevel), "")
                     } else {
-                        File(modDir(activity, titleIdUpper, topLevel), relPath)
+                        File(File(tempRoot, topLevel), relPath)
                     }
 
                     if (entry.isDirectory) {
@@ -165,13 +168,24 @@ fun importModsZip(
             }
         }
 
+        // Replace the existing mods with the staged ones
+        for (name in importedMods) {
+            val staged = File(tempRoot, name)
+            val target = modDir(activity, titleIdUpper, name)
+            if (target.exists()) target.safeDeleteRecursively()
+            if (!staged.renameTo(target)) {
+                target.mkdirs()
+                staged.copyRecursively(target, overwrite = true)
+                staged.deleteRecursively()
+            }
+        }
+        runCatching { tempRoot.deleteRecursively() }
+
         ImportModsResult(imported = importedMods.toList(), ok = importedMods.isNotEmpty())
     } catch (t: Throwable) {
         Log.w("ModFs", "importModsZip failed: ${t.message}")
-        // Best effort: Cleanly remove any mods that have already been installed
-        importedMods.forEach { name ->
-            runCatching { modDir(activity, titleIdUpper, name).safeDeleteRecursively() }
-        }
+        // Clean up the staging area
+        runCatching { tempRoot.deleteRecursively() }
         ImportModsResult(imported = emptyList(), ok = false)
     }
 }
