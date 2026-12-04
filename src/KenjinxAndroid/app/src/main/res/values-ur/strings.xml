@@ -212,6 +212,7 @@
     <string name="graphics_logs">گرافکس لاگز</string>
     <string name="guest_logs">مہمان لاگز</string>
     <string name="home_error_loading_update">اپڈیٹ لوڈ کرنے میں خرابی۔ براہ کرم اپڈیٹ فائل دوبارہ شامل کریں</string>
+    <string name="home_error_loading_game">گیم لوڈ ناکام۔</string>
     <string name="home_import_amiibo">Amiibo درآمد کریں</string>
     <string name="home_no_title_selected">کوئی عنوان منتخب نہیں ہے۔</string>
     <string name="home_search_desc">تلاش کریں</string>

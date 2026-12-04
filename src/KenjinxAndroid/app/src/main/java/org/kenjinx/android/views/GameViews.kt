@@ -373,7 +373,7 @@ class GameViews {
                 QuickSettings.PerfOverlayPosition.BottomRight -> Alignment.BottomEnd
             }
 
-            val fps = gameFps.doubleValue
+            val fps = gameFps.doubleValue.takeIf { it.isFinite() } ?: 0.0
             val fpsColor = when {
                 fps >= 50.0 -> Color(0xFF4CAF50)
                 fps >= 30.0 -> Color(0xFFFFC107)
@@ -434,7 +434,7 @@ class GameViews {
             }
 
             var gameTimeVal = 0.0
-            if (!gameTime.doubleValue.isInfinite()) {
+            if (gameTime.doubleValue.isFinite()) {
                 gameTimeVal = gameTime.doubleValue
             }
             val tempDisplay = if (tempUnit == QuickSettings.BatteryTempUnit.Fahrenheit) {

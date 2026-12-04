@@ -312,6 +312,7 @@ class QuickSettings(val activity: Activity) {
 
     fun overrideSettings(forceNceAndPptc: Boolean?)
     {
+        if (forceNceAndPptc == null) return
         if(forceNceAndPptc == true)
         {
             enablePptc = true

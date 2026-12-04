@@ -54,8 +54,12 @@ class DocumentProvider : DocumentsProvider() {
      * @return The [File] that corresponds to the document ID supplied by [getDocumentId]
      */
     private fun getFile(documentId: String): File {
-        if (documentId.startsWith(ROOT_ID)) {
-            val file = baseDirectory.resolve(documentId.drop(ROOT_ID.length + 1))
+        if (documentId == ROOT_ID || documentId.startsWith("$ROOT_ID/")) {
+            val file = baseDirectory.resolve(documentId.drop(ROOT_ID.length + 1)).canonicalFile
+            val base = baseDirectory.canonicalFile
+            if (file != base && !file.path.startsWith(base.path + File.separator)) {
+                throw FileNotFoundException("'$documentId' is outside the provider root")
+            }
             if (!file.exists()) throw FileNotFoundException("${file.absolutePath} ($documentId) not found")
             return file
         } else {
@@ -96,7 +100,8 @@ class DocumentProvider : DocumentsProvider() {
     }
 
     override fun isChildDocument(parentDocumentId: String?, documentId: String?): Boolean {
-        return documentId?.startsWith(parentDocumentId!!) ?: false
+        if (parentDocumentId == null || documentId == null) return false
+        return documentId == parentDocumentId || documentId.startsWith("$parentDocumentId/")
     }
 
     /**
@@ -107,10 +112,11 @@ class DocumentProvider : DocumentsProvider() {
         if (file.exists()) {
             var noConflictId =
                 1 // Makes sure two files don't have the same name by adding a number to the end
-            val extension = name.substringAfterLast('.')
-            val baseName = name.substringBeforeLast('.')
+            val dotIndex = name.lastIndexOf('.')
+            val extension = if (dotIndex >= 0) name.substring(dotIndex + 1) else ""
+            val baseName = if (dotIndex >= 0) name.substring(0, dotIndex) else name
             while (file.exists())
-                file = resolve("$baseName (${noConflictId++}).$extension")
+                file = resolve(if (extension.isEmpty()) "$baseName (${noConflictId++})" else "$baseName (${noConflictId++}).$extension")
         }
         return file
     }
@@ -271,7 +277,7 @@ class DocumentProvider : DocumentsProvider() {
             if (mime != null)
                 return mime
         }
-        return "application/octect-stream"
+        return "application/octet-stream"
     }
 
     override fun queryChildDocuments(

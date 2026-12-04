@@ -212,6 +212,7 @@
     <string name="graphics_logs">Graphics Logs</string>
     <string name="guest_logs">Guest Logs</string>
     <string name="home_error_loading_update">Error loading update. Please re-add update file</string>
+    <string name="home_error_loading_game">Failed to load the game.</string>
     <string name="home_import_amiibo">Import Amiibo</string>
     <string name="home_no_title_selected">No title selected.</string>
     <string name="home_search_desc">Search</string>

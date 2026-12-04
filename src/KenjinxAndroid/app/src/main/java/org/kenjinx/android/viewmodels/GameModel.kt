@@ -7,6 +7,7 @@ import android.os.ParcelFileDescriptor
 import androidx.documentfile.provider.DocumentFile
 import com.anggrayudi.storage.file.extension
 import org.kenjinx.android.KenjinxNative
+import java.io.File
 
 
 class GameModel(var file: DocumentFile, val context: Context) {
@@ -61,17 +62,23 @@ class GameModel(var file: DocumentFile, val context: Context) {
             val vm = TitleUpdateViewModel(titleId ?: "")
 
             if (vm.data?.selected?.isNotEmpty() == true) {
-                val uri = Uri.parse(vm.data?.selected)
-                val file = DocumentFile.fromSingleUri(context, uri)
-                if (file?.exists() == true) {
-                    try {
-                        updateDescriptor =
+                val selected = vm.data?.selected ?: ""
+                try {
+                    updateDescriptor = if (selected.startsWith("content://")) {
+                        val uri = Uri.parse(selected)
+                        val file = DocumentFile.fromSingleUri(context, uri)
+                        if (file?.exists() == true) {
                             context.contentResolver.openFileDescriptor(file.uri, "rw")
-
-                        return updateDescriptor?.fd ?: -1
-                    } catch (_: Exception) {
-                        return -2
+                        } else {
+                            null
+                        }
+                    } else {
+                        ParcelFileDescriptor.open(File(selected), ParcelFileDescriptor.MODE_READ_WRITE)
                     }
+
+                    return updateDescriptor?.fd ?: -1
+                } catch (_: Exception) {
+                    return -2
                 }
             }
         }

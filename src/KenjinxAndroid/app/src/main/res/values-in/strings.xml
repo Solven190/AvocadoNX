@@ -212,6 +212,7 @@
     <string name="graphics_logs">Log Grafis</string>
     <string name="guest_logs">Log Tamu</string>
     <string name="home_error_loading_update">Kesalahan memuat update. Silakan tambahkan kembali file update</string>
+    <string name="home_error_loading_game">Gagal memuat game.</string>
     <string name="home_import_amiibo">Impor Amiibo</string>
     <string name="home_no_title_selected">Tidak ada judul yang dipilih.</string>
     <string name="home_search_desc">Cari</string>

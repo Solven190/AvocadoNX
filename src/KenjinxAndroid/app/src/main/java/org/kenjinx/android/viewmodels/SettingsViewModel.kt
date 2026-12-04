@@ -345,7 +345,7 @@ class SettingsViewModel(val activity: MainActivity) {
         activity.storageHelper!!.onFileSelected = { _, files ->
             val file = files.firstOrNull()
             file?.apply {
-                if (name == "prod.keys") {
+                if (name.equals("prod.keys", ignoreCase = true)) {
                     selectedKeyFile = file
                     installState.value = KeyInstallState.Query
                 } else {
@@ -399,12 +399,13 @@ class SettingsViewModel(val activity: MainActivity) {
         activity.storageHelper!!.onFileSelected = { _, files ->
             val file = files.firstOrNull()
             file?.apply {
-                if (extension == "xci" || extension == "zip") {
+                val ext = extension?.lowercase()
+                if (ext == "xci" || ext == "zip") {
                     installState.value = FirmwareInstallState.Verifying
                     thread {
                         val descriptor = activity.contentResolver.openFileDescriptor(file.uri, "rw")
                         descriptor?.use { d ->
-                            selectedFirmwareVersion = KenjinxNative.deviceVerifyFirmware(d.fd, extension == "xci")
+                            selectedFirmwareVersion = KenjinxNative.deviceVerifyFirmware(d.fd, ext == "xci")
                             selectedFirmwareFile = file
                             if (!selectedFirmwareVersion.isEmpty()) {
                                 installState.value = FirmwareInstallState.Query
@@ -439,11 +440,13 @@ class SettingsViewModel(val activity: MainActivity) {
                     Thread.sleep(1000)
 
                     try {
-                        KenjinxNative.deviceInstallFirmware(descriptor.fd,extension == "xci")
+                        KenjinxNative.deviceInstallFirmware(descriptor.fd,extension?.lowercase() == "xci")
+                        installState.value = FirmwareInstallState.Done
+                    } catch (_: Exception) {
+                        installState.value = FirmwareInstallState.Cancelled
                     } finally {
                         MainActivity.mainViewModel?.refreshFirmwareVersion()
-                        installState.value = FirmwareInstallState.Done
-                        descriptor.close()
+                        runCatching { descriptor.close() }
                     }
                 }
             }

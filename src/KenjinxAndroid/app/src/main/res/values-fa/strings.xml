@@ -212,6 +212,7 @@
     <string name="graphics_logs">گزارش‌های گرافیک</string>
     <string name="guest_logs">گزارش‌های مهمان</string>
     <string name="home_error_loading_update">خطا در بارگذاری به‌روزرسانی. لطفاً فایل به‌روزرسانی را دوباره اضافه کنید</string>
+    <string name="home_error_loading_game">بارگذاری بازی ناموفق بود.</string>
     <string name="home_import_amiibo">وارد کردن Amiibo</string>
     <string name="home_no_title_selected">عنوانی انتخاب نشده است.</string>
     <string name="home_search_desc">جستجو</string>

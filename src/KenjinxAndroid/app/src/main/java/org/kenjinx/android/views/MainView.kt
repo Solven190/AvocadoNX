@@ -29,7 +29,10 @@ class MainView {
                 composable("driver") { VulkanDriverViews.Main(navController, mainViewModel) }
                 composable("user") { UserViews.Main(mainViewModel) }
                 composable("game") { GameViews.Main() }
-                composable("settings") { SettingViews.Main(SettingsViewModel(mainViewModel.activity), mainViewModel) }
+                composable("settings") {
+                    val settingsViewModel = remember { SettingsViewModel(mainViewModel.activity) }
+                    SettingViews.Main(settingsViewModel, mainViewModel)
+                }
             }
         }
     }

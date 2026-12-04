@@ -66,7 +66,7 @@ class TitleUpdateViewModel(val titleId: String) {
                 if (requestCode == UpdateRequestCode) {
                     val file = files.firstOrNull()
                     file?.apply {
-                        if (file.extension == "nsp" || file.extension == "xci") {
+                        if (file.extension?.lowercase() == "nsp" || file.extension?.lowercase() == "xci") {
                             storageHelper.storage.context.contentResolver.takePersistableUriPermission(
                                 file.uri,
                                 Intent.FLAG_GRANT_READ_URI_PERMISSION
@@ -117,7 +117,7 @@ class TitleUpdateViewModel(val titleId: String) {
                                 }
                             }
 
-                            path = filePath!!
+                            path = filePath ?: return@apply
                             if (path.isNotEmpty()) {
                                 val isDuplicate = currentPaths.contains(path) || data?.paths?.contains(path) == true
 
@@ -138,6 +138,7 @@ class TitleUpdateViewModel(val titleId: String) {
 
     // Select now (saves immediately).
     fun select(index: Int) {
+        if (index < 0 || index > (data?.paths?.size ?: 0)) return
         data?.apply {
             this.selected = ""
             if (paths.isNotEmpty() && index > 0) {
@@ -156,10 +157,8 @@ class TitleUpdateViewModel(val titleId: String) {
 
     private fun refreshPaths() {
         data?.apply {
-            val existingPaths = mutableListOf<String>()
-            currentPaths.forEach {
-                existingPaths.add(it)
-            }
+            val existingPaths = currentPaths.filter { File(it).exists() }.toMutableList()
+            currentPaths = existingPaths
 
             if (!existingPaths.contains(selected)) {
                 selected = ""
@@ -194,8 +193,6 @@ class TitleUpdateViewModel(val titleId: String) {
         currentPaths = data?.paths ?: mutableListOf()
         storageHelper = MainActivity.StorageHelper!!
         refreshPaths()
-
-        File("$basePath/update").deleteRecursively()
     }
 }
 

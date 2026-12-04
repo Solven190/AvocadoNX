@@ -69,6 +69,7 @@ class GameHost(context: Context?, private val mainViewModel: MainViewModel) : Su
 
     // Resize Stabilizer
     private var stabilizerActive = false
+    private var stabilizerTask: Runnable? = null
 
     // last known Android rotation (0,1,2,3)
     private var lastRotation: Int? = null
@@ -199,6 +200,9 @@ class GameHost(context: Context?, private val mainViewModel: MainViewModel) : Su
         progressValue: MutableState<Float>?,
         progress: MutableState<String>?
     ) {
+        if (showLoading !== this.showLoading) {
+            isProgressHidden = false
+        }
         this.showLoading = showLoading
         this.progressValue = progressValue
         this.progress = progress
@@ -215,6 +219,7 @@ class GameHost(context: Context?, private val mainViewModel: MainViewModel) : Su
     // -------- Start/Stop Emulation --------
 
     private fun start(surfaceHolder: SurfaceHolder) {
+        if (_isClosed) return
         if (_isStarted) return
 
         // Do NOT set _isStarted = true immediately → first prepare everything
@@ -406,6 +411,7 @@ class GameHost(context: Context?, private val mainViewModel: MainViewModel) : Su
             stabilizerActive = false
         }
         stabilizerActive = true
+        stabilizerTask?.let { mainHandler.removeCallbacks(it) }
 
         var attempts = 0
         var stableCount = 0
@@ -465,6 +471,7 @@ class GameHost(context: Context?, private val mainViewModel: MainViewModel) : Su
         }
 
         mainHandler.post(task)
+        stabilizerTask = task
     }
 
     // ===== Service helpers =====

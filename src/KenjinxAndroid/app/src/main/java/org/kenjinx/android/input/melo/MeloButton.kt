@@ -185,16 +185,10 @@ class MeloDpadPoint(
     fun contains(direction: MeloDpadDirection): Boolean = pressed.contains(direction)
 
     private fun recompute() {
-        val y = when {
-            pressed.contains(MeloDpadDirection.Up) -> -1f
-            pressed.contains(MeloDpadDirection.Down) -> 1f
-            else -> 0f
-        }
-        val x = when {
-            pressed.contains(MeloDpadDirection.Left) -> -1f
-            pressed.contains(MeloDpadDirection.Right) -> 1f
-            else -> 0f
-        }
+        val y = ((if (pressed.contains(MeloDpadDirection.Up)) -1f else 0f) +
+            (if (pressed.contains(MeloDpadDirection.Down)) 1f else 0f)).coerceIn(-1f, 1f)
+        val x = ((if (pressed.contains(MeloDpadDirection.Left)) -1f else 0f) +
+            (if (pressed.contains(MeloDpadDirection.Right)) 1f else 0f)).coerceIn(-1f, 1f)
         onStick(x, y)
     }
 }
@@ -332,6 +326,7 @@ fun MeloButton(
     val isToggle = layout?.toggle ?: false
     val isHidden = layout?.hidden ?: false
     val enabledState = rememberUpdatedState(enabled)
+    val hiddenState = rememberUpdatedState(isHidden)
 
     var isPressed by remember(def.id) { mutableStateOf(false) }
     var toggleState by remember(def.id) { mutableStateOf(false) }
@@ -448,7 +443,7 @@ fun MeloButton(
                                 val event = awaitPointerEvent()
                                 when (event.type) {
                                     PointerEventType.Press -> {
-                                        if (!enabledState.value) continue
+                                        if (!enabledState.value || hiddenState.value) continue
                                         // Only the finger that just went down: an
                                         // event can also carry a finger already
                                         // held on another button, and taking it

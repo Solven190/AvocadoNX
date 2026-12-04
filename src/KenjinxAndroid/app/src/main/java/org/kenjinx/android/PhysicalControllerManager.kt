@@ -145,15 +145,16 @@ class PhysicalControllerManager(val activity: MainActivity) {
     }
 
     fun disconnect() {
+        val id = controllerId
         controllerId = -1
         // If a trigger got "stuck" during the disconnect, release it as a precaution
         if (leftTriggerPressed) {
             leftTriggerPressed = false
-            KenjinxNative.inputSetButtonReleased(GamePadButtonInputId.LeftTrigger.ordinal, controllerId)
+            KenjinxNative.inputSetButtonReleased(GamePadButtonInputId.LeftTrigger.ordinal, id)
         }
         if (rightTriggerPressed) {
             rightTriggerPressed = false
-            KenjinxNative.inputSetButtonReleased(GamePadButtonInputId.RightTrigger.ordinal, controllerId)
+            KenjinxNative.inputSetButtonReleased(GamePadButtonInputId.RightTrigger.ordinal, id)
         }
     }
 

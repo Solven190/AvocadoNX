@@ -659,7 +659,7 @@ fun MeloLayoutEditor(
                     onClick = {
                         layout = MeloLayoutConfig()
                         MeloLayoutStore.reset(context, gameId)
-                        onGlobalScaleChange(MeloDefaultControllerScale)
+                        if (gameId == null) onGlobalScaleChange(MeloDefaultControllerScale)
                         selectedButton = null
                         selectedJoystick = null
                         inspectedButton = null

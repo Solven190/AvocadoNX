@@ -212,6 +212,7 @@
     <string name="graphics_logs">Protokoly grafiky</string>
     <string name="guest_logs">Protokoly hosta</string>
     <string name="home_error_loading_update">Chyba při načítání aktualizace. Přidejte prosím soubor aktualizace znovu</string>
+    <string name="home_error_loading_game">Načtení hry se nezdařilo.</string>
     <string name="home_import_amiibo">Importovat Amiibo</string>
     <string name="home_no_title_selected">Není vybrán žádný titul.</string>
     <string name="home_search_desc">Hledat</string>

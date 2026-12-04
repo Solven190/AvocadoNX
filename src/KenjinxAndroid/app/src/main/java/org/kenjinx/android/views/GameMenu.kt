@@ -446,6 +446,7 @@ class GameMenu {
                 icon = Icons.Default.Place,
                 title = stringResource(R.string.perf_overlay_position),
                 currentLabel = perfPositionLabel(perfPosition.value),
+                current = perfPosition.value,
                 options = QuickSettings.PerfOverlayPosition.entries,
                 getDisplayText = { pos -> perfPositionLabel(pos) },
                 onOptionSelected = { pos ->
@@ -457,6 +458,7 @@ class GameMenu {
                 icon = Icons.Default.Tune,
                 title = stringResource(R.string.perf_overlay_layout),
                 currentLabel = perfLayoutLabel(perfLayout.value),
+                current = perfLayout.value,
                 options = QuickSettings.PerfOverlayLayout.entries,
                 getDisplayText = { layout -> perfLayoutLabel(layout) },
                 onOptionSelected = { layout ->
@@ -524,6 +526,7 @@ class GameMenu {
                 icon = Icons.Default.Thermostat,
                 title = stringResource(R.string.perf_overlay_battery_temp_units),
                 currentLabel = tempUnitLabel(perfTempUnit.value),
+                current = perfTempUnit.value,
                 options = QuickSettings.BatteryTempUnit.entries,
                 getDisplayText = { unit -> tempUnitLabel(unit) },
                 onOptionSelected = { unit ->
@@ -575,6 +578,7 @@ class GameMenu {
             icon: ImageVector,
             title: String,
             currentLabel: String,
+            current: T,
             options: List<T>,
             getDisplayText: @Composable (T) -> String,
             onOptionSelected: (T) -> Unit
@@ -646,7 +650,7 @@ class GameMenu {
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
                                         RadioButton(
-                                            selected = getDisplayText(option) == currentLabel,
+                                            selected = option == current,
                                             onClick = null,
                                             modifier = Modifier.padding(end = 12.dp)
                                         )
@@ -705,6 +709,7 @@ class GameMenu {
                 icon = Icons.Default.Tune,
                 title = stringResource(R.string.game_menu_controller_layout),
                 currentLabel = presetLabel(vcPreset.value),
+                current = vcPreset.value,
                 options = VirtualControllerPreset.entries,
                 getDisplayText = { preset -> presetLabel(preset) },
                 onOptionSelected = { preset ->

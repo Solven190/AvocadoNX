@@ -17,6 +17,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import org.kenjinx.android.viewmodels.QuickSettings
 
 @SuppressLint("SourceLockedOrientationActivity")
 object ShortcutUtils {
@@ -87,8 +88,9 @@ object ShortcutUtils {
             try { pinResultReceiver?.let { activity.unregisterReceiver(it) } } catch (_: Exception) {}
             mainHandler.removeCallbacksAndMessages(null)
 
-            // → Explicitly switch back to LANDSCAPE (MainActivity is landscape-locked)
-            activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+            // Restore the saved orientation preference
+            activity.requestedOrientation =
+                QuickSettings.forGameplay(activity).orientationPreference.value
 
             // The wizard activity can now be closed if desired
             onCompleted?.invoke()

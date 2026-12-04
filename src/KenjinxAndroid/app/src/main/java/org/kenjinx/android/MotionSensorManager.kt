@@ -14,6 +14,7 @@ class MotionSensorManager(val activity: MainActivity) : SensorEventListener2 {
     private var sensorManager: SensorManager =
         activity.getSystemService(Activity.SENSOR_SERVICE) as SensorManager
     private var controllerId: Int = -1
+    private var orientationListener: OrientationEventListener? = null
 
     private val motionGyroOrientation: FloatArray = FloatArray(3)
     private val motionAcelOrientation: FloatArray = FloatArray(3)
@@ -22,7 +23,7 @@ class MotionSensorManager(val activity: MainActivity) : SensorEventListener2 {
         accelerometer = sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
         gyro = sensorManager.getDefaultSensor(Sensor.TYPE_GYROSCOPE)
         setOrientation90()
-        object : OrientationEventListener(activity) {
+        orientationListener = object : OrientationEventListener(activity) {
             override fun onOrientationChanged(orientation: Int) {
                 when {
                     isWithinOrientationRange(orientation, 270) -> {
@@ -84,10 +85,13 @@ class MotionSensorManager(val activity: MainActivity) : SensorEventListener2 {
             )
         }
 
+        orientationListener?.enable()
+
         isRegistered = true
     }
 
     fun unregister() {
+        orientationListener?.disable()
         sensorManager.unregisterListener(this)
         isRegistered = false
 

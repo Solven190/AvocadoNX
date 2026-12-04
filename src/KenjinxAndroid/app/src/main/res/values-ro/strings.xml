@@ -212,6 +212,7 @@
     <string name="graphics_logs">Jurnale grafică</string>
     <string name="guest_logs">Jurnale guest</string>
     <string name="home_error_loading_update">Eroare la încărcarea actualizării. Adăugați din nou fișierul de actualizare</string>
+    <string name="home_error_loading_game">Încărcarea jocului a eșuat.</string>
     <string name="home_import_amiibo">Importare Amiibo</string>
     <string name="home_no_title_selected">Niciun titlu selectat.</string>
     <string name="home_search_desc">Căutare</string>

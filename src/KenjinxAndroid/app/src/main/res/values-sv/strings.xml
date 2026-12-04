@@ -212,6 +212,7 @@
     <string name="graphics_logs">Grafikloggar</string>
     <string name="guest_logs">Gästloggar</string>
     <string name="home_error_loading_update">Fel vid inläsning av uppdateringen. Lägg till uppdateringsfilen igen</string>
+    <string name="home_error_loading_game">Inläsningen av spelet misslyckades.</string>
     <string name="home_import_amiibo">Importera Amiibo</string>
     <string name="home_no_title_selected">Ingen titel har valts.</string>
     <string name="home_search_desc">Sök</string>

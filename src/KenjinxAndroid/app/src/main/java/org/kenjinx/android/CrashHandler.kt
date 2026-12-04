@@ -1,6 +1,7 @@
 package org.kenjinx.android
 
 import android.os.Build
+import android.os.Process
 import java.io.File
 import java.io.PrintWriter
 import java.io.StringWriter
@@ -14,6 +15,7 @@ import java.lang.Thread.UncaughtExceptionHandler
  * Location: src/main/java/org/kenjinx/android/CrashHandler.kt
  */
 class CrashHandler : UncaughtExceptionHandler {
+    private val defaultHandler = Thread.getDefaultUncaughtExceptionHandler()
     private var crashLog: StringBuilder = StringBuilder()
     private val dateFormat = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
     
@@ -31,6 +33,8 @@ class CrashHandler : UncaughtExceptionHandler {
             // If we can't write to the crash log, print to system log as fallback
             writeError.printStackTrace()
         }
+        defaultHandler?.uncaughtException(t, e)
+        Process.killProcess(Process.myPid())
     }
 
     private fun generateCrashLog(thread: Thread, throwable: Throwable) {

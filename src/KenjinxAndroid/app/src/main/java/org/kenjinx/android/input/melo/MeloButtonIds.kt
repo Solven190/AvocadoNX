@@ -1,5 +1,6 @@
 package org.kenjinx.android.input.melo
 
+import android.util.Log
 import org.kenjinx.android.GamePadButtonInputId
 
 // D-pad direction for the four D-pad buttons
@@ -45,9 +46,14 @@ val MeloButtonById: Map<String, MeloButtonDef> = MeloButtons.associateBy { it.id
 
 // Fail-soft lookup: a missing id returns a plain button instead of
 // throwing, so a future button added to the view without a map entry
-// cannot crash the controller on launch.
-fun meloButtonDef(id: String): MeloButtonDef =
-    MeloButtonById[id] ?: MeloButtonDef(id, MeloButtonKind.Letter, id, small = false, trigger = false, dpadDirection = null, inputId = GamePadButtonInputId.A)
+// cannot crash the controller on launch. The fallback drives no input.
+fun meloButtonDef(id: String): MeloButtonDef {
+    val known = MeloButtonById[id]
+    if (known == null) {
+        Log.w("MeloButton", "Unknown Melo button id: $id")
+    }
+    return known ?: MeloButtonDef(id, MeloButtonKind.Letter, id, small = false, trigger = false, dpadDirection = null, inputId = GamePadButtonInputId.None)
+}
 
 fun MeloButtonDef.isDpad(): Boolean = dpadDirection != null
 

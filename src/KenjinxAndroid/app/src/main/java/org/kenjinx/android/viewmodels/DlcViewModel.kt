@@ -21,7 +21,7 @@ class DlcViewModel(val titleId: String) {
     private var dlcItemsState: SnapshotStateList<DlcItem>? = null
 
     companion object {
-        const val UpdateRequestCode = 1002
+        const val UpdateRequestCode = 1004
     }
 
     fun remove(item: DlcItem) {
@@ -41,7 +41,7 @@ class DlcViewModel(val titleId: String) {
                 if (requestCode == UpdateRequestCode) {
                     val file = files.firstOrNull()
                     file?.apply {
-                        if (file.extension == "nsp" || file.extension == "xci") {
+                        if (file.extension?.lowercase() == "nsp" || file.extension?.lowercase() == "xci") {
                             storageHelper.storage.context.contentResolver.takePersistableUriPermission(
                                 file.uri,
                                 Intent.FLAG_GRANT_READ_URI_PERMISSION
@@ -91,7 +91,7 @@ class DlcViewModel(val titleId: String) {
                                 }
                             }
 
-                            path = filePath!!
+                            path = filePath ?: return@apply
                             if (path.isNotEmpty()) {
                                 data?.apply {
                                     val isDuplicate = this.any { it.path == path }
@@ -173,8 +173,9 @@ class DlcViewModel(val titleId: String) {
         dlcItemsState?.addAll(items)
     }
 
-    fun saveChanges() {
-        data?.apply {
+    fun saveChanges(): Boolean {
+        val current = data ?: return false
+        current.apply {
             dlcItemsState?.forEach { item ->
                 for (container in this) {
                     if (container.path == item.containerPath) {
@@ -194,6 +195,7 @@ class DlcViewModel(val titleId: String) {
             File(savePath).mkdirs()
             File("$savePath/dlc.json").writeText(json)
         }
+        return true
     }
 
     var data: MutableList<DlcContainerList>? = null

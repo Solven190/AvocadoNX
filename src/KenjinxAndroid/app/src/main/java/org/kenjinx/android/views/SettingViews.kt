@@ -215,8 +215,12 @@ class SettingViews {
             val vcPreset = remember {
                 mutableStateOf(QuickSettings(mainViewModel.activity).virtualControllerPreset)
             }
-            val enablePerformanceMode = remember { mutableStateOf(true) }
-            val controllerStickSensitivity = remember { mutableFloatStateOf(1.0f) }
+            val enablePerformanceMode = remember {
+                mutableStateOf(QuickSettings(mainViewModel.activity).enablePerformanceMode)
+            }
+            val controllerStickSensitivity = remember {
+                mutableFloatStateOf(QuickSettings(mainViewModel.activity).controllerStickSensitivity)
+            }
 
             // --- Controller Scale (0.5 .. 1.5), loaded directly from QuickSettings
             val controllerScale = remember {
@@ -243,15 +247,33 @@ class SettingViews {
                 mutableStateOf(QuickSettings(mainViewModel.activity).meloHaptics)
             }
 
-            val enableStubLogs = remember { mutableStateOf(true) }
-            val enableInfoLogs = remember { mutableStateOf(true) }
-            val enableWarningLogs = remember { mutableStateOf(true) }
-            val enableErrorLogs = remember { mutableStateOf(true) }
-            val enableGuestLogs = remember { mutableStateOf(true) }
-            val enableFsAccessLogs = remember { mutableStateOf(true) }
-            val enableTraceLogs = remember { mutableStateOf(true) }
-            val enableDebugLogs = remember { mutableStateOf(true) }
-            val enableGraphicsLogs = remember { mutableStateOf(true) }
+            val enableStubLogs = remember {
+                mutableStateOf(QuickSettings(mainViewModel.activity).enableStubLogs)
+            }
+            val enableInfoLogs = remember {
+                mutableStateOf(QuickSettings(mainViewModel.activity).enableInfoLogs)
+            }
+            val enableWarningLogs = remember {
+                mutableStateOf(QuickSettings(mainViewModel.activity).enableWarningLogs)
+            }
+            val enableErrorLogs = remember {
+                mutableStateOf(QuickSettings(mainViewModel.activity).enableErrorLogs)
+            }
+            val enableGuestLogs = remember {
+                mutableStateOf(QuickSettings(mainViewModel.activity).enableGuestLogs)
+            }
+            val enableFsAccessLogs = remember {
+                mutableStateOf(QuickSettings(mainViewModel.activity).enableFsAccessLogs)
+            }
+            val enableTraceLogs = remember {
+                mutableStateOf(QuickSettings(mainViewModel.activity).enableTraceLogs)
+            }
+            val enableDebugLogs = remember {
+                mutableStateOf(QuickSettings(mainViewModel.activity).enableDebugLogs)
+            }
+            val enableGraphicsLogs = remember {
+                mutableStateOf(QuickSettings(mainViewModel.activity).enableGraphicsLogs)
+            }
             val isNavigating = remember { mutableStateOf(false) }
 
             // Load orientation from QuickSettings
@@ -842,6 +864,12 @@ class SettingViews {
                                                                 if (this.extension == "zip") {
                                                                     dataFile.value = this
                                                                     dataImportState.value = DataImportState.Query
+                                                                } else {
+                                                                    Toast.makeText(
+                                                                        mainViewModel.activity,
+                                                                        mainViewModel.activity.getString(R.string.error_file_type_not_supported),
+                                                                        Toast.LENGTH_LONG
+                                                                    ).show()
                                                                 }
                                                             }
                                                         }

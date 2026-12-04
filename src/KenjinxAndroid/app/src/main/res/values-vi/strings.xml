@@ -212,6 +212,7 @@
     <string name="graphics_logs">Nhật ký đồ họa</string>
     <string name="guest_logs">Nhật ký khách</string>
     <string name="home_error_loading_update">Lỗi khi tải bản cập nhật. Vui lòng thêm lại tệp cập nhật</string>
+    <string name="home_error_loading_game">Tải game thất bại.</string>
     <string name="home_import_amiibo">Nhập Amiibo</string>
     <string name="home_no_title_selected">Chưa chọn tiêu đề nào.</string>
     <string name="home_search_desc">Tìm kiếm</string>

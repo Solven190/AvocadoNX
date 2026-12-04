@@ -8,6 +8,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import org.kenjinx.android.GamePadButtonInputId
 import org.kenjinx.android.IGameController
 import org.kenjinx.android.KenjinxNative
 import org.kenjinx.android.viewmodels.MainViewModel
@@ -40,11 +41,13 @@ class GameControllerMelo(var activity: Activity) : IGameController {
     }
 
     fun pressButton(def: MeloButtonDef) {
+        if (def.inputId == GamePadButtonInputId.None) return
         ensureConnected()
         KenjinxNative.inputSetButtonPressed(def.inputId.ordinal, controllerId)
     }
 
     fun releaseButton(def: MeloButtonDef) {
+        if (def.inputId == GamePadButtonInputId.None) return
         ensureConnected()
         KenjinxNative.inputSetButtonReleased(def.inputId.ordinal, controllerId)
     }

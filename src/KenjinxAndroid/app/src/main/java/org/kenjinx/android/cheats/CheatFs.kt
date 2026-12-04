@@ -114,8 +114,8 @@ fun loadCheatsFromDisk(activity: Activity, titleId: String): List<CheatItem> {
     }
 
     return out
-        .distinctBy { it.key.lowercase() }
         .sortedWith(compareBy({ it.name.lowercase() }, { it.buildId.lowercase() }))
+        .distinctBy { it.key.lowercase() }
 }
 
 /* -------- Public: Apply selection to disk IMMEDIATELY -------- */
@@ -132,6 +132,7 @@ fun applyCheatSelectionOnDisk(activity: Activity, titleId: String, enabledKeys: 
     }
 
     var ok = true
+    val staged = mutableListOf<Pair<File, File>>()
     for (file in allTxt) {
         val buildId = file.nameWithoutExtension.lowercase()
         val read = runCatching { file.readText(Charset.forName("UTF-8")) }
@@ -146,12 +147,30 @@ fun applyCheatSelectionOnDisk(activity: Activity, titleId: String, enabledKeys: 
         val enabledSections = enabledSectionsForFile(enabledKeys, buildId)
         val rewritten = rewriteCheatFile(text, enabledSections)
 
+        val tmp = File(file.parentFile, "${file.name}.tmp")
         runCatching {
-            file.writeText(rewritten, Charset.forName("UTF-8"))
+            tmp.writeText(rewritten, Charset.forName("UTF-8"))
         }.onFailure {
-            Log.w("CheatFs", "Failed to write ${file.absolutePath}: ${it.message}")
+            Log.w("CheatFs", "Failed to write ${tmp.absolutePath}: ${it.message}")
             ok = false
+            continue
         }
+        staged += tmp to file
+    }
+    if (!ok) {
+        staged.forEach { (tmp, _) -> runCatching { tmp.delete() } }
+        return false
+    }
+    for ((tmp, target) in staged) {
+        if (!tmp.renameTo(target)) {
+            Log.w("CheatFs", "Failed to rename ${tmp.absolutePath} to ${target.absolutePath}")
+            ok = false
+            break
+        }
+    }
+    if (!ok) {
+        staged.forEach { (tmp, _) -> runCatching { tmp.delete() } }
+        return false
     }
     return ok
 }

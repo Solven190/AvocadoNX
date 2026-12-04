@@ -433,6 +433,7 @@ class HomeViews {
             // Per-game settings UI state
             val openPerGameSettingsDialog = remember { mutableStateOf(false) }
     val openMeloLayoutEditor = remember { mutableStateOf(false) }
+            val dialogGame = remember { mutableStateOf<GameModel?>(null) }
 
 
             val activity = LocalContext.current as? Activity
@@ -472,7 +473,7 @@ class HomeViews {
             val pickImageLauncher = rememberLauncherForActivityResult(
                 contract = ActivityResultContracts.OpenDocument()
             ) { uri: Uri? ->
-                val gm = viewModel.mainViewModel?.selected
+                val gm = dialogGame.value
                 if (uri != null && gm != null && activity != null) {
                     val bmp = runCatching {
                         context.contentResolver.openInputStream(uri).use { BitmapFactory.decodeStream(it) }
@@ -527,6 +528,7 @@ class HomeViews {
             val dismissAppActions = {
                 showAppActions.value = false
                 selectedModel.value = null
+                viewModel.mainViewModel?.selected = null
             }
 
             val userPicture = if (refreshUser) {
@@ -722,8 +724,9 @@ class HomeViews {
 
                 if (viewModel.mainViewModel?.loadGameModel?.value != null)
                     LaunchedEffect(viewModel.mainViewModel.loadGameModel.value) {
-                        if (viewModel.mainViewModel.bootPath.value ==
-                            "gameItem_${viewModel.mainViewModel.loadGameModel.value!!.titleName}"
+                        val gm = viewModel.mainViewModel.loadGameModel.value
+                        if (gm != null && viewModel.mainViewModel.bootPath.value ==
+                            "gameItem_${gm.titleName}"
                         ) {
                             viewModel.mainViewModel.bootPath.value = null
 
@@ -731,7 +734,6 @@ class HomeViews {
                                 showLoading.value = true
 
                                 // Push cheats before starting (Auto-start path)
-                                val gm = viewModel.mainViewModel.loadGameModel.value!!
                                 val tId = gm.titleId ?: ""
                                 val act = viewModel.activity
 
@@ -747,7 +749,9 @@ class HomeViews {
                                 } else {
                                     if (success == -2)
                                         showError.value = act?.getString(R.string.home_error_loading_update) ?: ""
-                                    viewModel.mainViewModel.loadGameModel.value!!.close()
+                                    else
+                                        showError.value = act?.getString(R.string.home_error_loading_game) ?: ""
+                                    gm.close()
                                 }
                                 showLoading.value = false
                             }
@@ -767,28 +771,31 @@ class HomeViews {
                                         icon = Icons.Filled.PlayArrow,
                                         highlighted = true,
                                         onClick = {
+                                            val gmSel = viewModel.mainViewModel?.selected
                                             dismissAppActions()
-                                            if (viewModel.mainViewModel?.selected != null) {
+                                            if (gmSel != null) {
 
                                                 // Press the cheat buttons before starting (Run button).
-                                                val gmSel = viewModel.mainViewModel.selected!!
                                                 val tId = gmSel.titleId ?: ""
                                                 val act = viewModel.activity
 
                                                 thread {
                                                     showLoading.value = true
-                                                    val success = viewModel.mainViewModel.loadGame(
+                                                    val success = viewModel.mainViewModel?.loadGame(
                                                         gmSel
-                                                    )
+                                                    ) ?: 0
                                                     if (success == 1) {
                                                         launchOnUiThread {
-                                                            viewModel.mainViewModel.navigateToGame()
+                                                            viewModel.mainViewModel?.navigateToGame()
                                                         }
                                                     } else {
                                                         if (success == -2)
                                                             showError.value =
                                                                 act?.getString(R.string.home_error_loading_update) ?: ""
-                                                        viewModel.mainViewModel.selected!!.close()
+                                                        else
+                                                            showError.value =
+                                                                act?.getString(R.string.home_error_loading_game) ?: ""
+                                                        gmSel.close()
                                                     }
                                                     showLoading.value = false
                                                 }
@@ -801,8 +808,8 @@ class HomeViews {
                                         label = stringResource(R.string.menu_manage_updates),
                                         icon = Icons.Filled.Refresh,
                                         onClick = {
-                                            dismissAppActions()
                                             val gm = viewModel.mainViewModel?.selected
+                                            dismissAppActions()
                                             val act = viewModel.activity
                                             if (gm != null && !gm.titleId.isNullOrEmpty() && act != null) {
                                                 navigateTo("updates")
@@ -815,8 +822,8 @@ class HomeViews {
                                         label = stringResource(R.string.menu_manage_dlc),
                                         icon = DlcIcon,
                                         onClick = {
-                                            dismissAppActions()
                                             val gm = viewModel.mainViewModel?.selected
+                                            dismissAppActions()
                                             val act = viewModel.activity
                                             if (gm != null && !gm.titleId.isNullOrEmpty() && act != null) {
                                                 navigateTo("dlc")
@@ -830,8 +837,8 @@ class HomeViews {
                                         label = stringResource(R.string.menu_manage_cheats),
                                         icon = Icons.Filled.Star,
                                         onClick = {
-                                            dismissAppActions()
                                             val gm = viewModel.mainViewModel?.selected
+                                            dismissAppActions()
                                             val act = viewModel.activity
                                             if (gm != null && !gm.titleId.isNullOrEmpty() && act != null) {
                                                 navigateTo("cheats")
@@ -845,8 +852,8 @@ class HomeViews {
                                         label = stringResource(R.string.menu_manage_mods),
                                         icon = Icons.Filled.Build,
                                         onClick = {
-                                            dismissAppActions()
                                             val gm = viewModel.mainViewModel?.selected
+                                            dismissAppActions()
                                             val act = viewModel.activity
                                             if (gm != null && !gm.titleId.isNullOrEmpty() && act != null) {
                                                 navigateTo("mods")
@@ -859,8 +866,8 @@ class HomeViews {
                                         label = stringResource(R.string.menu_manage_saves),
                                         icon = SaveIcon,
                                         onClick = {
-                                            dismissAppActions()
                                             val gm = viewModel.mainViewModel?.selected
+                                            dismissAppActions()
                                             val act = viewModel.activity
                                             if (gm != null && !gm.titleId.isNullOrEmpty() && act != null) {
                                                 navigateTo("saves")
@@ -873,8 +880,9 @@ class HomeViews {
                                         label = stringResource(R.string.menu_per_game_settings),
                                         icon = Icons.Filled.Settings,
                                         onClick = {
-                                            dismissAppActions()
                                             val gm = viewModel.mainViewModel?.selected
+                                            dialogGame.value = gm
+                                            dismissAppActions()
                                             val act = viewModel.activity
                                             if (gm != null && !gm.titleId.isNullOrEmpty() && act != null) {
                                                 openPerGameSettingsDialog.value = true
@@ -887,8 +895,9 @@ class HomeViews {
                                         label = stringResource(R.string.melo_edit_layout),
                                         icon = Icons.Outlined.VideogameAsset,
                                         onClick = {
-                                            dismissAppActions()
                                             val gm = viewModel.mainViewModel?.selected
+                                            dialogGame.value = gm
+                                            dismissAppActions()
                                             val act = viewModel.activity
                                             if (gm != null && !gm.titleId.isNullOrEmpty() && act != null) {
                                                 openMeloLayoutEditor.value = true
@@ -904,8 +913,9 @@ class HomeViews {
                                         label = stringResource(R.string.shortcut_dialog_title),
                                         icon = Icons.Filled.Add,
                                         onClick = {
-                                            dismissAppActions()
                                             val gm = viewModel.mainViewModel?.selected
+                                            dialogGame.value = gm
+                                            dismissAppActions()
                                             if (gm != null) {
                                                 shortcutName.value = gm.titleName ?: ""
                                                 showShortcutDialog.value = true
@@ -919,10 +929,9 @@ class HomeViews {
                                         icon = Icons.Filled.Clear,
                                         destructive = true,
                                         onClick = {
+                                            val titleId = viewModel.mainViewModel?.selected?.titleId ?: ""
                                             dismissAppActions()
-                                            viewModel.mainViewModel?.clearPptcCache(
-                                                viewModel.mainViewModel.selected?.titleId ?: ""
-                                            )
+                                            viewModel.mainViewModel?.clearPptcCache(titleId)
                                         }
                                     ),
                                     GameMenuAction(
@@ -930,10 +939,9 @@ class HomeViews {
                                         icon = Icons.Filled.Clear,
                                         destructive = true,
                                         onClick = {
+                                            val titleId = viewModel.mainViewModel?.selected?.titleId ?: ""
                                             dismissAppActions()
-                                            viewModel.mainViewModel?.purgeShaderCache(
-                                                viewModel.mainViewModel.selected?.titleId ?: ""
-                                            )
+                                            viewModel.mainViewModel?.purgeShaderCache(titleId)
                                         }
                                     ),
                                     GameMenuAction(
@@ -941,10 +949,9 @@ class HomeViews {
                                         icon = Icons.Filled.Delete,
                                         destructive = true,
                                         onClick = {
+                                            val titleId = viewModel.mainViewModel?.selected?.titleId ?: ""
                                             dismissAppActions()
-                                            viewModel.mainViewModel?.deleteCache(
-                                                viewModel.mainViewModel.selected?.titleId ?: ""
-                                            )
+                                            viewModel.mainViewModel?.deleteCache(titleId)
                                         }
                                     )
                                 )
@@ -955,7 +962,7 @@ class HomeViews {
 
                 // --- Per-game settings Dialog ---
                 if (openPerGameSettingsDialog.value) {
-                    val gm = viewModel.mainViewModel?.selected
+                    val gm = dialogGame.value
                     val act = viewModel.activity
                     val titleId = gm?.titleId
                     if (!titleId.isNullOrEmpty() && act != null) {
@@ -970,7 +977,7 @@ class HomeViews {
 
                 // --- Per-game controller layout editor ---
                 if (openMeloLayoutEditor.value) {
-                    val gm = viewModel.mainViewModel?.selected
+                    val gm = dialogGame.value
                     val act = viewModel.activity
                     val titleId = gm?.titleId
                     if (!titleId.isNullOrEmpty() && act != null) {
@@ -985,7 +992,7 @@ class HomeViews {
 
                 // --- Shortcut Dialog
                 if (showShortcutDialog.value) {
-                    val gm = viewModel.mainViewModel?.selected
+                    val gm = dialogGame.value
                     AlertDialog(
                         onDismissRequest = { showShortcutDialog.value = false },
                         title = { Text(stringResource(R.string.shortcut_dialog_title)) },
@@ -1107,6 +1114,9 @@ class HomeViews {
                                         if (success == -2)
                                             showError.value =
                                                 act?.getString(R.string.home_error_loading_update) ?: ""
+                                        else
+                                            showError.value =
+                                                act?.getString(R.string.home_error_loading_game) ?: ""
                                         gameModel.close()
                                     }
                                     showLoading.value = false
@@ -1243,6 +1253,9 @@ class HomeViews {
                                         if (success == -2)
                                             showError.value =
                                                 act?.getString(R.string.home_error_loading_update) ?: ""
+                                        else
+                                            showError.value =
+                                                act?.getString(R.string.home_error_loading_game) ?: ""
                                         gameModel.close()
                                     }
                                     showLoading.value = false

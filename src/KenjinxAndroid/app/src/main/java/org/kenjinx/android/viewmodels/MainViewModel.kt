@@ -138,7 +138,7 @@ class MainViewModel(val activity: MainActivity) {
             try { KenjinxNative.deviceCloseEmulation() } catch (_: Throwable) {}
             emulationRunning = false
             emulationClosing = false
-            return true
+            return false
         }
 
         emulationClosing = false
@@ -298,8 +298,10 @@ class MainViewModel(val activity: MainActivity) {
             semaphore.release()
         }
 
-        if (!success)
+        if (!success) {
+            rendererReady = false
             return 0
+        }
 
         success = KenjinxNative.deviceLoadDescriptor(descriptor, game.type.ordinal, update)
 
@@ -413,8 +415,10 @@ class MainViewModel(val activity: MainActivity) {
             semaphore.release()
         }
 
-        if (!success)
+        if (!success) {
+            rendererReady = false
             return false
+        }
 
         success = KenjinxNative.deviceLaunchMiiEditor()
 
@@ -444,8 +448,23 @@ class MainViewModel(val activity: MainActivity) {
     }
 
     fun purgeShaderCache(titleId: String) {
+        fun deleteDirectory(directory: File) {
+            if (directory.exists() && directory.isDirectory) {
+                directory.listFiles()?.forEach { file ->
+                    if (file.isDirectory) {
+                        deleteDirectory(file)
+                    } else {
+                        file.delete()
+                    }
+                }
+                directory.delete()
+            }
+        }
         if (titleId.isNotEmpty()) {
             val basePath = MainActivity.AppPath + "/games/$titleId/cache/shader"
+            if (File(basePath).exists()) {
+                deleteDirectory(File(basePath))
+            }
         }
     }
 

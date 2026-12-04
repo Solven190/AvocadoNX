@@ -72,9 +72,9 @@ class HomeViewModel(
         activity?.storageHelper ?: return
         val folder = gameFolderPath ?: return
 
-        shouldReload = false
         if (isLoading.value)
             return
+        shouldReload = false
 
         gameList.clear()
         loadedCache.clear()
@@ -92,6 +92,7 @@ class HomeViewModel(
                             file.isFile && file.extension?.lowercase() in validExtensions -> {
                                 val game = GameModel(file, activity)
 
+                                game.getGameInfo()
                                 if(!game.isUnknown()) {
                                     loadedCache.add(game)
                                 }
@@ -116,10 +117,6 @@ class HomeViewModel(
                     }
 
                     return@sortWith strA.length - strB.length
-                }
-
-                for (game in loadedCache) {
-                    game.getGameInfo()
                 }
 
                 // Auto-load DLCs and Title Updates from configured directories (if any)

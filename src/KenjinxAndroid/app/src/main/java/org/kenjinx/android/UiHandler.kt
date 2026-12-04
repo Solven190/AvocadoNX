@@ -88,6 +88,7 @@ class UiHandler {
         val showMessageListener = remember { showMessage }
         val inputListener = remember { inputText }
         val validation = remember { mutableStateOf("") }
+        val isInputInvalid = remember { mutableStateOf(false) }
 
         val focusRequester = remember { FocusRequester() }
         val keyboard = LocalSoftwareKeyboardController.current
@@ -101,12 +102,9 @@ class UiHandler {
         }
 
         fun validate(): Boolean {
-            if (inputText.value.isEmpty()) {
-                validation.value = "Must be between $minLength and $maxLength characters"
-            } else {
-                return inputText.value.length !in minLength..maxLength
-            }
-            return false
+            val invalid = inputText.value.length !in minLength..maxLength
+            validation.value = if (invalid) "Must be between $minLength and $maxLength characters" else ""
+            return invalid
         }
 
         fun getInputType(): KeyboardType {
@@ -169,7 +167,9 @@ class UiHandler {
                                 if (text != inputListener.value) inputListener.value = text
                             }
                         }
-                        validate()
+                        LaunchedEffect(inputListener.value) {
+                            isInputInvalid.value = validate()
+                        }
                         if (watermark.isNotEmpty()) {
                             TextField(
                                 state = inputState,
@@ -179,7 +179,7 @@ class UiHandler {
                                     .focusRequester(focusRequester),
                                 label = { Text(text = watermark) },
                                 keyboardOptions = KeyboardOptions(keyboardType = getInputType()),
-                                isError = validate()
+                                isError = isInputInvalid.value
                             )
                         } else {
                             TextField(
@@ -192,7 +192,7 @@ class UiHandler {
                                     keyboardType = getInputType(),
                                     imeAction = ImeAction.Done
                                 ),
-                                isError = validate(),
+                                isError = isInputInvalid.value,
                                 lineLimits = TextFieldLineLimits.SingleLine,
                                 onKeyboardAction = { submit() }
                             )

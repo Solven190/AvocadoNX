@@ -212,6 +212,7 @@
     <string name="graphics_logs">Grafische logboeken</string>
     <string name="guest_logs">Gastlogboeken</string>
     <string name="home_error_loading_update">Fout bij het laden van de update. Voeg het updatebestand opnieuw toe</string>
+    <string name="home_error_loading_game">Het spel kon niet worden geladen.</string>
     <string name="home_import_amiibo">Amiibo importeren</string>
     <string name="home_no_title_selected">Geen titel geselecteerd.</string>
     <string name="home_search_desc">Zoeken</string>

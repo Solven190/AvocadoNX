@@ -212,6 +212,7 @@
     <string name="graphics_logs">سجلات الرسوميات</string>
     <string name="guest_logs">سجلات النظام المُحاكى</string>
     <string name="home_error_loading_update">خطأ في تحميل التحديث. أعد إضافة ملف التحديث</string>
+    <string name="home_error_loading_game">فشل تحميل اللعبة.</string>
     <string name="home_import_amiibo">استيراد Amiibo</string>
     <string name="home_no_title_selected">لم يتم اختيار عنوان.</string>
     <string name="home_search_desc">بحث</string>

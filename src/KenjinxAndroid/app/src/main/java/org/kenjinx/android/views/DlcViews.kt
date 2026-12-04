@@ -79,7 +79,7 @@ class DlcViews {
             // Toggle now (saves immediately); revert on failure.
             fun toggleNow(item: DlcItem) {
                 item.isEnabled.value = !item.isEnabled.value
-                val ok = runCatching { viewModel.saveChanges() }.isSuccess
+                val ok = runCatching { viewModel.saveChanges() }.getOrDefault(false)
                 if (!ok) {
                     item.isEnabled.value = !item.isEnabled.value
                 }

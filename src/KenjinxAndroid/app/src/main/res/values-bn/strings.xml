@@ -212,6 +212,7 @@
     <string name="graphics_logs">গ্রাফিক্স লগ</string>
     <string name="guest_logs">গেস্ট লগ</string>
     <string name="home_error_loading_update">আপডেট লোড করতে ত্রুটি। অনুগ্রহ করে আপডেট ফাইলটি আবার যোগ করুন</string>
+    <string name="home_error_loading_game">গেম লোড ব্যর্থ হয়েছে।</string>
     <string name="home_import_amiibo">Amiibo আমদানি করুন</string>
     <string name="home_no_title_selected">কোনো শিরোনাম নির্বাচিত হয়নি।</string>
     <string name="home_search_desc">অনুসন্ধান</string>

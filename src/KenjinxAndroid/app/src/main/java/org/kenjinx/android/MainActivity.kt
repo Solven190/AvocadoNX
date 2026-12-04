@@ -327,6 +327,8 @@ class MainActivity : BaseActivity() {
 
         AppPath = this.getExternalFilesDir(null)!!.absolutePath
 
+        deleteLegacyUpdateFolders()
+
         coldResetIfZombie("onCreate")
         initialize()
 
@@ -363,6 +365,7 @@ class MainActivity : BaseActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         storedIntent = intent
+        handleIntent()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -661,22 +664,18 @@ class MainActivity : BaseActivity() {
 
     private fun resolveGameByTitleIdOrName(titleIdHex: String?, displayName: String?): DocumentFile? {
         val gamesRoot = getDefaultGamesTree() ?: return null
-        for (child in gamesRoot.listFiles()) {
-            if (!child.isFile) continue
-            if (!displayName.isNullOrBlank()) {
-                val n = child.name ?: ""
-                if (n.contains(displayName, ignoreCase = true)) return child
-            }
-            if (!titleIdHex.isNullOrBlank()) {
-                val tid = getTitleIdFast(child)
-                if (tid != null && tid.equals(titleIdHex, ignoreCase = true)) return child
-            }
-        }
         if (!titleIdHex.isNullOrBlank()) {
             for (child in gamesRoot.listFiles()) {
                 if (!child.isFile) continue
                 val tid = getTitleIdFast(child)
                 if (tid != null && tid.equals(titleIdHex, ignoreCase = true)) return child
+            }
+        }
+        if (titleIdHex.isNullOrBlank() && !displayName.isNullOrBlank()) {
+            for (child in gamesRoot.listFiles()) {
+                if (!child.isFile) continue
+                val n = child.name ?: ""
+                if (n.contains(displayName, ignoreCase = true)) return child
             }
         }
         return null
@@ -716,8 +715,12 @@ class MainActivity : BaseActivity() {
         val componentName = intent?.component
         val restartIntent = Intent.makeRestartActivityTask(componentName)
         mainViewModel?.let { it.performanceManager?.setTurboMode(false) }
-        startActivity(restartIntent)
-        Runtime.getRuntime().exit(0)
+        if (restartIntent.component != null) {
+            startActivity(restartIntent)
+            Runtime.getRuntime().exit(0)
+        } else {
+            recreate()
+        }
     }
 
     override fun onDestroy() {
@@ -729,6 +732,15 @@ class MainActivity : BaseActivity() {
     }
 
     // ---------- Helpers ----------
+
+    // Legacy per-game update folder cleanup, once at app start.
+    private fun deleteLegacyUpdateFolders() {
+        runCatching {
+            File("$AppPath/games").listFiles()?.forEach { gameDir ->
+                if (gameDir.isDirectory) File(gameDir, "update").deleteRecursively()
+            }
+        }
+    }
 
     private fun setEmuRunningFlag(value: Boolean) {
         try {
