@@ -169,6 +169,7 @@ import androidx.compose.ui.res.stringResource
 class HomeViews {
     companion object {
         const val ListImageSize = 150
+        const val ListCoverSize = 180
         const val GridImageSize = 300
 
         // -- Helper for Shortcut Flow
@@ -483,11 +484,22 @@ class HomeViews {
                 }
             }
 
-            val nestedScrollConnection = remember {
+            val density = LocalDensity.current
+            val nestedScrollConnection = remember(density) {
                 object : NestedScrollConnection {
+                    var scrolled = 0f
+                    val barThreshold = with(density) { 16.dp.toPx() }
                     override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
-                        if (available.y < -1) areBarsVisible = false
-                        if (available.y > 1) areBarsVisible = true
+                        val dy = available.y
+                        if (scrolled != 0f && (scrolled < 0f) != (dy < 0f)) scrolled = 0f
+                        scrolled += dy
+                        if (scrolled < -barThreshold && areBarsVisible) {
+                            areBarsVisible = false
+                            scrolled = 0f
+                        } else if (scrolled > barThreshold && !areBarsVisible) {
+                            areBarsVisible = true
+                            scrolled = 0f
+                        }
                         return Offset.Zero
                     }
                 }
@@ -1054,7 +1066,7 @@ class HomeViews {
                         && (gameModel.titleId != "0000000000000000" || gameModel.type == FileType.Nro)
                     ) {
                         if (gameModel.icon?.isNotEmpty() == true) {
-                            val size = ListImageSize / Resources.getSystem().displayMetrics.density
+                            val size = ListCoverSize / Resources.getSystem().displayMetrics.density
                             GameCoverImage(
                                 iconBase64 = gameModel.icon,
                                 contentDescription = stringResource(R.string.game_icon_desc, gameModel.titleName ?: ""),
@@ -1062,17 +1074,18 @@ class HomeViews {
                                     .padding(end = 8.dp)
                                     .width(size.roundToInt().dp)
                                     .height(size.roundToInt().dp)
+                                    .clip(RoundedCornerShape(14.dp))
                             )
-                        } else if (gameModel.type == FileType.Nro) NROIcon()
-                        else NotAvailableIcon()
-                    } else NotAvailableIcon()
+                        } else if (gameModel.type == FileType.Nro) NROIcon(ListCoverSize)
+                        else NotAvailableIcon(ListCoverSize)
+                    } else NotAvailableIcon(ListCoverSize)
                     Column(
                         modifier = Modifier.weight(1f),
                         verticalArrangement = Arrangement.spacedBy(2.dp)
                     ) {
                         Text(
                             text = gameModel.titleName ?: "",
-                            style = MaterialTheme.typography.titleMedium,
+                            style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -1203,8 +1216,8 @@ class HomeViews {
         }
 
         @Composable
-        fun NotAvailableIcon() {
-            val size = ListImageSize / Resources.getSystem().displayMetrics.density
+        fun NotAvailableIcon(imageSize: Int = ListImageSize) {
+            val size = imageSize / Resources.getSystem().displayMetrics.density
             Icon(
                 Icons.Filled.Add,
                 contentDescription = stringResource(R.string.game_not_available),
@@ -1216,8 +1229,8 @@ class HomeViews {
         }
 
         @Composable
-        fun NROIcon() {
-            val size = ListImageSize / Resources.getSystem().displayMetrics.density
+        fun NROIcon(imageSize: Int = ListImageSize) {
+            val size = imageSize / Resources.getSystem().displayMetrics.density
             Image(
                 painter = painterResource(id = R.drawable.icon_nro),
                 contentDescription = "NRO",

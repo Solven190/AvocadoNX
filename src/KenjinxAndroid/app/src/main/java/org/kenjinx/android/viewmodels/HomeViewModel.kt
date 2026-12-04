@@ -57,12 +57,15 @@ class HomeViewModel(
     fun filter(query: String) {
         val normalizedQuery = query.trim().lowercase(Locale.getDefault())
         val snapshot = loadedCache.toList()
-        gameList.clear()
-        gameList.addAll(snapshot.filter {
+        val filtered = snapshot.filter {
             it.titleName != null && it.titleName!!.isNotEmpty() && (normalizedQuery
                 .isEmpty() || it.titleName!!.lowercase(Locale.getDefault())
                 .contains(normalizedQuery))
-        })
+        }
+        if (gameList != filtered) {
+            gameList.clear()
+            gameList.addAll(filtered)
+        }
     }
 
     fun requestReload() {
