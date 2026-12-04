@@ -43,10 +43,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import java.io.File
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import org.kenjinx.android.ui.theme.glassPanel
 import org.kenjinx.android.viewmodels.MainViewModel
 import org.kenjinx.android.viewmodels.TitleUpdateViewModel
@@ -63,7 +59,7 @@ class TitleUpdateViews {
             val titleId = selected?.titleId ?: ""
             val gameName = selected?.titleName ?: ""
             val viewModel = remember(titleId) { TitleUpdateViewModel(titleId) }
-            val isNavigating = remember { mutableStateOf(false) }
+            val backGuard = SavesViews.rememberBackGuard()
             val searchOpen = remember { mutableStateOf(false) }
             val query = remember { mutableStateOf("") }
             val showDeleteDialog = remember { mutableStateOf(false) }
@@ -140,16 +136,7 @@ class TitleUpdateViews {
                             }
                         },
                         navigationIcon = {
-                            IconButton(onClick = {
-                                if (!isNavigating.value) {
-                                    isNavigating.value = true
-                                    navController.popBackStack()
-                                    CoroutineScope(Dispatchers.Main).launch {
-                                        delay(500)
-                                        isNavigating.value = false
-                                    }
-                                }
-                            }) {
+                            IconButton(onClick = { backGuard.navigate { navController.popBackStack() } }) {
                                 Icon(
                                     Icons.AutoMirrored.Filled.ArrowBack,
                                     contentDescription = stringResource(R.string.action_back)

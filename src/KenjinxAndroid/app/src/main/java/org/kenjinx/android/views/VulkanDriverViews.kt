@@ -42,10 +42,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.anggrayudi.storage.extension.launchOnUiThread
 import kotlin.concurrent.thread
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.kenjinx.android.ui.theme.glassPanel
 import org.kenjinx.android.viewmodels.DriverMetadata
@@ -62,7 +59,7 @@ class VulkanDriverViews {
         fun Main(navController: NavHostController, mainViewModel: MainViewModel) {
             val activity = mainViewModel.activity
             val driverViewModel = remember { VulkanDriverViewModel(activity) }
-            val isNavigating = remember { mutableStateOf(false) }
+            val backGuard = SavesViews.rememberBackGuard()
             val searchOpen = remember { mutableStateOf(false) }
             val query = remember { mutableStateOf("") }
             val drivers = remember { mutableStateOf<List<DriverMetadata>>(emptyList()) }
@@ -146,16 +143,7 @@ class VulkanDriverViews {
                             )
                         },
                         navigationIcon = {
-                            IconButton(onClick = {
-                                if (!isNavigating.value) {
-                                    isNavigating.value = true
-                                    navController.popBackStack()
-                                    CoroutineScope(Dispatchers.Main).launch {
-                                        delay(500)
-                                        isNavigating.value = false
-                                    }
-                                }
-                            }) {
+                            IconButton(onClick = { backGuard.navigate { navController.popBackStack() } }) {
                                 Icon(
                                     Icons.AutoMirrored.Filled.ArrowBack,
                                     contentDescription = stringResource(R.string.action_back)
@@ -220,7 +208,7 @@ class VulkanDriverViews {
                                     onClick = { selectDriver("") }
                                 )
                                 Text(
-                                    text = stringResource(R.string.controller_layout_default),
+                                    text = stringResource(R.string.driver_default),
                                     style = MaterialTheme.typography.bodyLarge,
                                     modifier = Modifier
                                         .fillMaxWidth()

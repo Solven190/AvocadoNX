@@ -554,7 +554,7 @@ private fun CpuTab(
 
 // Value labels, matching the global settings screen.
 @Composable
-private fun resScaleLabel(scale: Float): String {
+fun resScaleLabel(scale: Float): String {
     return when (scale) {
         0.5f -> stringResource(R.string.resolution_scale_0_5x)
         0.75f -> stringResource(R.string.resolution_scale_0_75x)
@@ -567,7 +567,7 @@ private fun resScaleLabel(scale: Float): String {
 }
 
 @Composable
-private fun maxAnisotropyLabel(anisotropy: Float): String {
+fun maxAnisotropyLabel(anisotropy: Float): String {
     return when (anisotropy) {
         0.0f -> "0x"
         1.0f -> "2x"
@@ -579,7 +579,7 @@ private fun maxAnisotropyLabel(anisotropy: Float): String {
 }
 
 @Composable
-private fun memoryManagerModeLabel(mode: MemoryManagerMode): String {
+fun memoryManagerModeLabel(mode: MemoryManagerMode): String {
     return when (mode) {
         MemoryManagerMode.SoftwarePageTable -> stringResource(R.string.memory_manager_software)
         MemoryManagerMode.HostMapped -> stringResource(R.string.memory_manager_host_fast)
@@ -588,7 +588,7 @@ private fun memoryManagerModeLabel(mode: MemoryManagerMode): String {
 }
 
 @Composable
-private fun memoryConfigurationLabel(configuration: MemoryConfiguration): String {
+fun memoryConfigurationLabel(configuration: MemoryConfiguration): String {
     return when (configuration) {
         MemoryConfiguration.MemoryConfiguration4GiB -> stringResource(R.string.dram_size_4gib)
         MemoryConfiguration.MemoryConfiguration6GiB -> stringResource(R.string.dram_size_6gib)
@@ -599,7 +599,7 @@ private fun memoryConfigurationLabel(configuration: MemoryConfiguration): String
 }
 
 @Composable
-private fun vSyncModeLabel(mode: VSyncMode): String {
+fun vSyncModeLabel(mode: VSyncMode): String {
     return when (mode) {
         VSyncMode.Switch -> stringResource(R.string.vsync_switch)
         VSyncMode.Unbounded -> stringResource(R.string.vsync_unbounded)
@@ -607,7 +607,7 @@ private fun vSyncModeLabel(mode: VSyncMode): String {
 }
 
 @Composable
-private fun systemLanguageLabel(language: SystemLanguage): String {
+fun systemLanguageLabel(language: SystemLanguage): String {
     return when (language) {
         SystemLanguage.Japanese -> stringResource(R.string.lang_japanese)
         SystemLanguage.AmericanEnglish -> stringResource(R.string.lang_american_english)

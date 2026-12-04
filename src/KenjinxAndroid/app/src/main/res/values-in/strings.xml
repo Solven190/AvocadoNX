@@ -102,6 +102,7 @@
     <string name="melo_whole_controller">Seluruh Pengontrol</string>
     <string name="melo_whole_controller_desc">Ketuk tombol atau stik untuk mengeditnya, seret untuk memindahkannya.</string>
     <string name="controller_layout_default">Default</string>
+    <string name="driver_default">Default</string>
     <string name="copying_entry">Menyalin: %1$s</string>
     <string name="copying_progress">Menyalin… %1$d%%</string>
     <string name="debug_logs">Log Debug</string>

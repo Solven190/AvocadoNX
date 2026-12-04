@@ -48,10 +48,7 @@ import androidx.navigation.NavHostController
 import com.anggrayudi.storage.extension.launchOnUiThread
 import java.io.File
 import kotlin.concurrent.thread
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.kenjinx.android.cheats.deleteMod
 import org.kenjinx.android.cheats.importModsZip
@@ -86,13 +83,8 @@ class ModsViews {
             val selected = mainViewModel.selected
             val pickedTitleId = remember { mutableStateOf(selected?.titleId ?: "") }
             val titleId = pickedTitleId.value
-            val gameName = if (titleId.isEmpty()) {
-                ""
-            } else {
-                games.firstOrNull { it.titleId == titleId }?.titleName
-                    ?: if (selected?.titleId == titleId) selected.titleName ?: "" else ""
-            }
-            val isNavigating = remember { mutableStateOf(false) }
+            val gameName = SavesViews.gameNameFor(games, selected, titleId)
+            val backGuard = SavesViews.rememberBackGuard()
             val searchOpen = remember { mutableStateOf(false) }
             val query = remember { mutableStateOf("") }
             val entries = remember { mutableStateOf<List<ModEntryUi>>(emptyList()) }
@@ -213,16 +205,7 @@ class ModsViews {
                             }
                         },
                         navigationIcon = {
-                            IconButton(onClick = {
-                                if (!isNavigating.value) {
-                                    isNavigating.value = true
-                                    navController.popBackStack()
-                                    CoroutineScope(Dispatchers.Main).launch {
-                                        delay(500)
-                                        isNavigating.value = false
-                                    }
-                                }
-                            }) {
+                            IconButton(onClick = { backGuard.navigate { navController.popBackStack() } }) {
                                 Icon(
                                     Icons.AutoMirrored.Filled.ArrowBack,
                                     contentDescription = stringResource(R.string.action_back)
@@ -334,14 +317,7 @@ class ModsViews {
                                 CircularProgressIndicator()
                             }
                         }
-                    } else if (titleId.isEmpty()) {
-                        item {
-                            SavesViews.ManageEmptyStateCard(
-                                title = stringResource(R.string.mods_empty_title),
-                                body = stringResource(R.string.mods_empty_body)
-                            )
-                        }
-                    } else if (filtered.isEmpty()) {
+                    } else if (titleId.isEmpty() || filtered.isEmpty()) {
                         item {
                             SavesViews.ManageEmptyStateCard(
                                 title = stringResource(R.string.mods_empty_title),

@@ -102,6 +102,7 @@
     <string name="melo_whole_controller">Hele controller</string>
     <string name="melo_whole_controller_desc">Tik op een knop of stick om deze te bewerken, sleep om te verplaatsen.</string>
     <string name="controller_layout_default">Standaard</string>
+    <string name="driver_default">Standaard</string>
     <string name="copying_entry">Kopiëren: %1$s</string>
     <string name="copying_progress">Kopiëren… %1$d%%</string>
     <string name="debug_logs">Debug-logboeken</string>

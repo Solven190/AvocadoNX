@@ -102,6 +102,7 @@
     <string name="melo_whole_controller">کل کنترلر</string>
     <string name="melo_whole_controller_desc">برای ویرایش یک دکمه یا استیک روی آن ضربه بزنید، برای جابه‌جایی آن را بکشید.</string>
     <string name="controller_layout_default">پیش‌فرض</string>
+    <string name="driver_default">پیش‌فرض</string>
     <string name="copying_entry">در حال کپی: %1$s</string>
     <string name="copying_progress">در حال کپی… %1$d%%</string>
     <string name="debug_logs">گزارش‌های اشکال‌زدایی</string>

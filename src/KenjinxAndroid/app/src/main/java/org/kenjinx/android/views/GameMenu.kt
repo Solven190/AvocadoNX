@@ -94,6 +94,14 @@ class GameMenu {
             val perfShowBatteryInfo = remember { mutableStateOf(qs.perfOverlayShowBatteryInfo) }
             var selectedSection by remember { mutableStateOf(MenuSection.Game) }
 
+            val saveAndRefresh: (QuickSettings.() -> Unit) -> Unit = { update ->
+                QuickSettings(mainViewModel.activity).apply {
+                    update()
+                    save()
+                }
+                onPerfOverlayChanged()
+            }
+
             Row(
                 modifier = Modifier
                     .fillMaxSize()
@@ -213,7 +221,8 @@ class GameMenu {
                                         perfBackground = perfBackground,
                                         perfPosition = perfPosition,
                                         perfLayout = perfLayout,
-                                        onPerfOverlayChanged = onPerfOverlayChanged
+                                        onPerfOverlayChanged = onPerfOverlayChanged,
+                                        saveAndRefresh = saveAndRefresh
                                     )
                                 }
                                 Spacer(modifier = Modifier.height(12.dp))
@@ -226,7 +235,8 @@ class GameMenu {
                                         perfShowBatteryTemp = perfShowBatteryTemp,
                                         perfTempUnit = perfTempUnit,
                                         perfShowBatteryInfo = perfShowBatteryInfo,
-                                        onPerfOverlayChanged = onPerfOverlayChanged
+                                        onPerfOverlayChanged = onPerfOverlayChanged,
+                                        saveAndRefresh = saveAndRefresh
                                     )
                                 }
                             }
@@ -415,15 +425,9 @@ class GameMenu {
             perfBackground: MutableState<Boolean>,
             perfPosition: MutableState<QuickSettings.PerfOverlayPosition>,
             perfLayout: MutableState<QuickSettings.PerfOverlayLayout>,
-            onPerfOverlayChanged: () -> Unit
+            onPerfOverlayChanged: () -> Unit,
+            saveAndRefresh: (QuickSettings.() -> Unit) -> Unit
         ) {
-            fun saveAndRefresh(update: QuickSettings.() -> Unit) {
-                QuickSettings(mainViewModel.activity).apply {
-                    update()
-                    save()
-                }
-                onPerfOverlayChanged()
-            }
             ToggleRow(
                 icon = KenjinxIcons.barChart(),
                 title = stringResource(R.string.perf_overlay_enable),
@@ -477,15 +481,9 @@ class GameMenu {
             perfShowBatteryTemp: MutableState<Boolean>,
             perfTempUnit: MutableState<QuickSettings.BatteryTempUnit>,
             perfShowBatteryInfo: MutableState<Boolean>,
-            onPerfOverlayChanged: () -> Unit
+            onPerfOverlayChanged: () -> Unit,
+            saveAndRefresh: (QuickSettings.() -> Unit) -> Unit
         ) {
-            fun saveAndRefresh(update: QuickSettings.() -> Unit) {
-                QuickSettings(mainViewModel.activity).apply {
-                    update()
-                    save()
-                }
-                onPerfOverlayChanged()
-            }
             ToggleRow(
                 icon = Icons.Outlined.Speed,
                 title = stringResource(R.string.perf_overlay_show_fps),

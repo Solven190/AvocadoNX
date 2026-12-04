@@ -102,6 +102,7 @@
     <string name="melo_whole_controller">Toàn bộ tay cầm</string>
     <string name="melo_whole_controller_desc">Chạm vào một nút hoặc cần để chỉnh sửa, kéo để di chuyển.</string>
     <string name="controller_layout_default">Mặc định</string>
+    <string name="driver_default">Mặc định</string>
     <string name="copying_entry">Đang sao chép: %1$s</string>
     <string name="copying_progress">Đang sao chép… %1$d%%</string>
     <string name="debug_logs">Nhật ký gỡ lỗi</string>

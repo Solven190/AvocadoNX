@@ -102,6 +102,7 @@
     <string name="melo_whole_controller">Hela handkontrollen</string>
     <string name="melo_whole_controller_desc">Tryck på en knapp eller spak för att redigera den, dra för att flytta den.</string>
     <string name="controller_layout_default">Standard</string>
+    <string name="driver_default">Standard</string>
     <string name="copying_entry">Kopierar: %1$s</string>
     <string name="copying_progress">Kopierar… %1$d%%</string>
     <string name="debug_logs">Felsökningsloggar</string>

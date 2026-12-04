@@ -32,6 +32,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -145,6 +146,7 @@ import kotlinx.coroutines.launch
 import org.kenjinx.android.viewmodels.FileType
 import org.kenjinx.android.viewmodels.GameModel
 import org.kenjinx.android.viewmodels.HomeViewModel
+import org.kenjinx.android.viewmodels.MainViewModel
 import org.kenjinx.android.viewmodels.QuickSettings
 import org.kenjinx.android.widgets.SimpleAlertDialog
 import org.kenjinx.android.ShortcutUtils
@@ -444,23 +446,7 @@ class HomeViews {
                 contract = ActivityResultContracts.OpenDocument()
             ) { uri: Uri? ->
                 if (uri != null && activity != null) {
-                    try {
-                        activity.contentResolver.takePersistableUriPermission(
-                            uri,
-                            Intent.FLAG_GRANT_READ_URI_PERMISSION
-                        )
-                    } catch (_: Exception) {}
-                    val name = DocumentFile.fromSingleUri(activity, uri)?.name ?: "amiibo.bin"
-                    val qs = QuickSettings(activity)
-                    when (pendingSlot.value) {
-                        1 -> { qs.amiibo1Uri = uri.toString(); qs.amiibo1Name = name }
-                        2 -> { qs.amiibo2Uri = uri.toString(); qs.amiibo2Name = name }
-                        3 -> { qs.amiibo3Uri = uri.toString(); qs.amiibo3Name = name }
-                        4 -> { qs.amiibo4Uri = uri.toString(); qs.amiibo4Name = name }
-                        5 -> { qs.amiibo5Uri = uri.toString(); qs.amiibo5Name = name }
-                    }
-                    qs.save()
-                    Toast.makeText(activity, activity.getString(R.string.amiibo_saved_to_slot, pendingSlot.value), Toast.LENGTH_SHORT).show()
+                    saveAmiiboToSlot(activity, pendingSlot.value, uri)
                 }
             }
 
@@ -669,46 +655,14 @@ class HomeViews {
 
                     // Amiibo slot chooser dialog (outside of game)
                     if (showAmiiboSlotDialog.value) {
-                        AlertDialog(
-                            onDismissRequest = { showAmiiboSlotDialog.value = false },
-                            title = { Text(stringResource(R.string.home_import_amiibo)) },
-                            text = {
-                                Column {
-                                    Text(stringResource(R.string.amiibo_choose_slot), modifier = Modifier.padding(bottom = 8.dp))
-                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                        TextButton(onClick = {
-                                            pendingSlot.value = 1
-                                            pickAmiiboLauncher.launch(arrayOf("application/octet-stream", "*/*"))
-                                            showAmiiboSlotDialog.value = false
-                                        }) { Text(stringResource(R.string.amiibo_slot_1)) }
-                                        TextButton(onClick = {
-                                            pendingSlot.value = 2
-                                            pickAmiiboLauncher.launch(arrayOf("application/octet-stream", "*/*"))
-                                            showAmiiboSlotDialog.value = false
-                                        }) { Text(stringResource(R.string.amiibo_slot_2)) }
-                                        TextButton(onClick = {
-                                            pendingSlot.value = 3
-                                            pickAmiiboLauncher.launch(arrayOf("application/octet-stream", "*/*"))
-                                            showAmiiboSlotDialog.value = false
-                                        }) { Text(stringResource(R.string.amiibo_slot_3)) }
-                                    }
-                                    Row(modifier = Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                        TextButton(onClick = {
-                                            pendingSlot.value = 4
-                                            pickAmiiboLauncher.launch(arrayOf("application/octet-stream", "*/*"))
-                                            showAmiiboSlotDialog.value = false
-                                        }) { Text(stringResource(R.string.amiibo_slot_4)) }
-                                        TextButton(onClick = {
-                                            pendingSlot.value = 5
-                                            pickAmiiboLauncher.launch(arrayOf("application/octet-stream", "*/*"))
-                                            showAmiiboSlotDialog.value = false
-                                        }) { Text(stringResource(R.string.amiibo_slot_5)) }
-                                    }
-                                }
+                        AmiiboSlotPickerDialog(
+                            onSlotPicked = { slot ->
+                                pendingSlot.value = slot
+                                pickAmiiboLauncher.launch(arrayOf("application/octet-stream", "*/*"))
+                                showAmiiboSlotDialog.value = false
                             },
-                            confirmButton = {
-                                TextButton(onClick = { showAmiiboSlotDialog.value = false }) { Text(stringResource(R.string.common_close)) }
-                            }
+                            onDismissRequest = { showAmiiboSlotDialog.value = false },
+                            useGlassPanel = false
                         )
                     }
                 }
@@ -721,30 +675,16 @@ class HomeViews {
                         ) {
                             viewModel.mainViewModel.bootPath.value = null
 
-                            thread {
-                                showLoading.value = true
-
-                                // Push cheats before starting (Auto-start path)
-                                val act = viewModel.activity
-
-                                val success = viewModel.mainViewModel.loadGame(
-                                    gm,
-                                    true,
-                                    viewModel.mainViewModel.forceNceAndPptc.value
-                                )
-                                if (success == 1) {
-                                    launchOnUiThread {
-                                        viewModel.mainViewModel.navigateToGame()
-                                    }
-                                } else {
-                                    if (success == -2)
-                                        showError.value = act?.getString(R.string.home_error_loading_update) ?: ""
-                                    else
-                                        showError.value = act?.getString(R.string.home_error_loading_game) ?: ""
-                                    gm.close()
-                                }
-                                showLoading.value = false
-                            }
+                            // Push cheats before starting (Auto-start path)
+                            launchGame(
+                                mainViewModel = viewModel.mainViewModel,
+                                game = gm,
+                                activity = viewModel.activity,
+                                showLoading = showLoading,
+                                showError = showError,
+                                overrideSettings = true,
+                                forceNceAndPptc = viewModel.mainViewModel.forceNceAndPptc.value
+                            )
                         }
                     }
 
@@ -766,28 +706,13 @@ class HomeViews {
                                             if (gmSel != null) {
 
                                                 // Press the cheat buttons before starting (Run button).
-                                                val act = viewModel.activity
-
-                                                thread {
-                                                    showLoading.value = true
-                                                    val success = viewModel.mainViewModel?.loadGame(
-                                                        gmSel
-                                                    ) ?: 0
-                                                    if (success == 1) {
-                                                        launchOnUiThread {
-                                                            viewModel.mainViewModel?.navigateToGame()
-                                                        }
-                                                    } else {
-                                                        if (success == -2)
-                                                            showError.value =
-                                                                act?.getString(R.string.home_error_loading_update) ?: ""
-                                                        else
-                                                            showError.value =
-                                                                act?.getString(R.string.home_error_loading_game) ?: ""
-                                                        gmSel.close()
-                                                    }
-                                                    showLoading.value = false
-                                                }
+                                                launchGame(
+                                                    mainViewModel = viewModel.mainViewModel,
+                                                    game = gmSel,
+                                                    activity = viewModel.activity,
+                                                    showLoading = showLoading,
+                                                    showError = showError
+                                                )
                                             }
                                         }
                                     )
@@ -1088,26 +1013,14 @@ class HomeViews {
                                 || gameModel.titleId != "0000000000000000"
                                 || gameModel.type == FileType.Nro
                             ) {
-                                thread {
-                                    showLoading.value = true
-
-                                    // Push the cheats before starting
-                                    val act = viewModel.activity
-
-                                    val success = viewModel.mainViewModel?.loadGame(gameModel) ?: false
-                                    if (success == 1) {
-                                        launchOnUiThread { viewModel.mainViewModel?.navigateToGame() }
-                                    } else {
-                                        if (success == -2)
-                                            showError.value =
-                                                act?.getString(R.string.home_error_loading_update) ?: ""
-                                        else
-                                            showError.value =
-                                                act?.getString(R.string.home_error_loading_game) ?: ""
-                                        gameModel.close()
-                                    }
-                                    showLoading.value = false
-                                }
+                                // Push the cheats before starting
+                                launchGame(
+                                    mainViewModel = viewModel.mainViewModel,
+                                    game = gameModel,
+                                    activity = viewModel.activity,
+                                    showLoading = showLoading,
+                                    showError = showError
+                                )
                             }
                         },
                         onLongClick = {
@@ -1225,26 +1138,14 @@ class HomeViews {
                                 || gameModel.titleId != "0000000000000000"
                                 || gameModel.type == FileType.Nro
                             ) {
-                                thread {
-                                    showLoading.value = true
-
-                                    // Push the cheats before starting
-                                    val act = viewModel.activity
-
-                                    val success = viewModel.mainViewModel?.loadGame(gameModel) ?: false
-                                    if (success == 1) {
-                                        launchOnUiThread { viewModel.mainViewModel?.navigateToGame() }
-                                    } else {
-                                        if (success == -2)
-                                            showError.value =
-                                                act?.getString(R.string.home_error_loading_update) ?: ""
-                                        else
-                                            showError.value =
-                                                act?.getString(R.string.home_error_loading_game) ?: ""
-                                        gameModel.close()
-                                    }
-                                    showLoading.value = false
-                                }
+                                // Push the cheats before starting
+                                launchGame(
+                                    mainViewModel = viewModel.mainViewModel,
+                                    game = gameModel,
+                                    activity = viewModel.activity,
+                                    showLoading = showLoading,
+                                    showError = showError
+                                )
                             }
                         },
                         onLongClick = {
@@ -1410,17 +1311,7 @@ private fun LibrarySearchField(
                 .padding(start = 10.dp),
             contentAlignment = Alignment.CenterStart
         ) {
-            val searchState = rememberTextFieldState(initialText = query)
-            LaunchedEffect(query) {
-                if (searchState.text.toString() != query) {
-                    searchState.edit { replace(0, length, query) }
-                }
-            }
-            LaunchedEffect(searchState) {
-                snapshotFlow { searchState.text.toString() }.collect { text ->
-                    if (text != query) onQueryChange(text)
-                }
-            }
+            val searchState = SavesViews.rememberSyncedTextFieldState(query, onQueryChange)
             if (searchState.text.isEmpty()) {
                 Text(
                     text = stringResource(R.string.home_search_desc),
@@ -1685,5 +1576,102 @@ private fun LibraryShimmer(isGrid: Boolean) {
                 }
             }
         }
+    }
+}
+
+fun saveAmiiboToSlot(activity: Activity, slot: Int, uri: Uri) {
+    try {
+        activity.contentResolver.takePersistableUriPermission(
+            uri,
+            Intent.FLAG_GRANT_READ_URI_PERMISSION
+        )
+    } catch (_: Exception) {}
+    val name = DocumentFile.fromSingleUri(activity, uri)?.name ?: "amiibo.bin"
+    val qs = QuickSettings(activity)
+    when (slot) {
+        1 -> { qs.amiibo1Uri = uri.toString(); qs.amiibo1Name = name }
+        2 -> { qs.amiibo2Uri = uri.toString(); qs.amiibo2Name = name }
+        3 -> { qs.amiibo3Uri = uri.toString(); qs.amiibo3Name = name }
+        4 -> { qs.amiibo4Uri = uri.toString(); qs.amiibo4Name = name }
+        5 -> { qs.amiibo5Uri = uri.toString(); qs.amiibo5Name = name }
+    }
+    qs.save()
+    Toast.makeText(activity, activity.getString(R.string.amiibo_saved_to_slot, slot), Toast.LENGTH_SHORT).show()
+}
+
+@Composable
+fun ColumnScope.AmiiboSlotPickerContent(onSlotPicked: (Int) -> Unit) {
+    Text(stringResource(R.string.amiibo_choose_slot), modifier = Modifier.padding(bottom = 8.dp))
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        TextButton(onClick = { onSlotPicked(1) }) { Text(stringResource(R.string.amiibo_slot_1)) }
+        TextButton(onClick = { onSlotPicked(2) }) { Text(stringResource(R.string.amiibo_slot_2)) }
+        TextButton(onClick = { onSlotPicked(3) }) { Text(stringResource(R.string.amiibo_slot_3)) }
+    }
+    Row(modifier = Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        TextButton(onClick = { onSlotPicked(4) }) { Text(stringResource(R.string.amiibo_slot_4)) }
+        TextButton(onClick = { onSlotPicked(5) }) { Text(stringResource(R.string.amiibo_slot_5)) }
+    }
+}
+
+@Composable
+fun AmiiboSlotPickerDialog(
+    onSlotPicked: (Int) -> Unit,
+    onDismissRequest: () -> Unit,
+    useGlassPanel: Boolean
+) {
+    if (useGlassPanel) {
+        Dialog(onDismissRequest = onDismissRequest) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .glassPanel(shape = MaterialTheme.shapes.extraLarge, isPopup = true)
+            ) {
+                Column(modifier = Modifier.padding(24.dp)) {
+                    Text(stringResource(R.string.home_import_amiibo), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(bottom = 12.dp))
+                    AmiiboSlotPickerContent(onSlotPicked)
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                        TextButton(onClick = onDismissRequest) { Text(stringResource(R.string.common_close)) }
+                    }
+                }
+            }
+        }
+    } else {
+        AlertDialog(
+            onDismissRequest = onDismissRequest,
+            title = { Text(stringResource(R.string.home_import_amiibo)) },
+            text = {
+                Column {
+                    AmiiboSlotPickerContent(onSlotPicked)
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = onDismissRequest) { Text(stringResource(R.string.common_close)) }
+            }
+        )
+    }
+}
+
+fun launchGame(
+    mainViewModel: MainViewModel?,
+    game: GameModel,
+    activity: Activity?,
+    showLoading: MutableState<Boolean>,
+    showError: MutableState<String>,
+    overrideSettings: Boolean = false,
+    forceNceAndPptc: Boolean = false
+) {
+    thread {
+        showLoading.value = true
+        val success = mainViewModel?.loadGame(game, overrideSettings, forceNceAndPptc) ?: 0
+        if (success == 1) {
+            launchOnUiThread { mainViewModel?.navigateToGame() }
+        } else {
+            if (success == -2)
+                showError.value = activity?.getString(R.string.home_error_loading_update) ?: ""
+            else
+                showError.value = activity?.getString(R.string.home_error_loading_game) ?: ""
+            game.close()
+        }
+        showLoading.value = false
     }
 }

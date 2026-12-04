@@ -202,39 +202,20 @@ fun KeyInstallDialog(
                 }
                 KeyInstallState.Cancelled -> {
                     val file = settingsViewModel.selectedKeyFile
-                    if (file != null) {
-                        if (file.extension == "key") {
-                            Text(
-                                text = stringResource(R.string.error_unknown_check_logs),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(start = 8.dp, bottom = 8.dp),
-                                textAlign = TextAlign.Start
-                            )
-                        } else {
-                            Text(
-                                text = stringResource(R.string.error_file_type_not_supported),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(start = 8.dp, bottom = 8.dp),
-                                textAlign = TextAlign.Start
-                            )
-                        }
+                    val message = if (file != null && file.extension == "key") {
+                        stringResource(R.string.error_unknown_check_logs)
                     } else {
-                        Text(
-                            text = stringResource(R.string.error_file_type_not_supported),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(start = 8.dp, bottom = 8.dp),
-                            textAlign = TextAlign.Start
-                        )
+                        stringResource(R.string.error_file_type_not_supported)
                     }
+                    Text(
+                        text = message,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(start = 8.dp, bottom = 8.dp),
+                        textAlign = TextAlign.Start
+                    )
 
                     Row(
                         modifier = Modifier
@@ -437,51 +418,24 @@ fun FirmwareInstallDialog(
                 }
                 FirmwareInstallState.Cancelled -> {
                     val file = settingsViewModel.selectedFirmwareFile
-                    if (file != null) {
-                        if (file.extension == "xci" || file.extension == "zip") {
-                            if (settingsViewModel.selectedFirmwareVersion.isEmpty()) {
-                                Text(
-                                    text = stringResource(R.string.error_firmware_version_not_found),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(start = 8.dp, bottom = 8.dp),
-                                    textAlign = TextAlign.Start
-                                )
-                            } else {
-                                Text(
-                                    text = stringResource(R.string.error_unknown_check_logs),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(start = 8.dp, bottom = 8.dp),
-                                    textAlign = TextAlign.Start
-                                )
-                            }
+                    val message = if (file != null && (file.extension == "xci" || file.extension == "zip")) {
+                        if (settingsViewModel.selectedFirmwareVersion.isEmpty()) {
+                            stringResource(R.string.error_firmware_version_not_found)
                         } else {
-                            Text(
-                                text = stringResource(R.string.error_file_type_not_supported),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(start = 8.dp, bottom = 8.dp),
-                                textAlign = TextAlign.Start
-                            )
+                            stringResource(R.string.error_unknown_check_logs)
                         }
                     } else {
-                        Text(
-                            text = stringResource(R.string.error_file_type_not_supported),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(start = 8.dp, bottom = 8.dp),
-                            textAlign = TextAlign.Start
-                        )
+                        stringResource(R.string.error_file_type_not_supported)
                     }
+                    Text(
+                        text = message,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(start = 8.dp, bottom = 8.dp),
+                        textAlign = TextAlign.Start
+                    )
 
                     Row(
                         modifier = Modifier

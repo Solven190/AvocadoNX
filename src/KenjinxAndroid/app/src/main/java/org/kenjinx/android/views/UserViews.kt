@@ -39,10 +39,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import org.kenjinx.android.viewmodels.MainViewModel
 import androidx.compose.ui.res.stringResource
 
@@ -52,7 +48,7 @@ class UserViews {
         @Composable
         fun Main(viewModel: MainViewModel) {
             val reload = remember { mutableStateOf(true) }
-            val isNavigating = remember { mutableStateOf(false) }
+            val backGuard = SavesViews.rememberBackGuard()
 
             fun refresh() {
                 viewModel.userViewModel.refreshUsers()
@@ -69,17 +65,7 @@ class UserViews {
                         Text(text = stringResource(R.string.users_title))
                     },
                         navigationIcon = {
-                            IconButton(onClick = {
-                                if (!isNavigating.value) {
-                                    isNavigating.value = true
-                                    viewModel.navController?.popBackStack()
-
-                                    CoroutineScope(Dispatchers.Main).launch {
-                                        delay(500)
-                                        isNavigating.value = false
-                                    }
-                                }
-                            }) {
+                            IconButton(onClick = { backGuard.navigate { viewModel.navController?.popBackStack() } }) {
                                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))
                             }
                         })

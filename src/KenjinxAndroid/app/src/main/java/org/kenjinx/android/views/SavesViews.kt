@@ -20,6 +20,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -116,6 +117,39 @@ class SavesViews {
         fun formatDate(millis: Long): String =
             SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).format(Date(millis))
 
+        @Composable
+        fun rememberBackGuard(): BackGuard {
+            return remember { BackGuard() }
+        }
+
+        fun gameNameFor(games: List<GameModel>, selected: GameModel?, titleId: String): String {
+            return if (titleId.isEmpty()) {
+                ""
+            } else {
+                games.firstOrNull { it.titleId == titleId }?.titleName
+                    ?: if (selected?.titleId == titleId) selected.titleName ?: "" else ""
+            }
+        }
+
+        @Composable
+        fun rememberSyncedTextFieldState(
+            text: String,
+            onTextChange: (String) -> Unit
+        ): TextFieldState {
+            val state = rememberTextFieldState(initialText = text)
+            LaunchedEffect(text) {
+                if (state.text.toString() != text) {
+                    state.edit { replace(0, length, text) }
+                }
+            }
+            LaunchedEffect(state) {
+                snapshotFlow { state.text.toString() }.collect { newText ->
+                    if (newText != text) onTextChange(newText)
+                }
+            }
+            return state
+        }
+
         // Search field
         @Composable
         fun ManageSearchField(
@@ -123,17 +157,7 @@ class SavesViews {
             onQueryChange: (String) -> Unit,
             hint: String
         ) {
-            val searchState = rememberTextFieldState(initialText = query)
-            LaunchedEffect(query) {
-                if (searchState.text.toString() != query) {
-                    searchState.edit { replace(0, length, query) }
-                }
-            }
-            LaunchedEffect(searchState) {
-                snapshotFlow { searchState.text.toString() }.collect { text ->
-                    if (text != query) onQueryChange(text)
-                }
-            }
+            val searchState = rememberSyncedTextFieldState(query, onQueryChange)
             OutlinedTextField(
                 state = searchState,
                 lineLimits = TextFieldLineLimits.SingleLine,
@@ -269,7 +293,7 @@ class SavesViews {
             val selected = mainViewModel.selected
             val titleId = selected?.titleId ?: ""
             val gameName = selected?.titleName ?: ""
-            val isNavigating = remember { mutableStateOf(false) }
+            val backGuard = SavesViews.rememberBackGuard()
             val searchOpen = remember { mutableStateOf(false) }
             val query = remember { mutableStateOf("") }
             val entries = remember { mutableStateOf<List<SaveEntryUi>>(emptyList()) }
@@ -442,16 +466,7 @@ class SavesViews {
                             }
                         },
                         navigationIcon = {
-                            IconButton(onClick = {
-                                if (!isNavigating.value) {
-                                    isNavigating.value = true
-                                    navController.popBackStack()
-                                    CoroutineScope(Dispatchers.Main).launch {
-                                        delay(500)
-                                        isNavigating.value = false
-                                    }
-                                }
-                            }) {
+                            IconButton(onClick = { backGuard.navigate { navController.popBackStack() } }) {
                                 Icon(
                                     Icons.AutoMirrored.Filled.ArrowBack,
                                     contentDescription = stringResource(R.string.action_back)
@@ -656,6 +671,21 @@ class SavesViews {
                         }
                     }
                 }
+            }
+        }
+    }
+}
+
+class BackGuard {
+    private val isNavigating = mutableStateOf(false)
+
+    fun navigate(onBack: () -> Unit) {
+        if (!isNavigating.value) {
+            isNavigating.value = true
+            onBack()
+            CoroutineScope(Dispatchers.Main).launch {
+                delay(500)
+                isNavigating.value = false
             }
         }
     }

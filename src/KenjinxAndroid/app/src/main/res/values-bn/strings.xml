@@ -102,6 +102,7 @@
     <string name="melo_whole_controller">পুরো কন্ট্রোলার</string>
     <string name="melo_whole_controller_desc">সম্পাদনা করতে কোনো বোতাম বা স্টিকে ট্যাপ করুন, সরাতে টেনে আনুন।</string>
     <string name="controller_layout_default">ডিফল্ট</string>
+    <string name="driver_default">ডিফল্ট</string>
     <string name="copying_entry">অনুলিপি হচ্ছে: %1$s</string>
     <string name="copying_progress">অনুলিপি হচ্ছে… %1$d%%</string>
     <string name="debug_logs">ডিবাগ লগ</string>

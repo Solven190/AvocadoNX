@@ -79,7 +79,6 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.rememberSliderState
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TopAppBar
@@ -1358,7 +1357,7 @@ class SettingViews {
                     description = stringResource(R.string.desc_resolution_scale),
                     selectedValue = resScale.value,
                     options = scaleOptions.map { it.first },
-                    getDisplayText = { scale -> scaleOptions.find { it.first == scale }?.second ?: "${scale}x" },
+                    getDisplayText = { scale -> resScaleLabel(scale) },
                     onOptionSelected = { scale -> resScale.value = scale },
                     searchQuery = searchQuery
                 )
@@ -1368,7 +1367,7 @@ class SettingViews {
                     description = stringResource(R.string.desc_anisotropic_filtering),
                     selectedValue = maxAnisotropy.value,
                     options = anisotropyOptions.map { it.first },
-                    getDisplayText = { anisotropy -> anisotropyOptions.find { it.first == anisotropy }?.second ?: "${anisotropy}x" },
+                    getDisplayText = { anisotropy -> maxAnisotropyLabel(anisotropy) },
                     onOptionSelected = { anisotropy -> maxAnisotropy.value = anisotropy },
                     searchQuery = searchQuery
                 )
@@ -1750,6 +1749,12 @@ class SettingViews {
             mainViewModel: MainViewModel,
             searchQuery: String
         ) {
+            fun saveOverlay(update: QuickSettings.() -> Unit) {
+                QuickSettings(mainViewModel.activity).apply {
+                    update()
+                    save()
+                }
+            }
             SettingsCard(title = stringResource(R.string.perf_overlay_section_customization), searchQuery = searchQuery) {
                 SettingSwitchItem(
                     title = stringResource(R.string.perf_overlay_enable),
@@ -1757,9 +1762,7 @@ class SettingViews {
                     isChecked = showPerfOverlay.value,
                     onCheckedChange = {
                         showPerfOverlay.value = it
-                        val qs = QuickSettings(mainViewModel.activity)
-                        qs.showPerfOverlay = it
-                        qs.save()
+                        saveOverlay { showPerfOverlay = it }
                     },
                     searchQuery = searchQuery
                 )
@@ -1770,9 +1773,7 @@ class SettingViews {
                     isChecked = perfOverlayBackground.value,
                     onCheckedChange = {
                         perfOverlayBackground.value = it
-                        val qs = QuickSettings(mainViewModel.activity)
-                        qs.perfOverlayBackground = it
-                        qs.save()
+                        saveOverlay { perfOverlayBackground = it }
                     },
                     searchQuery = searchQuery
                 )
@@ -1794,9 +1795,7 @@ class SettingViews {
                     },
                     onOptionSelected = { pos ->
                         perfOverlayPosition.value = pos
-                        val qs = QuickSettings(mainViewModel.activity)
-                        qs.perfOverlayPosition = pos
-                        qs.save()
+                        saveOverlay { perfOverlayPosition = pos }
                     },
                     searchQuery = searchQuery
                 )
@@ -1814,9 +1813,7 @@ class SettingViews {
                     },
                     onOptionSelected = { layout ->
                         perfOverlayLayout.value = layout
-                        val qs = QuickSettings(mainViewModel.activity)
-                        qs.perfOverlayLayout = layout
-                        qs.save()
+                        saveOverlay { perfOverlayLayout = layout }
                     },
                     searchQuery = searchQuery
                 )
@@ -1829,9 +1826,7 @@ class SettingViews {
                     isChecked = perfOverlayShowFps.value,
                     onCheckedChange = {
                         perfOverlayShowFps.value = it
-                        val qs = QuickSettings(mainViewModel.activity)
-                        qs.perfOverlayShowFps = it
-                        qs.save()
+                        saveOverlay { perfOverlayShowFps = it }
                     },
                     searchQuery = searchQuery
                 )
@@ -1842,9 +1837,7 @@ class SettingViews {
                     isChecked = perfOverlayShowFrametime.value,
                     onCheckedChange = {
                         perfOverlayShowFrametime.value = it
-                        val qs = QuickSettings(mainViewModel.activity)
-                        qs.perfOverlayShowFrametime = it
-                        qs.save()
+                        saveOverlay { perfOverlayShowFrametime = it }
                     },
                     searchQuery = searchQuery
                 )
@@ -1855,9 +1848,7 @@ class SettingViews {
                     isChecked = perfOverlayShowSystemMemory.value,
                     onCheckedChange = {
                         perfOverlayShowSystemMemory.value = it
-                        val qs = QuickSettings(mainViewModel.activity)
-                        qs.perfOverlayShowSystemMemory = it
-                        qs.save()
+                        saveOverlay { perfOverlayShowSystemMemory = it }
                     },
                     searchQuery = searchQuery
                 )
@@ -1868,9 +1859,7 @@ class SettingViews {
                     isChecked = perfOverlayShowBatteryTemp.value,
                     onCheckedChange = {
                         perfOverlayShowBatteryTemp.value = it
-                        val qs = QuickSettings(mainViewModel.activity)
-                        qs.perfOverlayShowBatteryTemp = it
-                        qs.save()
+                        saveOverlay { perfOverlayShowBatteryTemp = it }
                     },
                     searchQuery = searchQuery
                 )
@@ -1888,9 +1877,7 @@ class SettingViews {
                     },
                     onOptionSelected = { unit ->
                         perfOverlayBatteryTempUnit.value = unit
-                        val qs = QuickSettings(mainViewModel.activity)
-                        qs.perfOverlayBatteryTempUnit = unit
-                        qs.save()
+                        saveOverlay { perfOverlayBatteryTempUnit = unit }
                     },
                     searchQuery = searchQuery
                 )
@@ -1901,9 +1888,7 @@ class SettingViews {
                     isChecked = perfOverlayShowBatteryInfo.value,
                     onCheckedChange = {
                         perfOverlayShowBatteryInfo.value = it
-                        val qs = QuickSettings(mainViewModel.activity)
-                        qs.perfOverlayShowBatteryInfo = it
-                        qs.save()
+                        saveOverlay { perfOverlayShowBatteryInfo = it }
                     },
                     searchQuery = searchQuery
                 )
@@ -2189,28 +2174,7 @@ class SettingViews {
                     description = stringResource(R.string.desc_system_language),
                     selectedValue = systemLanguage.value,
                     options = languages.toList(),
-                    getDisplayText = { lang ->
-                        when (lang) {
-                            SystemLanguage.Japanese -> stringResource(R.string.lang_japanese)
-                            SystemLanguage.AmericanEnglish -> stringResource(R.string.lang_american_english)
-                            SystemLanguage.French -> stringResource(R.string.lang_french)
-                            SystemLanguage.German -> stringResource(R.string.lang_german)
-                            SystemLanguage.Italian -> stringResource(R.string.lang_italian)
-                            SystemLanguage.Spanish -> stringResource(R.string.lang_spanish)
-                            SystemLanguage.Chinese -> stringResource(R.string.lang_chinese)
-                            SystemLanguage.Korean -> stringResource(R.string.lang_korean)
-                            SystemLanguage.Dutch -> stringResource(R.string.lang_dutch)
-                            SystemLanguage.Portuguese -> stringResource(R.string.lang_portuguese)
-                            SystemLanguage.Russian -> stringResource(R.string.lang_russian)
-                            SystemLanguage.Taiwanese -> stringResource(R.string.lang_taiwanese)
-                            SystemLanguage.BritishEnglish -> stringResource(R.string.lang_british_english)
-                            SystemLanguage.CanadianFrench -> stringResource(R.string.lang_canadian_french)
-                            SystemLanguage.LatinAmericanSpanish -> stringResource(R.string.lang_latin_american_spanish)
-                            SystemLanguage.SimplifiedChinese -> stringResource(R.string.lang_simplified_chinese)
-                            SystemLanguage.TraditionalChinese -> stringResource(R.string.lang_traditional_chinese)
-                            SystemLanguage.BrazilianPortuguese -> stringResource(R.string.lang_brazilian_portuguese)
-                        }
-                    },
+                    getDisplayText = { lang -> systemLanguageLabel(lang) },
                     onOptionSelected = { lang -> systemLanguage.value = lang },
                     searchQuery = searchQuery
                 )
@@ -2244,12 +2208,7 @@ class SettingViews {
                     description = stringResource(R.string.desc_vsync),
                     selectedValue = vSyncMode.value,
                     options = vSyncModes.toList(),
-                    getDisplayText = { mode ->
-                        when(mode) {
-                            VSyncMode.Switch -> stringResource(R.string.vsync_switch)
-                            VSyncMode.Unbounded -> stringResource(R.string.vsync_unbounded)
-                        }
-                    },
+                    getDisplayText = { mode -> vSyncModeLabel(mode) },
                     onOptionSelected = { mode -> vSyncMode.value = mode },
                     searchQuery = searchQuery
                 )
@@ -2260,15 +2219,7 @@ class SettingViews {
                     description = stringResource(R.string.desc_dram_size),
                     selectedValue = memoryConfiguration.value,
                     options = memoryModes.toList(),
-                    getDisplayText = { configuration ->
-                        when(configuration) {
-                            MemoryConfiguration.MemoryConfiguration4GiB -> stringResource(R.string.dram_size_4gib)
-                            MemoryConfiguration.MemoryConfiguration6GiB -> stringResource(R.string.dram_size_6gib)
-                            MemoryConfiguration.MemoryConfiguration8GiB -> stringResource(R.string.dram_size_8gib)
-                            MemoryConfiguration.MemoryConfiguration10GiB -> stringResource(R.string.dram_size_10gib)
-                            MemoryConfiguration.MemoryConfiguration12GiB -> stringResource(R.string.dram_size_12gib)
-                        }
-                    },
+                    getDisplayText = { configuration -> memoryConfigurationLabel(configuration) },
                     onOptionSelected = { configuration -> memoryConfiguration.value = configuration },
                     searchQuery = searchQuery
                 )
@@ -2319,23 +2270,7 @@ class SettingViews {
                 contract = ActivityResultContracts.OpenDocument()
             ) { uri: Uri? ->
                 if (uri != null && activity != null) {
-                    try {
-                        activity.contentResolver.takePersistableUriPermission(
-                            uri,
-                            Intent.FLAG_GRANT_READ_URI_PERMISSION
-                        )
-                    } catch (_: Exception) {}
-                    val name = DocumentFile.fromSingleUri(activity, uri)?.name ?: "amiibo.bin"
-                    val qs = QuickSettings(activity)
-                    when (pendingSlot.value) {
-                        1 -> { qs.amiibo1Uri = uri.toString(); qs.amiibo1Name = name }
-                        2 -> { qs.amiibo2Uri = uri.toString(); qs.amiibo2Name = name }
-                        3 -> { qs.amiibo3Uri = uri.toString(); qs.amiibo3Name = name }
-                        4 -> { qs.amiibo4Uri = uri.toString(); qs.amiibo4Name = name }
-                        5 -> { qs.amiibo5Uri = uri.toString(); qs.amiibo5Name = name }
-                    }
-                    qs.save()
-                    Toast.makeText(activity, activity.getString(R.string.amiibo_saved_to_slot, pendingSlot.value), Toast.LENGTH_SHORT).show()
+                    saveAmiiboToSlot(activity, pendingSlot.value, uri)
                 }
             }
 
@@ -2459,50 +2394,15 @@ class SettingViews {
             }
 
             if (showAmiiboSlotDialog.value) {
-                Dialog(onDismissRequest = { showAmiiboSlotDialog.value = false }) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .glassPanel(shape = MaterialTheme.shapes.extraLarge, isPopup = true)
-                    ) {
-                        Column(modifier = Modifier.padding(24.dp)) {
-                            Text(stringResource(R.string.home_import_amiibo), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(bottom = 12.dp))
-                            Text(stringResource(R.string.amiibo_choose_slot), modifier = Modifier.padding(bottom = 8.dp))
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                TextButton(onClick = {
-                                    pendingSlot.value = 1
-                                    pickAmiiboLauncher.launch(arrayOf("application/octet-stream", "*/*"))
-                                    showAmiiboSlotDialog.value = false
-                                }) { Text(stringResource(R.string.amiibo_slot_1)) }
-                                TextButton(onClick = {
-                                    pendingSlot.value = 2
-                                    pickAmiiboLauncher.launch(arrayOf("application/octet-stream", "*/*"))
-                                    showAmiiboSlotDialog.value = false
-                                }) { Text(stringResource(R.string.amiibo_slot_2)) }
-                                TextButton(onClick = {
-                                    pendingSlot.value = 3
-                                    pickAmiiboLauncher.launch(arrayOf("application/octet-stream", "*/*"))
-                                    showAmiiboSlotDialog.value = false
-                                }) { Text(stringResource(R.string.amiibo_slot_3)) }
-                            }
-                            Row(modifier = Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                TextButton(onClick = {
-                                    pendingSlot.value = 4
-                                    pickAmiiboLauncher.launch(arrayOf("application/octet-stream", "*/*"))
-                                    showAmiiboSlotDialog.value = false
-                                }) { Text(stringResource(R.string.amiibo_slot_4)) }
-                                TextButton(onClick = {
-                                    pendingSlot.value = 5
-                                    pickAmiiboLauncher.launch(arrayOf("application/octet-stream", "*/*"))
-                                    showAmiiboSlotDialog.value = false
-                                }) { Text(stringResource(R.string.amiibo_slot_5)) }
-                            }
-                            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                                TextButton(onClick = { showAmiiboSlotDialog.value = false }) { Text(stringResource(R.string.common_close)) }
-                            }
-                        }
-                    }
-                }
+                AmiiboSlotPickerDialog(
+                    onSlotPicked = { slot ->
+                        pendingSlot.value = slot
+                        pickAmiiboLauncher.launch(arrayOf("application/octet-stream", "*/*"))
+                        showAmiiboSlotDialog.value = false
+                    },
+                    onDismissRequest = { showAmiiboSlotDialog.value = false },
+                    useGlassPanel = true
+                )
             }
         }
 
@@ -2555,13 +2455,7 @@ class SettingViews {
                     description = stringResource(R.string.desc_memory_manager_mode),
                     selectedValue = memoryManagerMode.value,
                     options = modes.toList(),
-                    getDisplayText = { mode ->
-                        when(mode) {
-                            MemoryManagerMode.SoftwarePageTable -> stringResource(R.string.memory_manager_software)
-                            MemoryManagerMode.HostMapped -> stringResource(R.string.memory_manager_host_fast)
-                            MemoryManagerMode.HostMappedUnsafe -> stringResource(R.string.memory_manager_host_unchecked)
-                        }
-                    },
+                    getDisplayText = { mode -> memoryManagerModeLabel(mode) },
                     onOptionSelected = { mode -> memoryManagerMode.value = mode },
                     searchQuery = searchQuery
                 )

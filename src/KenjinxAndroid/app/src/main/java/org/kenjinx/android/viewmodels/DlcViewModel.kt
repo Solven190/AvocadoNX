@@ -1,5 +1,6 @@
 package org.kenjinx.android.viewmodels
 
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Environment
@@ -49,49 +50,7 @@ class DlcViewModel(val titleId: String) {
 
                             val uri = file.uri
 
-                            var filePath: String? = null
-
-                            var path = uri.pathSegments.joinToString("/")
-
-                            if (path.startsWith("document/")) {
-                                val relativePath = Uri.decode(path.substring("document/".length))
-
-                                if (relativePath.startsWith("root/")) {
-                                    val rootRelativePath = relativePath.substring("root/".length)
-
-                                    val baseDirectories = listOf(
-                                        storageHelper.storage.context.filesDir,
-                                        storageHelper.storage.context.getExternalFilesDir(null),
-                                        Environment.getExternalStorageDirectory()
-                                    )
-
-                                    for (baseDir in baseDirectories) {
-                                        val potentialFile = File(baseDir, rootRelativePath)
-                                        if (potentialFile.exists()) {
-                                            filePath = potentialFile.absolutePath
-                                            break
-                                        }
-                                    }
-                                } else if (relativePath.startsWith("primary:")) {
-                                    val rootRelativePath = relativePath.substring("primary:".length)
-
-                                    val baseDirectories = listOf(
-                                        storageHelper.storage.context.filesDir,
-                                        storageHelper.storage.context.getExternalFilesDir(null),
-                                        Environment.getExternalStorageDirectory()
-                                    )
-
-                                    for (baseDir in baseDirectories) {
-                                        val potentialFile = File(baseDir, rootRelativePath)
-                                        if (potentialFile.exists()) {
-                                            filePath = potentialFile.absolutePath
-                                            break
-                                        }
-                                    }
-                                }
-                            }
-
-                            path = filePath ?: return@apply
+                            val path = resolvePickedFilePath(storageHelper.storage.context, uri) ?: return@apply
                             if (path.isNotEmpty()) {
                                 data?.apply {
                                     val isDuplicate = this.any { it.path == path }
@@ -237,3 +196,26 @@ data class DlcItem(
     var fullPath: String = "",
     var titleId: String = ""
 )
+
+fun resolvePickedFilePath(context: Context, uri: Uri): String? {
+    val path = uri.pathSegments.joinToString("/")
+    if (!path.startsWith("document/")) return null
+    val relativePath = Uri.decode(path.substring("document/".length))
+    val rootRelativePath = when {
+        relativePath.startsWith("root/") -> relativePath.substring("root/".length)
+        relativePath.startsWith("primary:") -> relativePath.substring("primary:".length)
+        else -> return null
+    }
+    val baseDirectories = listOf(
+        context.filesDir,
+        context.getExternalFilesDir(null),
+        Environment.getExternalStorageDirectory()
+    )
+    for (baseDir in baseDirectories) {
+        val potentialFile = File(baseDir, rootRelativePath)
+        if (potentialFile.exists()) {
+            return potentialFile.absolutePath
+        }
+    }
+    return null
+}

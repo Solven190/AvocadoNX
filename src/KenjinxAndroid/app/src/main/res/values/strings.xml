@@ -62,6 +62,7 @@
     <string name="controller_layout_6">Layout 6</string>
     <string name="controller_layout_7">Layout 7</string>
     <string name="controller_layout_default">Default</string>
+    <string name="driver_default">Default</string>
     <string name="desc_melo_controller_opacity">Adjust how transparent the on-screen controller is.</string>
     <string name="desc_melo_controller_size">Adjust the overall size of the on-screen controller.</string>
     <string name="desc_melo_dpad_as_stick">Use the D-pad to drive the left stick instead of the D-pad buttons.</string>

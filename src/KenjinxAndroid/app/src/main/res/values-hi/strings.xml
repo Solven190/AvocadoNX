@@ -102,6 +102,7 @@
     <string name="melo_whole_controller">पूरा नियंत्रक</string>
     <string name="melo_whole_controller_desc">संपादित करने के लिए किसी बटन या स्टिक पर टैप करें, ले जाने के लिए खींचें।</string>
     <string name="controller_layout_default">डिफ़ॉल्ट</string>
+    <string name="driver_default">डिफ़ॉल्ट</string>
     <string name="copying_entry">कॉपी हो रहा है: %1$s</string>
     <string name="copying_progress">कॉपी हो रहा है… %1$d%%</string>
     <string name="debug_logs">डीबग लॉग्स</string>
